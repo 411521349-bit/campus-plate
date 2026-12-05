@@ -6,101 +6,238 @@
 <title>Campus Plate — Eat well, your way</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+TC:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#eef3e6;--ink:#1d3a2a;--leaf:#2f6b45;--tomato:#e4572e;--yolk:#f6c445;--card:#fbfdf7;--line:#c9d6bb;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--paper:#14211a;--ink:#e8f0df;--leaf:#8fd1a1;--tomato:#ff8a63;--yolk:#f6c445;--card:#1c2d23;--line:#34503f;color-scheme:dark}}
+:root{--ink:#17332A;--bg:#F3FBF4;--paper:#fff;--sun:#FFD04D;--tom:#FF6B4A;--leaf:#34B27B;--mint:#D8F3E3;--peach:#FFE4D6;--butter:#FFF0B8;--sky:#DDEFFF;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Be Vietnam Pro","Noto Sans TC",sans-serif}
-main{max-width:760px;margin:0 auto;padding:28px 18px 80px}
-.brand{font:800 20px "Bricolage Grotesque",sans-serif;display:flex;align-items:center;gap:8px}
-.dot{width:14px;height:14px;border-radius:50%;background:var(--yolk);box-shadow:inset 0 0 0 4px var(--tomato)}
-h1{font:800 clamp(40px,9vw,68px)/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.03em;margin:36px 0 12px}
-h2{font:800 26px "Bricolage Grotesque",sans-serif;margin:0 0 4px}
-.lead{max-width:48ch;margin:0 0 28px;opacity:.85}
-form,.panel{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:22px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-@media(max-width:560px){.grid{grid-template-columns:1fr}}
-label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
-label span{font-weight:400;opacity:.65}
-input,select,textarea{font:inherit;color:inherit;background:var(--paper);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--yolk);outline-offset:1px}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:var(--bg) radial-gradient(#cfe9d6 1.4px,transparent 1.6px) 0 0/26px 26px;font:16px/1.6 "Be Vietnam Pro","Noto Sans TC",sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;margin:0}
+h1{font-weight:800;font-size:clamp(44px,8vw,84px);letter-spacing:-.035em}
+h2{font-weight:800;font-size:clamp(28px,4.5vw,40px);letter-spacing:-.02em}
+h3{font-weight:600;font-size:20px;line-height:1.2}
+svg.ic{width:34px;height:34px;flex:none}
+.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.brand{display:flex;align-items:center;gap:8px;font:800 22px "Bricolage Grotesque",sans-serif;color:var(--ink);text-decoration:none}
+.top nav{display:flex;gap:22px}.top nav a{color:var(--ink);text-decoration:none;font-weight:500}
+.top nav a:hover{text-decoration:underline;text-decoration-color:var(--tom);text-decoration-thickness:3px;text-underline-offset:5px}
+@media(max-width:560px){.top nav{display:none}}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tom);outline-offset:2px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink)}
+.btn{display:inline-block;font:600 16px "Be Vietnam Pro",sans-serif;cursor:pointer;color:var(--ink);background:var(--tom);border:3px solid var(--ink);border-radius:999px;padding:12px 26px;text-decoration:none;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:0 0 0 var(--ink)}
+.btn.alt{background:var(--paper)}
+.btn:disabled{opacity:.6;cursor:wait}
+.btn.sm{padding:6px 14px;font-size:14px;box-shadow:3px 3px 0 var(--ink);background:var(--butter)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;padding:30px 0 40px}
+@media(max-width:820px){.hero{grid-template-columns:1fr}}
+.lead{font-size:19px;max-width:44ch;margin:18px 0 26px}
+.pills{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:26px 0 0}
+.pills li{background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:500;font-size:14px}
+.pills li:nth-child(1){background:var(--butter)}.pills li:nth-child(2){background:var(--mint)}.pills li:nth-child(3){background:var(--sky)}
+.art{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
+.art .sunburst{position:absolute;inset:6%;border-radius:50%;background:var(--sun);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
+.art svg{position:absolute;overflow:visible}
+.art .bowl{width:64%;left:18%;top:20%}
+.art .a1{width:22%;left:2%;top:6%;transform:rotate(-12deg)}
+.art .a2{width:20%;right:2%;top:2%;transform:rotate(14deg)}
+.art .a3{width:22%;right:0;bottom:12%;transform:rotate(-8deg)}
+.art .a4{width:16%;left:6%;bottom:10%;transform:rotate(10deg)}
+.art .sp1{width:12%;left:42%;top:0}.art .sp2{width:9%;right:22%;bottom:0}
+@media(prefers-reduced-motion:no-preference){.art svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}.art .a2{animation-delay:.1s}.art .a3{animation-delay:.2s}.art .a4{animation-delay:.3s}@keyframes pop{from{opacity:0;scale:.4}}}
+
+/* food strip */
+.strip{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:26px 20px;background:var(--ink);margin:10px 0 0}
+.chip{background:var(--paper);border:2.5px solid var(--paper);border-radius:14px;padding:6px 16px;text-align:center;line-height:1.25;color:var(--ink)}
+.chip b{display:block;font:700 18px "Noto Sans TC",sans-serif}.chip span{font-size:12.5px;opacity:.75}
+.chip:nth-child(3n+1){background:var(--butter)}.chip:nth-child(3n+2){background:var(--mint)}.chip:nth-child(3n){background:var(--peach)}
+.wave{display:block;width:100%;height:36px}
+
+section.blk{padding:56px 0 8px}
+.sub{max-width:52ch;margin:10px 0 28px;opacity:.85}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:760px){.steps{grid-template-columns:1fr}}
+.step{padding:22px}
+.step .n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);font:800 20px "Bricolage Grotesque",sans-serif;margin-bottom:12px}
+.step:nth-child(2) .n{background:var(--leaf)}.step:nth-child(3) .n{background:var(--tom)}
+.step p{margin:6px 0 0;font-size:15px}
+
+/* form */
+#plan .card{padding:28px;position:relative}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+label span{font-weight:400;opacity:.6;font-size:13px}
+input,select,textarea{font:inherit;color:var(--ink);background:#FBFFFC;border:2.5px solid var(--ink);border-radius:12px;padding:11px 14px}
+input::placeholder,textarea::placeholder{color:#7a8f84}
 .full{grid-column:1/-1}
-button{font:600 16px "Be Vietnam Pro",sans-serif;cursor:pointer;border:0;border-radius:999px;padding:12px 24px;background:var(--tomato);color:#fff}
-button:disabled{opacity:.5;cursor:wait}
-.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);padding:7px 14px;font-size:14px;font-weight:500}
-.note{font-size:13px;opacity:.7;margin:12px 0 0}
-#results{margin-top:40px}
-.meal{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:18px 0;border-top:1.5px solid var(--line)}
-.meal:first-of-type{border-top:0}
-.when{font:800 18px "Bricolage Grotesque",sans-serif;color:var(--leaf)}
-.price{display:inline-block;background:var(--yolk);color:#1d3a2a;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:600;margin-right:6px}
-.meal h3{margin:0 0 2px;font-size:18px}
-.meal p{margin:4px 0}
-.small{font-size:14px;opacity:.8}
-.total{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-top:2px solid var(--ink);padding-top:14px;font-weight:600}
-.warn{color:var(--tomato)}
-.err{color:var(--tomato);font-weight:600;margin-top:12px}
-#chat{margin-top:24px}
-#log{display:flex;flex-direction:column;gap:10px;margin:14px 0;max-height:420px;overflow:auto}
-.b{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap}
-.u{align-self:flex-end;background:var(--leaf);color:#fff}
-.a{align-self:flex-start;background:var(--paper);border:1.5px solid var(--line)}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.row{display:flex;gap:8px}.row input{flex:1}
+.note{font-size:13px;opacity:.7;margin:14px 0 0}
+.err{color:#b3261e;background:#FFE1DC;border:2.5px solid var(--ink);border-radius:12px;padding:10px 14px;font-weight:600;margin-top:16px}
+.corner{position:absolute;right:-14px;top:-26px;width:64px;transform:rotate(12deg)}
+
+/* results */
+#results{padding-top:48px}
+.intro{font-size:18px;max-width:60ch;margin:0 0 24px}
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:860px){.meals{grid-template-columns:1fr}}
+.meal{padding:20px;display:flex;flex-direction:column;gap:10px}
+.meal.m0{background:var(--butter)}.meal.m1{background:var(--mint)}.meal.m2{background:var(--peach)}
+.meal .hd{display:flex;align-items:center;gap:10px;font:800 15px "Bricolage Grotesque",sans-serif}
+.meal .hd svg{width:42px;height:42px}
+.meal p{margin:0;font-size:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-size:13px}
+.how{background:rgba(255,255,255,.6);border-radius:12px;padding:10px 12px;font-size:14px!important}
+.two{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;margin-top:22px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.shop{padding:22px;background:var(--sky)}
+.shop ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.shop label{flex-direction:row;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+.shop input{width:20px;height:20px;accent-color:var(--leaf);padding:0}
+.shop input:checked+i{text-decoration:line-through;opacity:.55}
+.shop i{font-style:normal}
+.bnote{padding:22px;font-size:15px;background:var(--paper)}
+
+/* chat */
+#chat{margin-top:40px;padding:26px;background:var(--paper)}
+.log{display:flex;flex-direction:column;gap:12px;margin:16px 0;max-height:440px;overflow:auto;padding:4px}
+.b{padding:10px 16px;border:2.5px solid var(--ink);border-radius:18px;max-width:86%;white-space:pre-wrap}
+.u{align-self:flex-end;background:var(--sun);border-bottom-right-radius:4px}
+.a{align-self:flex-start;background:var(--mint);border-bottom-left-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.row{display:flex;gap:10px}.row input{flex:1;min-width:0}
+
+/* tips */
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+@media(max-width:760px){.tips{grid-template-columns:1fr}}
+.tip{padding:20px}.tip:nth-child(1){background:var(--butter)}.tip:nth-child(2){background:var(--peach)}.tip:nth-child(3){background:var(--mint)}
+.tip p{margin:6px 0 0;font-size:15px}
+footer{margin-top:70px;background:var(--ink);color:#e9f6ee;padding:34px 0 44px;text-align:center;font-size:14px}
+footer b{font:800 20px "Bricolage Grotesque",sans-serif;display:block;margin-bottom:6px}
 [hidden]{display:none!important}
-@media(prefers-reduced-motion:no-preference){.spin{animation:s 1s linear infinite;display:inline-block}@keyframes s{to{transform:rotate(360deg)}}}
 </style>
 </head>
 <body>
-<main>
-  <div class="brand"><span class="dot"></span>campus plate</div>
-  <h1>Good food for real student life.</h1>
-  <p class="lead">Tell us about your day. An AI advisor builds breakfast, lunch and dinner around your budget and schedule, then helps you tweak it.</p>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-egg" viewBox="0 0 64 64"><path d="M10 30c0-13 11-21 24-19 13 2 21 11 19 23-2 13-15 21-27 19C17 51 10 41 10 30z" fill="#fff" stroke="#17332A" stroke-width="3"/><circle cx="33" cy="32" r="10" fill="#FFC83D" stroke="#17332A" stroke-width="3"/></symbol>
+ <symbol id="i-bowl" viewBox="0 0 64 64"><path d="M14 30c1-9 8-14 18-14s17 5 18 14" fill="#FFE08A" stroke="#17332A" stroke-width="3"/><path d="M5 30h54c0 15-10 26-27 26S5 45 5 30z" fill="#FF6B4A" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><path d="M38 4l-7 24M47 6l-7 22" stroke="#17332A" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="24" r="3" fill="#34B27B" stroke="#17332A" stroke-width="2"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 64 64"><path d="M40 6a26 26 0 1 0 18 36A21 21 0 0 1 40 6z" fill="#FFC83D" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><circle cx="50" cy="14" r="2.5" fill="#17332A"/></symbol>
+ <symbol id="i-leaf" viewBox="0 0 64 64"><path d="M8 56C6 26 24 8 58 8c0 30-15 48-42 48z" fill="#4CC38A" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><path d="M12 54L42 22" stroke="#17332A" stroke-width="3" stroke-linecap="round"/></symbol>
+ <symbol id="i-tomato" viewBox="0 0 64 64"><circle cx="32" cy="36" r="24" fill="#FF6B4A" stroke="#17332A" stroke-width="3"/><path d="M20 16l12 8 12-8-6 10-6-2-6 2z" fill="#34B27B" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><path d="M20 38c0-5 3-9 7-10" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/></symbol>
+ <symbol id="i-boba" viewBox="0 0 64 64"><path d="M34 2l-4 14" stroke="#17332A" stroke-width="4" stroke-linecap="round"/><path d="M14 18h36l-4 40H18z" fill="#F7D9B5" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><path d="M12 18c0-6 6-8 20-8s20 2 20 8z" fill="#fff" stroke="#17332A" stroke-width="3"/><g fill="#17332A"><circle cx="24" cy="50" r="3.5"/><circle cx="33" cy="52" r="3.5"/><circle cx="41" cy="49" r="3.5"/><circle cx="29" cy="44" r="3.5"/></g></symbol>
+ <symbol id="i-spark" viewBox="0 0 64 64"><path d="M32 2c3 18 12 27 30 30-18 3-27 12-30 30-3-18-12-27-30-30C20 29 29 20 32 2z" fill="#fff" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/></symbol>
+</svg>
 
-  <form id="form">
-    <h2>Let's make a plan</h2>
-    <div class="grid">
-      <label>Daily food budget <span>optional, TWD</span><input name="budget" type="number" min="0" inputmode="numeric" placeholder="e.g. 250"></label>
-      <label>Time to prepare
-        <select name="time"><option>Up to 15 minutes</option><option selected>Up to 30 minutes</option><option>Flexible</option><option>No cooking</option></select></label>
-      <label>Eating style
-        <select name="diet"><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Other (see notes)</option></select></label>
-      <label>Reply language
-        <select name="lang"><option>English</option><option>Tiếng Việt</option><option>中文 (繁體)</option></select></label>
-      <label>Anything you avoid? <span>optional</span><input name="avoid" maxlength="200" placeholder="e.g. peanuts, beef"></label>
-      <label>Foods you enjoy <span>optional</span><input name="likes" maxlength="200" placeholder="e.g. noodles, eggs"></label>
-      <label class="full">Notes <span>optional</span><textarea name="notes" rows="2" maxlength="300" placeholder="e.g. dorm has only a microwave, class until 6pm"></textarea></label>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#"><svg class="ic"><use href="#i-bowl"/></svg>campus plate</a>
+    <nav><a href="#how">How it works</a><a href="#plan">Make a plan</a><a href="#tips">Dorm tips</a></nav>
+  </header>
+  <section class="hero">
+    <div>
+      <h1>Good food for real student life.</h1>
+      <p class="lead">Tell us your budget, your schedule and what you like. Get breakfast, lunch and dinner ideas that fit a Taiwan student day, then ask for changes until it feels right.</p>
+      <p><a class="btn" href="#plan">Make my plan</a> <a class="btn alt" href="#how">See how it works</a></p>
+      <ul class="pills"><li>Fits your budget</li><li>Dorm-kitchen friendly</li><li>Ask follow-up questions</li></ul>
     </div>
-    <p style="margin:18px 0 0"><button id="go" type="submit">Create my meal ideas</button></p>
-    <p class="note">Your answers are sent to an AI service to generate ideas. Please don't include sensitive personal information.</p>
-    <div id="err" class="err" role="alert" hidden></div>
-  </form>
-
-  <section id="results" hidden aria-live="polite">
-    <div class="panel">
-      <h2>Your meal ideas</h2>
-      <p id="intro"></p>
-      <div id="meals"></div>
-      <div id="shop" class="total" style="display:block"></div>
-      <p id="bnote" class="small"></p>
-    </div>
-    <div class="panel" id="chat">
-      <h2>Ask your advisor</h2>
-      <p class="small" style="margin:0">Swap a meal, cut the cost, or get a shopping list.</p>
-      <div id="log"></div>
-      <div class="chips" id="chips"></div>
-      <form class="row" id="cform"><input id="cin" maxlength="500" placeholder="Type a question…" aria-label="Question"><button type="submit" id="csend">Send</button></form>
+    <div class="art" aria-hidden="true">
+      <div class="sunburst"></div>
+      <svg class="bowl"><use href="#i-bowl"/></svg>
+      <svg class="a1"><use href="#i-leaf"/></svg>
+      <svg class="a2"><use href="#i-boba"/></svg>
+      <svg class="a3"><use href="#i-tomato"/></svg>
+      <svg class="a4"><use href="#i-egg"/></svg>
+      <svg class="sp1"><use href="#i-spark"/></svg>
+      <svg class="sp2"><use href="#i-spark"/></svg>
     </div>
   </section>
-  <p class="note" style="margin-top:40px">Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy.</p>
-</main>
+</div>
+
+<div class="strip" aria-label="Food spots in Taiwan">
+  <div class="chip"><b>蛋餅</b><span>egg crepe</span></div>
+  <div class="chip"><b>飯糰</b><span>rice ball</span></div>
+  <div class="chip"><b>滷肉飯</b><span>braised pork rice</span></div>
+  <div class="chip"><b>自助餐</b><span>pick-your-own buffet</span></div>
+  <div class="chip"><b>便利商店</b><span>convenience store</span></div>
+  <div class="chip"><b>珍珠奶茶</b><span>bubble tea</span></div>
+</div>
+
+<div class="wrap">
+  <section class="blk" id="how">
+    <h2>Three steps, no stress</h2>
+    <p class="sub">You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.</p>
+    <div class="steps">
+      <div class="card step"><div class="n">1</div><h3>Tell us about your day</h3><p>Budget, cooking time, eating style, things to avoid and things you love.</p></div>
+      <div class="card step"><div class="n">2</div><h3>Get meal ideas</h3><p>Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.</p></div>
+      <div class="card step"><div class="n">3</div><h3>Ask the advisor</h3><p>Too expensive? No stove? Ask for a swap or a simpler version in your own language.</p></div>
+    </div>
+  </section>
+
+  <section class="blk" id="plan">
+    <h2>Let's make a plan</h2>
+    <p class="sub">A few details help us find ideas that work for you.</p>
+    <form id="form" class="card">
+      <svg class="corner" aria-hidden="true"><use href="#i-spark"/></svg>
+      <div class="grid">
+        <label>Daily food budget <span>optional, TWD</span><input name="budget" type="number" min="0" inputmode="numeric" placeholder="e.g. 250"></label>
+        <label>Time to prepare
+          <select name="time"><option>Up to 15 minutes</option><option selected>Up to 30 minutes</option><option>Flexible</option><option>No cooking</option></select></label>
+        <label>Eating style
+          <select name="diet"><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Other (see notes)</option></select></label>
+        <label>Reply language
+          <select name="lang"><option>English</option><option>Tiếng Việt</option><option>中文 (繁體)</option></select></label>
+        <label>Anything you avoid? <span>optional</span><input name="avoid" maxlength="300" placeholder="e.g. peanuts, beef"></label>
+        <label>Foods you enjoy <span>optional</span><input name="likes" maxlength="300" placeholder="e.g. noodles, eggs"></label>
+        <label class="full">Notes <span>optional</span><textarea name="notes" rows="2" maxlength="300" placeholder="e.g. dorm has only a microwave, class until 6pm"></textarea></label>
+      </div>
+      <p style="margin:22px 0 0"><button id="go" class="btn" type="submit">Create my meal ideas</button></p>
+      <p class="note">Your answers are sent to an AI service to generate ideas. Please don't include sensitive personal information.</p>
+      <div id="err" class="err" role="alert" hidden></div>
+    </form>
+  </section>
+
+  <section id="results" hidden aria-live="polite">
+    <h2>Your meal ideas</h2>
+    <p class="intro" id="intro"></p>
+    <div class="meals" id="meals"></div>
+    <div class="two">
+      <div class="card shop"><h3>Shopping list</h3><ul id="shop"></ul></div>
+      <div class="card bnote"><h3>About your budget</h3><p id="bnote" style="margin:8px 0 0"></p></div>
+    </div>
+    <div class="card" id="chat">
+      <h2 style="font-size:28px">Ask your advisor</h2>
+      <p class="sub" style="margin:6px 0 0">Swap a meal, simplify the cooking or ask for something cheaper.</p>
+      <div class="log" id="log"></div>
+      <div class="chips" id="chips"></div>
+      <form class="row" id="cform"><input id="cin" maxlength="500" placeholder="Type a question…" aria-label="Question"><button type="submit" id="csend" class="btn">Send</button></form>
+    </div>
+  </section>
+
+  <section class="blk" id="tips">
+    <h2>Dorm kitchen cheat sheet</h2>
+    <p class="sub">Three tools most Taiwan students already have within reach.</p>
+    <div class="tips">
+      <div class="card tip"><h3>電鍋 rice cooker</h3><p>Steam rice, eggs and vegetables together in one go. Great for low effort meals.</p></div>
+      <div class="card tip"><h3>Microwave</h3><p>Reheat, steam veggies in a covered bowl and cook quick noodles without a stove.</p></div>
+      <div class="card tip"><h3>Convenience store</h3><p>Mix a few fresh items, like tofu, eggs or salad, instead of eating the same meal every day.</p></div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap"><b>campus plate</b>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy.</div>
+</footer>
 
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let plan = null, history = [], budget = 0;
-const LABEL = ["Breakfast", "Lunch", "Dinner"];
+const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
+let plan = null, history = [];
+const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
 
 async function api(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -112,21 +249,20 @@ async function api(url, body) {
 function render(p) {
   $("intro").textContent = p.intro || "";
   const box = $("meals"); box.replaceChildren();
-  (p.meals || []).forEach((m, i) => {
-    const row = el("div", "meal");
-    row.append(el("div", "when", LABEL[i] || "Meal"));
-    const b = el("div");
-    b.append(el("h3", "", m.name));
-    if (m.description) b.append(el("p", "", m.description));
-    if (m.ingredients?.length) b.append(el("p", "small", "Ingredients: " + m.ingredients.join(", ")));
-    if (m.preparation) b.append(el("p", "small", "How: " + m.preparation));
-    row.append(b); box.append(row);
+  (p.meals || []).slice(0, 6).forEach((m, i) => {
+    const c = el("div", "card meal m" + (i % 3));
+    const hd = el("div", "hd"); hd.append(icon(ICON[i % 3]), document.createTextNode(LABEL[i] || "Meal")); c.append(hd);
+    c.append(el("h3", "", m.name));
+    if (m.description) c.append(el("p", "", m.description));
+    if (m.ingredients?.length) { const t = el("div", "tags"); m.ingredients.forEach((x) => t.append(el("span", "", x))); c.append(t); }
+    if (m.preparation) c.append(el("p", "how", m.preparation));
+    box.append(c);
   });
-  const shop = $("shop"); shop.replaceChildren();
-  if (p.shopping?.length) {
-    shop.append(el("strong", "", "Shopping list"));
-    const ul = el("ul"); p.shopping.forEach((x) => ul.append(el("li", "", x))); shop.append(ul);
-  }
+  const ul = $("shop"); ul.replaceChildren();
+  (p.shopping || []).forEach((x) => {
+    const li = el("li"), lb = el("label"), cb = el("input"); cb.type = "checkbox";
+    lb.append(cb, el("i", "", x)); li.append(lb); ul.append(li);
+  });
   $("bnote").textContent = p.budget_note || "";
 }
 
@@ -138,15 +274,14 @@ function bubble(role, text) {
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = Object.fromEntries(new FormData(e.target));
-  budget = Number(f.budget) || 0;
-  $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Thinking…";
+  $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Cooking up ideas…";
   try {
     plan = (await api("/api/plan", f)).plan;
     history = []; $("log").replaceChildren();
     render(plan);
     const chips = $("chips"); chips.replaceChildren();
-    ["Make lunch cheaper", "Swap dinner, I have no stove", "Shopping list for 3 days"].forEach((t) => {
-      const c = el("button", "ghost", t); c.type = "button"; c.onclick = () => ask(t); chips.append(c);
+    ["Make lunch cheaper", "Swap dinner, I have no stove", "Simpler breakfast"].forEach((t) => {
+      const c = el("button", "btn sm", t); c.type = "button"; c.onclick = () => ask(t); chips.append(c);
     });
     $("results").hidden = false;
     $("results").scrollIntoView({ behavior: "smooth" });
@@ -161,7 +296,7 @@ async function ask(text) {
   try {
     const { reply } = await api("/api/chat", { messages: history, plan });
     history.push({ role: "assistant", content: reply }); wait.textContent = reply;
-  } catch (x) { history.pop(); wait.textContent = x.message; wait.classList.add("warn"); }
+  } catch (x) { history.pop(); wait.textContent = x.message; }
   $("csend").disabled = false; $("log").scrollTop = 1e9;
 }
 $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("cin").value; $("cin").value = ""; ask(t); });
