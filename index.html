@@ -80,8 +80,10 @@ button:disabled{opacity:.5;cursor:wait}
   <section id="results" hidden aria-live="polite">
     <div class="panel">
       <h2>Your meal ideas</h2>
+      <p id="intro"></p>
       <div id="meals"></div>
-      <div class="total"><span id="sum"></span><span id="tip" class="small"></span></div>
+      <div id="shop" class="total" style="display:block"></div>
+      <p id="bnote" class="small"></p>
     </div>
     <div class="panel" id="chat">
       <h2>Ask your advisor</h2>
@@ -98,35 +100,34 @@ button:disabled{opacity:.5;cursor:wait}
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let plan = null, history = [], budget = 0;
-const LABEL = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner" };
+const LABEL = ["Breakfast", "Lunch", "Dinner"];
 
-async function api(body) {
-  const r = await fetch("/api/ai", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function api(url, body) {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(d.error || "Something went wrong. Try again.");
   return d;
 }
 
 function render(p) {
+  $("intro").textContent = p.intro || "";
   const box = $("meals"); box.replaceChildren();
-  let sum = 0;
-  (p.meals || []).forEach((m) => {
-    const price = Number(m.price_twd) || 0; sum += price;
+  (p.meals || []).forEach((m, i) => {
     const row = el("div", "meal");
-    row.append(el("div", "when", LABEL[m.type] || m.type));
+    row.append(el("div", "when", LABEL[i] || "Meal"));
     const b = el("div");
     b.append(el("h3", "", m.name));
-    const meta = el("p", "small");
-    meta.append(el("span", "price", price + " TWD"), document.createTextNode((m.minutes ? m.minutes + " min · " : "") + (m.where_or_how || "")));
-    b.append(meta);
+    if (m.description) b.append(el("p", "", m.description));
     if (m.ingredients?.length) b.append(el("p", "small", "Ingredients: " + m.ingredients.join(", ")));
-    if (m.why) b.append(el("p", "", m.why));
+    if (m.preparation) b.append(el("p", "small", "How: " + m.preparation));
     row.append(b); box.append(row);
   });
-  const over = budget && sum > budget;
-  $("sum").textContent = "Total about " + sum + " TWD" + (budget ? " of " + budget : "");
-  $("sum").className = over ? "warn" : "";
-  $("tip").textContent = p.tip || "";
+  const shop = $("shop"); shop.replaceChildren();
+  if (p.shopping?.length) {
+    shop.append(el("strong", "", "Shopping list"));
+    const ul = el("ul"); p.shopping.forEach((x) => ul.append(el("li", "", x))); shop.append(ul);
+  }
+  $("bnote").textContent = p.budget_note || "";
 }
 
 function bubble(role, text) {
@@ -140,7 +141,7 @@ $("form").addEventListener("submit", async (e) => {
   budget = Number(f.budget) || 0;
   $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Thinking…";
   try {
-    plan = await api({ mode: "plan", form: f });
+    plan = (await api("/api/plan", f)).plan;
     history = []; $("log").replaceChildren();
     render(plan);
     const chips = $("chips"); chips.replaceChildren();
@@ -158,7 +159,7 @@ async function ask(text) {
   history.push({ role: "user", content: text }); bubble("user", text);
   const wait = bubble("assistant", "…"); $("csend").disabled = true;
   try {
-    const { reply } = await api({ mode: "chat", messages: history, plan });
+    const { reply } = await api("/api/chat", { messages: history, plan });
     history.push({ role: "assistant", content: reply }); wait.textContent = reply;
   } catch (x) { history.pop(); wait.textContent = x.message; wait.classList.add("warn"); }
   $("csend").disabled = false; $("log").scrollTop = 1e9;
