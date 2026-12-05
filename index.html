@@ -62,7 +62,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 @media(prefers-reduced-motion:no-preference){.art svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}.art .a2{animation-delay:.1s}.art .a3{animation-delay:.2s}.art .a4{animation-delay:.3s}@keyframes pop{from{opacity:0;scale:.4}}}
 
 /* food strip */
-.strip{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;padding:26px 20px;background:var(--ink);margin:10px 0 0}
+.strip{overflow:hidden;padding:24px 0;background:var(--ink);margin:10px 0 0}
+.food-track{display:flex;width:max-content;animation:food-marquee 38s linear infinite}.food-set{display:flex;flex:none;gap:14px;padding:0 14px}
+@keyframes food-marquee{to{transform:translateX(-50%)}}
+.strip:hover .food-track,.strip:focus-within .food-track{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.strip{overflow-x:auto}.food-track{animation:none}}
 .chip{background:var(--paper);border:2.5px solid var(--paper);border-radius:14px;padding:6px 16px;text-align:center;line-height:1.25;color:var(--ink)}
 .chip b{display:block;font:700 18px "Noto Sans TC",sans-serif}.chip span{font-size:12.5px;opacity:.75}
 .food-chip{display:grid;place-items:center;width:72px;height:64px;padding:0;border-radius:18px;cursor:default;transition:transform .16s}.food-chip:hover{transform:translateY(-4px) rotate(-2deg)}.food-chip span{font-size:36px;line-height:1;opacity:1}
@@ -199,13 +203,26 @@ h1{font-size:clamp(38px,8vw,84px)}
   </section>
 </div>
 
-<div class="strip" aria-label="Food spots in Taiwan">
-  <div class="chip food-chip" role="img" data-food="chipEgg" aria-label="egg crepe" title="egg crepe"><span aria-hidden="true">🥞</span></div>
-  <div class="chip food-chip" role="img" data-food="chipRice" aria-label="rice ball" title="rice ball"><span aria-hidden="true">🍙</span></div>
-  <div class="chip food-chip" role="img" data-food="chipPorkRice" aria-label="braised pork rice" title="braised pork rice"><span aria-hidden="true">🍚</span></div>
-  <div class="chip food-chip" role="img" data-food="chipBuffet" aria-label="pick-your-own buffet" title="pick-your-own buffet"><span aria-hidden="true">🍱</span></div>
-  <div class="chip food-chip" role="img" data-food="chipStore" aria-label="convenience store" title="convenience store"><span aria-hidden="true">🍜</span></div>
-  <div class="chip food-chip" role="img" data-food="chipBoba" aria-label="bubble tea" title="bubble tea"><span aria-hidden="true">🧋</span></div>
+<div class="strip" aria-label="Food icons">
+ <div class="food-track">
+  <div class="food-set" role="list">
+   <div class="chip food-chip" role="img" data-food="chipEgg" aria-label="egg crepe" title="egg crepe"><span aria-hidden="true">🥞</span></div>
+   <div class="chip food-chip" role="img" data-food="chipRice" aria-label="rice ball" title="rice ball"><span aria-hidden="true">🍙</span></div>
+   <div class="chip food-chip" role="img" data-food="chipPorkRice" aria-label="braised pork rice" title="braised pork rice"><span aria-hidden="true">🍚</span></div>
+   <div class="chip food-chip" role="img" data-food="chipBuffet" aria-label="pick-your-own buffet" title="pick-your-own buffet"><span aria-hidden="true">🍱</span></div>
+   <div class="chip food-chip" role="img" data-food="chipStore" aria-label="convenience store" title="convenience store"><span aria-hidden="true">🥡</span></div>
+   <div class="chip food-chip" role="img" data-food="chipBoba" aria-label="bubble tea" title="bubble tea"><span aria-hidden="true">🧋</span></div>
+   <div class="chip food-chip" role="img" data-food="foodNoodles" aria-label="noodles" title="noodles"><span aria-hidden="true">🍜</span></div>
+   <div class="chip food-chip" role="img" data-food="foodDumplings" aria-label="dumplings" title="dumplings"><span aria-hidden="true">🥟</span></div>
+   <div class="chip food-chip" role="img" data-food="foodChicken" aria-label="roast chicken" title="roast chicken"><span aria-hidden="true">🍗</span></div>
+   <div class="chip food-chip" role="img" data-food="foodEggDish" aria-label="egg dish" title="egg dish"><span aria-hidden="true">🍳</span></div>
+   <div class="chip food-chip" role="img" data-food="foodGreens" aria-label="vegetables" title="vegetables"><span aria-hidden="true">🥦</span></div>
+   <div class="chip food-chip" role="img" data-food="foodStrawberry" aria-label="strawberry" title="strawberry"><span aria-hidden="true">🍓</span></div>
+   <div class="chip food-chip" role="img" data-food="foodCorn" aria-label="corn" title="corn"><span aria-hidden="true">🌽</span></div>
+   <div class="chip food-chip" role="img" data-food="foodSandwich" aria-label="sandwich" title="sandwich"><span aria-hidden="true">🥪</span></div>
+   <div class="chip food-chip" role="img" data-food="foodSoup" aria-label="soup" title="soup"><span aria-hidden="true">🍲</span></div>
+  </div>
+ </div>
 </div>
 
 <div class="wrap">
@@ -327,9 +344,15 @@ Object.assign(TEXT.Español,{"Food spots in Taiwan":"Comida típica de Taiwán",
 Object.assign(TEXT["中文（繁體）"],{"Foods you'd rather skip":"想避開的食物","Foods you enjoy":"喜歡的食物","Where can you eat or buy food nearby?":"附近有哪些用餐或購買食物的地方？","What can you cook with?":"你有哪些烹調設備？","Microwave":"微波爐","Electric kettle":"快煮壺","Mini fridge":"小冰箱","電鍋 rice cooker":"電鍋","Microwave":"微波爐","Convenience store":"便利商店","夜市 Night market":"夜市","學餐 Campus cafeteria":"學餐","Foods you'd rather skip":"想避開的食物","Foods you enjoy":"喜歡的食物","e.g. 250":"例如：250","e.g. peanuts, shellfish":"例如：花生、貝類","e.g. cilantro, beef":"例如：香菜、牛肉","e.g. noodles, eggs":"例如：麵食、雞蛋","e.g. class until 6pm, I get tired of rice":"例如：上課到下午六點、不想一直吃飯"});
 Object.assign(TEXT.Français,{"Foods you'd rather skip":"Aliments à éviter","Foods you enjoy":"Aliments appréciés","Where can you eat or buy food nearby?":"Où manger ou acheter à proximité ?","What can you cook with?":"Quel équipement de cuisine avez-vous ?","Microwave":"Micro-ondes","Electric kettle":"Bouilloire électrique","Mini fridge":"Petit réfrigérateur","電鍋 rice cooker":"Cuiseur à riz","夜市 Night market":"Marché de nuit","學餐 Campus cafeteria":"Cafétéria universitaire","Foods you'd rather skip":"Aliments à éviter","Foods you enjoy":"Aliments appréciés","e.g. 250":"ex. : 250","e.g. peanuts, shellfish":"ex. : cacahuètes, fruits de mer","e.g. cilantro, beef":"ex. : coriandre, bœuf","e.g. noodles, eggs":"ex. : nouilles, œufs","e.g. class until 6pm, I get tired of rice":"ex. : cours jusqu’à 18 h, je me lasse du riz"});
 Object.assign(TEXT.Español,{"Foods you'd rather skip":"Alimentos que prefieres evitar","Foods you enjoy":"Alimentos que te gustan","Where can you eat or buy food nearby?":"¿Dónde puedes comer o comprar comida cerca?","What can you cook with?":"¿Qué utensilios tienes para cocinar?","Microwave":"Microondas","Electric kettle":"Hervidor eléctrico","Mini fridge":"Mininevera","電鍋 rice cooker":"Arrocera","夜市 Night market":"Mercado nocturno","學餐 Campus cafeteria":"Cafetería del campus","e.g. 250":"p. ej., 250","e.g. peanuts, shellfish":"p. ej., cacahuetes, mariscos","e.g. cilantro, beef":"p. ej., cilantro, carne de res","e.g. noodles, eggs":"p. ej., fideos, huevos","e.g. class until 6pm, I get tired of rice":"p. ej., clases hasta las 18:00, me canso de comer arroz"});
-Object.assign(TEXT.English,{"蛋餅":"","飯糰":"","滷肉飯":"","自助餐":"","便利商店":"","珍珠奶茶":"","Campus cafeteria 學餐":"Campus cafeteria","Night market 夜市":"Night market","Convenience store 便利商店":"Convenience store","Breakfast shop 早餐店":"Breakfast shop","Buffet 自助餐":"Buffet","Rice cooker 電鍋":"Rice cooker","Induction cooker 電磁爐":"Induction cooker","電鍋 rice cooker":"Rice cooker","夜市 Night market":"Night market","學餐 Campus cafeteria":"Campus cafeteria"});const ORIGINAL=new WeakMap();
+Object.assign(TEXT.English,{"蛋餅":"","飯糰":"","滷肉飯":"","自助餐":"","便利商店":"","珍珠奶茶":"","Campus cafeteria 學餐":"Campus cafeteria","Night market 夜市":"Night market","Convenience store 便利商店":"Convenience store","Breakfast shop 早餐店":"Breakfast shop","Buffet 自助餐":"Buffet","Rice cooker 電鍋":"Rice cooker","Induction cooker 電磁爐":"Induction cooker","電鍋 rice cooker":"Rice cooker","夜市 Night market":"Night market","學餐 Campus cafeteria":"Campus cafeteria",foodNoodles:"noodles",foodDumplings:"dumplings",foodChicken:"roast chicken",foodEggDish:"egg dish",foodGreens:"vegetables",foodStrawberry:"strawberry",foodCorn:"corn",foodSandwich:"sandwich",foodSoup:"soup"});
+Object.assign(TEXT["Tiếng Việt"],{foodNoodles:"mì",foodDumplings:"sủi cảo",foodChicken:"gà nướng",foodEggDish:"món trứng",foodGreens:"rau xanh",foodStrawberry:"dâu tây",foodCorn:"bắp",foodSandwich:"bánh mì kẹp",foodSoup:"súp"});
+Object.assign(TEXT["中文（繁體）"],{foodNoodles:"麵食",foodDumplings:"水餃",foodChicken:"烤雞",foodEggDish:"蛋料理",foodGreens:"蔬菜",foodStrawberry:"草莓",foodCorn:"玉米",foodSandwich:"三明治",foodSoup:"湯品"});
+Object.assign(TEXT.Français,{foodNoodles:"nouilles",foodDumplings:"raviolis",foodChicken:"poulet rôti",foodEggDish:"plat aux œufs",foodGreens:"légumes",foodStrawberry:"fraise",foodCorn:"maïs",foodSandwich:"sandwich",foodSoup:"soupe"});
+Object.assign(TEXT.Español,{foodNoodles:"fideos",foodDumplings:"empanadillas",foodChicken:"pollo asado",foodEggDish:"plato de huevo",foodGreens:"verduras",foodStrawberry:"fresa",foodCorn:"maíz",foodSandwich:"sándwich",foodSoup:"sopa"});
+const ORIGINAL=new WeakMap();
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;}
 const $ = (id) => document.getElementById(id);
+const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
 $("siteLanguage").addEventListener("change",e=>applyLanguage(e.target.value));
 document.querySelector('[name="lang"]').addEventListener("change",e=>applyLanguage(e.target.value));
 applyLanguage("Tiếng Việt");
