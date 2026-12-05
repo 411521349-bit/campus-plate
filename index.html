@@ -127,11 +127,21 @@ input::placeholder,textarea::placeholder{color:#7a8f84}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
 .row{display:flex;gap:10px}.row input{flex:1;min-width:0}
 
-/* tips */
-.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
-@media(max-width:760px){.tips{grid-template-columns:1fr}}
-.tip{padding:20px}.tip:nth-child(1){background:var(--butter)}.tip:nth-child(2){background:var(--peach)}.tip:nth-child(3){background:var(--mint)}
-.tip p{margin:6px 0 0;font-size:15px}
+/* dorm kitchen flipbook */
+.book-shell{max-width:760px;margin:32px auto 0;padding:10px;background:var(--ink);border:3px solid var(--ink);border-radius:24px;box-shadow:8px 8px 0 rgba(23,51,42,.18);perspective:1400px}
+.book-pages{position:relative;min-height:242px;background:#fff;border-radius:14px;overflow:hidden}
+.book-page{position:absolute;inset:0;min-height:242px;padding:30px 34px 30px 46px;border-radius:14px;background:linear-gradient(90deg,#dff2e5 0 14px,#fff 14px 100%);box-shadow:inset 10px 0 14px -14px var(--ink);backface-visibility:hidden;transform-style:preserve-3d}
+.book-page.current{position:relative;z-index:2}
+.book-page.under{display:block;z-index:1;background:linear-gradient(90deg,#fff0b8 0 14px,#fff 14px 100%)}
+.book-page h3{font-size:clamp(21px,3vw,28px);margin:14px 0 12px}.book-page p{max-width:58ch;font-size:16px;line-height:1.75}
+.book-page.turn-next{z-index:3;transform-origin:left center;animation:page-forward .55s cubic-bezier(.55,.08,.35,1) forwards}
+.book-page.turn-prev{z-index:3;transform-origin:right center;animation:page-back .55s cubic-bezier(.55,.08,.35,1) forwards}
+@keyframes page-forward{to{transform:rotateY(-180deg)}}@keyframes page-back{to{transform:rotateY(180deg)}}
+.book-controls{display:flex;justify-content:center;align-items:center;gap:20px;padding:12px 4px 2px;color:#fff;font-weight:600}
+.book-controls button{width:42px;height:38px;border:2px solid var(--ink);border-radius:999px;background:var(--sun);color:var(--ink);font:700 28px/1 sans-serif;cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+.book-controls button:disabled{opacity:.45;cursor:default}.book-controls span{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:560px){.book-shell{margin:26px 2px 0;padding:7px;border-radius:20px}.book-pages,.book-page{min-height:275px}.book-page{padding:22px 20px 24px 34px}.book-page p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.book-page.turn-next,.book-page.turn-prev{animation-duration:.01ms}}
 footer{margin-top:70px;background:var(--ink);color:#e9f6ee;padding:34px 0 44px;text-align:center;font-size:14px}
 footer b{font:800 20px "Bricolage Grotesque",sans-serif;display:block;margin-bottom:6px}
 [hidden]{display:none!important}.chip b:empty{display:none}
@@ -304,12 +314,15 @@ h1{font-size:clamp(38px,8vw,84px)}
   <section class="blk" id="tips">
     <h2>Dorm kitchen cheat sheet</h2>
     <p class="sub">Everyday food sources and tools for Taiwan student life. Pick what you have in the planner and the ideas will follow.</p>
-    <div class="tips">
-      <div class="card tip"><h3>電鍋 rice cooker</h3><p>Steam rice, eggs and vegetables together in one go. Great for low effort meals.</p></div>
-      <div class="card tip"><h3>Microwave</h3><p>Reheat, steam veggies in a covered bowl and cook quick noodles without a stove.</p></div>
-      <div class="card tip"><h3>Convenience store</h3><p>Mix a few fresh items, like tofu, eggs or salad, instead of eating the same meal every day.</p></div>
-      <div class="card tip"><h3>夜市 Night market</h3><p>Share dishes, and look for grilled or steamed items and a vegetable stall to balance a fried snack.</p></div>
-      <div class="card tip"><h3>學餐 Campus cafeteria</h3><p>Build a plate from one protein, two vegetable sides and a scoop of rice.</p></div>
+    <div class="book-shell">
+      <div class="book-pages" id="bookPages" aria-live="polite">
+        <article class="book-page current"><h3>電鍋 rice cooker</h3><p>Steam rice, eggs and vegetables together in one go. Great for low effort meals.</p></article>
+        <article class="book-page" hidden><h3>Microwave</h3><p>Reheat, steam veggies in a covered bowl and cook quick noodles without a stove.</p></article>
+        <article class="book-page" hidden><h3>Convenience store</h3><p>Mix a few fresh items, like tofu, eggs or salad, instead of eating the same meal every day.</p></article>
+        <article class="book-page" hidden><h3>夜市 Night market</h3><p>Share dishes, and look for grilled or steamed items and a vegetable stall to balance a fried snack.</p></article>
+        <article class="book-page" hidden><h3>學餐 Campus cafeteria</h3><p>Build a plate from one protein, two vegetable sides and a scoop of rice.</p></article>
+      </div>
+      <div class="book-controls"><button id="bookPrev" type="button" data-page-label="prevPage" aria-label="Previous page" disabled><span aria-hidden="true">‹</span></button><span id="bookCount">1 / 5</span><button id="bookNext" type="button" data-page-label="nextPage" aria-label="Next page"><span aria-hidden="true">›</span></button></div>
     </div>
   </section>
 </div>
@@ -349,10 +362,20 @@ Object.assign(TEXT["Tiếng Việt"],{foodNoodles:"mì",foodDumplings:"sủi c�
 Object.assign(TEXT["中文（繁體）"],{foodNoodles:"麵食",foodDumplings:"水餃",foodChicken:"烤雞",foodEggDish:"蛋料理",foodGreens:"蔬菜",foodStrawberry:"草莓",foodCorn:"玉米",foodSandwich:"三明治",foodSoup:"湯品"});
 Object.assign(TEXT.Français,{foodNoodles:"nouilles",foodDumplings:"raviolis",foodChicken:"poulet rôti",foodEggDish:"plat aux œufs",foodGreens:"légumes",foodStrawberry:"fraise",foodCorn:"maïs",foodSandwich:"sandwich",foodSoup:"soupe"});
 Object.assign(TEXT.Español,{foodNoodles:"fideos",foodDumplings:"empanadillas",foodChicken:"pollo asado",foodEggDish:"plato de huevo",foodGreens:"verduras",foodStrawberry:"fresa",foodCorn:"maíz",foodSandwich:"sándwich",foodSoup:"sopa"});
+Object.assign(TEXT["Tiếng Việt"],{prevPage:"Trang trước",nextPage:"Trang sau"});
+Object.assign(TEXT["中文（繁體）"],{prevPage:"上一頁",nextPage:"下一頁"});
+Object.assign(TEXT.English,{prevPage:"Previous page",nextPage:"Next page"});
+Object.assign(TEXT.Français,{prevPage:"Page précédente",nextPage:"Page suivante"});
+Object.assign(TEXT.Español,{prevPage:"Página anterior",nextPage:"Página siguiente"});
 const ORIGINAL=new WeakMap();
-function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;}
+function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
+const bookPages=Array.from(document.querySelectorAll(".book-page"));let bookIndex=0,bookTurning=false;
+function updateBook(){$("bookCount").textContent=(bookIndex+1)+" / "+bookPages.length;$('bookPrev').disabled=bookIndex===0;$('bookNext').disabled=bookIndex===bookPages.length-1;}
+function flipBook(direction){if(bookTurning)return;const nextIndex=bookIndex+direction;if(nextIndex<0||nextIndex>=bookPages.length)return;bookTurning=true;const from=bookPages[bookIndex],to=bookPages[nextIndex];to.hidden=false;to.classList.add("under");const turnClass=direction>0?"turn-next":"turn-prev";from.classList.add(turnClass);let finished=false;const finish=()=>{if(finished)return;finished=true;from.removeEventListener("animationend",finish);from.classList.remove(turnClass,"current");from.hidden=true;to.classList.remove("under");to.classList.add("current");bookIndex=nextIndex;bookTurning=false;updateBook();};from.addEventListener("animationend",finish,{once:true});window.setTimeout(finish,700);}
+$('bookPrev').addEventListener("click",()=>flipBook(-1));$('bookNext').addEventListener("click",()=>flipBook(1));
+document.querySelectorAll("[data-page-label]").forEach(n=>{const lang=TEXT["Tiếng Việt"];n.setAttribute("aria-label",lang[n.dataset.pageLabel])});updateBook();
 $("siteLanguage").addEventListener("change",e=>applyLanguage(e.target.value));
 document.querySelector('[name="lang"]').addEventListener("change",e=>applyLanguage(e.target.value));
 applyLanguage("Tiếng Việt");
