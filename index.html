@@ -24,7 +24,8 @@ h2{font-weight:800;font-size:clamp(28px,4.5vw,40px);letter-spacing:-.02em}
 h3{font-weight:600;font-size:20px;line-height:1.2}
 svg.ic{width:34px;height:34px;flex:none}
 .top{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
-.brand{display:flex;align-items:center;gap:12px;font:800 28px "Bricolage Grotesque",sans-serif;color:var(--ink);text-decoration:none}
+.brand{display:flex;align-items:center;gap:10px;font:800 26px "Bricolage Grotesque",sans-serif;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand img{display:block;height:48px;width:auto;flex:none}
 .top nav{display:flex;gap:22px}.top nav a{color:var(--ink);text-decoration:none;font-weight:500}
 .top nav a:hover{text-decoration:underline;text-decoration-color:var(--tom);text-decoration-thickness:3px;text-underline-offset:5px}
 @media(max-width:560px){.top nav{display:none}}
@@ -53,6 +54,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .art .a3{width:22%;right:0;bottom:12%;transform:rotate(-8deg)}
 .art .a4{width:16%;left:6%;bottom:10%;transform:rotate(10deg)}
 .art .sp1{width:12%;left:42%;top:0}.art .sp2{width:9%;right:22%;bottom:0}
+.art .hero-logo{position:absolute;z-index:1;left:8%;top:8%;width:84%;height:auto;filter:drop-shadow(4px 7px 0 rgba(23,51,42,.28))}
 @media(prefers-reduced-motion:no-preference){.art svg{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}.art .a2{animation-delay:.1s}.art .a3{animation-delay:.2s}.art .a4{animation-delay:.3s}@keyframes pop{from{opacity:0;scale:.4}}}
 
 /* food strip */
@@ -156,9 +158,9 @@ h1{font-size:clamp(38px,8vw,84px)}
 @media(max-width:620px){.wrap{padding:0 16px}#plan .card{padding:22px 18px}.brand{font-size:24px}img.logo{height:46px}.lead{font-size:17px}.btn{padding:11px 20px}}
 
 .top{padding:8px 0}
-.logo-full{height:108px;width:auto;display:block}
-.flogo2{height:104px;width:auto;display:block;margin:0 auto 14px;background:var(--bg);border-radius:24px;padding:8px 22px}
-@media(max-width:620px){.logo-full{height:76px}.flogo2{height:88px}}
+.footer-brand{display:flex;justify-content:center;align-items:center;gap:10px;margin:0 auto 14px;color:#e9f6ee;font:800 20px "Bricolage Grotesque",sans-serif}
+.footer-brand img{height:40px;width:auto;background:var(--bg);border-radius:50%;padding:3px}
+@media(max-width:620px){.brand{font-size:22px}.brand img{height:42px}}
 </style>
 </head>
 <body>
@@ -174,7 +176,7 @@ h1{font-size:clamp(38px,8vw,84px)}
 
 <div class="wrap">
   <header class="top">
-    <a class="brand" href="#" aria-label="Campus Plate home"><img class="logo-full" src="logo-full.png?v=2" alt="Campus Plate"></a>
+    <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.png" alt=""><span>campus plate</span></a>
     <nav><a href="#how">How it works</a><a href="#sample">Sample day</a><a href="#plan">Make a plan</a><a href="#tips">Dorm tips</a></nav>
   </header>
   <section class="hero">
@@ -186,13 +188,7 @@ h1{font-size:clamp(38px,8vw,84px)}
     </div>
     <div class="art" aria-hidden="true">
       <div class="sunburst"></div>
-      <svg class="bowl"><use href="#i-bowl"/></svg>
-      <svg class="a1"><use href="#i-leaf"/></svg>
-      <svg class="a2"><use href="#i-boba"/></svg>
-      <svg class="a3"><use href="#i-tomato"/></svg>
-      <svg class="a4"><use href="#i-egg"/></svg>
-      <svg class="sp1"><use href="#i-spark"/></svg>
-      <svg class="sp2"><use href="#i-spark"/></svg>
+      <img class="hero-logo" src="hero-logo.png" alt="">
     </div>
   </section>
 </div>
@@ -296,7 +292,7 @@ h1{font-size:clamp(38px,8vw,84px)}
 </div>
 
 <footer>
-  <div class="wrap"><img class="flogo2" src="logo-full.png?v=2" alt="Campus Plate">Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy.</div>
+  <div class="wrap"><div class="footer-brand"><img src="logo-mark.png" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy.</div>
 </footer>
 
 <script>
@@ -381,3 +377,4 @@ $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("
 </script>
 </body>
 </html>
+
