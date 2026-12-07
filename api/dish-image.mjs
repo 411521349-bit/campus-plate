@@ -15,22 +15,32 @@ export default {
     const name = (url.searchParams.get('name') || '').normalize('NFKC').replace(/[^\p{L}\p{N} ,'()&+\-·]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (name.length < 2) return fail(400, 'Missing dish name.');
     const prompt = `A realistic, appetizing photograph of the finished dish called "${name}", as home-cooked or served in Taiwan. Single serving in a plain bowl or plate on a wooden table, soft natural window light, shallow depth of field, 45-degree angle. The food must look like what the name says. No text, no labels, no people, no hands.`;
-    try {
-      const upstream = await globalThis.fetch('https://api.openai.com/v1/images/generations', {
-        method: 'POST',
-        headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-        signal: AbortSignal.timeout(55000),
-        body: JSON.stringify({ model: process.env.OPENAI_IMAGE_MODEL || 'gpt-image-1', prompt, size: '1024x1024', quality: 'low', output_format: 'jpeg', output_compression: 70, n: 1 })
-      });
-      if (!upstream.ok) return fail(502, 'Image service unavailable.');
-      const data = await upstream.json();
-      const b64 = data?.data?.[0]?.b64_json;
-      if (!b64) return fail(502, 'No image returned.');
-      return new Response(Buffer.from(b64, 'base64'), { status: 200, headers: {
-        'content-type': 'image/jpeg',
-        'cache-control': 'public, max-age=31536000, s-maxage=31536000, immutable',
-        'x-content-type-options': 'nosniff'
-      } });
-    } catch { return fail(502, 'Image service unavailable.'); }
+    const attempts = process.env.OPENAI_IMAGE_MODEL
+      ? [{ model: process.env.OPENAI_IMAGE_MODEL }]
+      : [
+          { model: 'gpt-image-1', size: '1024x1024', quality: 'low', output_format: 'jpeg', output_compression: 70 },
+          { model: 'dall-e-3', size: '1024x1024', quality: 'standard', response_format: 'b64_json' }
+        ];
+    let lastError = 'Image service unavailable.';
+    for (const opts of attempts) {
+      try {
+        const upstream = await globalThis.fetch('https://api.openai.com/v1/images/generations', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
+          signal: AbortSignal.timeout(Math.floor(55000 / attempts.length)),
+          body: JSON.stringify({ prompt, n: 1, ...opts })
+        });
+        const data = await upstream.json().catch(() => ({}));
+        if (!upstream.ok) { lastError = (opts.model + ': ' + (data?.error?.code || upstream.status)).slice(0, 120); continue; }
+        const b64 = data?.data?.[0]?.b64_json;
+        if (!b64) { lastError = opts.model + ': no image'; continue; }
+        return new Response(Buffer.from(b64, 'base64'), { status: 200, headers: {
+          'content-type': opts.output_format === 'jpeg' ? 'image/jpeg' : 'image/png',
+          'cache-control': 'public, max-age=31536000, s-maxage=31536000, immutable',
+          'x-content-type-options': 'nosniff'
+        } });
+      } catch { lastError = opts.model + ': timeout'; }
+    }
+    return fail(502, lastError);
   }
 };

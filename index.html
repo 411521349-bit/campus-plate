@@ -445,6 +445,19 @@ dialog.menu-dialog::backdrop{background:rgba(12,32,24,.48);backdrop-filter:blur(
 .shop-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
 .shop-tools .btn{background:rgba(255,255,255,.75)}
 @media print{body.print-shop *{visibility:hidden}body.print-shop .shop,body.print-shop .shop *{visibility:visible}body.print-shop .shop{position:absolute;left:0;top:0;width:100%;transform:none;box-shadow:none}.shop-tools{display:none}}
+
+/* budget card */
+.bnote{background:#fff3dd!important;border-radius:22px}
+.bnote #bnote{margin:10px 0 0!important}
+.bn-total{display:flex;flex-direction:column;gap:2px;background:#fff;border:2.5px solid #17332a;border-radius:16px;padding:12px 16px;margin-bottom:12px;box-shadow:3px 3px 0 #17332a}
+.bn-label{font-size:13px;font-weight:600;opacity:.7}
+.bn-amount{font-size:28px;line-height:1.1;color:#17332a}
+.budget-alert{background:#ffe1dc;color:#a12b1a;border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px;margin-bottom:10px}
+.bn-text{margin:0 0 10px;line-height:1.55;font-size:15px}
+.bn-small{margin:0 0 12px;font-size:13px;opacity:.7;line-height:1.45}
+.bn-links{display:flex;flex-wrap:wrap;gap:8px}
+.bn-links a{display:inline-block;padding:8px 14px;border-radius:99px;background:#fff;border:2px solid #17332a;color:#17332a;font-weight:700;font-size:13.5px;text-decoration:none}
+.bn-links a:hover{background:#ffe9a6}
 </style>
 </head>
 <body>
@@ -863,11 +876,11 @@ function render(p) {
   updateShopProgress();
   const note=$("bnote");note.replaceChildren();
   const meals=p.meals||[],ranges=meals.map(m=>parseCostRange(m.approx_cost_twd));
-  if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);note.append(document.createTextNode(tr("Estimated total for selected meals")+": NT$"+low+"–"+high+". "));const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("strong","budget-alert",tr("Estimate is over the entered budget")+" "));}
-  if(p.budget_note){if(note.childNodes.length)note.append(document.createElement("br"));note.append(document.createTextNode(p.budget_note));}
-  note.append(document.createElement("br"),document.createTextNode(tr("All prices are rough retail estimates, not live quotes. Check the local shop.")+" "));
-  const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent=tr("Check Taiwan retail prices");note.append(priceLink);
-  note.append(document.createElement("br"));const guideLink=document.createElement("a");guideLink.href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4687&pid=11677";guideLink.target="_blank";guideLink.rel="noopener noreferrer";guideLink.textContent=tr("Taiwan HPA balanced eating guide");note.append(guideLink);
+  if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);{const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for selected meals")),el("strong","bn-amount","NT$"+low+"–"+high));note.append(st);}const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("div","budget-alert",tr("Estimate is over the entered budget")));}
+  if(p.budget_note)note.append(el("p","bn-text",p.budget_note));
+  note.append(el("p","bn-small","ⓘ "+tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));const links=el("div","bn-links");note.append(links);
+  const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent="🏷️ "+tr("Check Taiwan retail prices");links.append(priceLink);
+  const guideLink=document.createElement("a");guideLink.href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4687&pid=11677";guideLink.target="_blank";guideLink.rel="noopener noreferrer";guideLink.textContent="🥗 "+tr("Taiwan HPA balanced eating guide");links.append(guideLink);
 }
 
 function tr(value){const lang=$("siteLanguage")?.value||"Tiếng Việt",translated=TEXT[lang]?.[value];if(translated!==undefined)return translated;if(lang==="English")return value;return TEXT["Tiếng Việt"]?.[value]||value;}
