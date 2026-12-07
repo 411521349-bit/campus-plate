@@ -495,6 +495,86 @@ button.cue.open .cue-hint{background:#4fae6b}
 .saved-menu-actions button.danger{color:#a12b1a;background:#fff1ef}
 .saved-menu-actions button.danger.armed{background:#d6402b;color:#fff;border-color:#d6402b}
 .saved-menu-actions{flex-wrap:wrap;justify-content:flex-end}
+/* ===== Kitchen tools ===== */
+.tool-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 16px}
+.tool-tabs [role=tab]{font:700 15.5px/1 inherit;font-family:inherit;padding:12px 20px;border:2.5px solid #17332a;border-radius:99px;background:#fff;color:#17332a;cursor:pointer;box-shadow:0 3px 0 #17332a;transition:transform .12s,box-shadow .12s,background .12s}
+.tool-tabs [role=tab]:hover{transform:translateY(-2px);box-shadow:0 5px 0 #17332a}
+.tool-tabs [role=tab][aria-selected=true]{background:#ffe9a6;transform:translateY(1px);box-shadow:0 1px 0 #17332a}
+.tool-tabs [role=tab]:focus-visible{outline:3px solid #2f6fed;outline-offset:3px}
+.tool-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#d6402b;color:#fff;font-size:12px;margin-left:4px}
+.tool-panel[hidden]{display:none}
+.tool-card{padding:24px;background:#fff}
+.tool-card h3{font-size:21px;margin:0 0 4px}
+.tool-form{display:grid;gap:16px;margin-top:14px}
+.tool-form label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.tool-form label span{font-weight:500;font-size:13px;opacity:.7}
+.tool-form .checks label{flex-direction:row;font-weight:500}
+.tool-form .inline-check{flex-direction:row;align-items:center;gap:10px;font-weight:600}
+.tool-form .inline-check input{width:20px;height:20px;accent-color:#4fae6b;padding:0}
+.tool-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.tool-intro{margin:20px 0 6px;font-size:17px;line-height:1.5}
+.tool-loading{margin-top:20px;padding:22px;font-weight:700;text-align:center;background:linear-gradient(100deg,#f3ecd9 30%,#fff8e6 50%,#f3ecd9 70%);background-size:200% 100%;animation:dishShimmer 1.4s linear infinite}
+.tool-summary{margin-top:18px;padding:20px;background:#fff3dd}
+.day-bars{display:grid;gap:8px;margin-top:6px}
+.day-bar{display:grid;grid-template-columns:70px 1fr 64px;align-items:center;gap:10px;font-size:13.5px;font-weight:600}
+.day-bar span:last-child{text-align:right;opacity:.75}
+.bar-track{height:14px;border:2px solid #17332a;border-radius:99px;background:#fff;overflow:hidden}
+.bar-track i{display:block;height:100%;background:#4fae6b;border-radius:99px}
+.bar-track i.over{background:#d6402b}
+.tool-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin-top:20px;align-items:start}
+.tool-days.fridge{grid-template-columns:1fr}
+.tool-day{padding:18px;background:#fffdf4}
+.tool-day h3{margin:0 0 10px;font-size:19px}
+.day-meal{border:2px solid #17332a;border-radius:14px;background:#fff;margin-top:8px;overflow:hidden}
+.day-meal[open]{box-shadow:0 3px 0 #17332a}
+.day-meal summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:10px 12px;cursor:pointer;list-style:none}
+.day-meal summary::-webkit-details-marker{display:none}
+.day-meal summary b{flex:1 1 140px;font-size:15px}
+.dm-type{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:99px;background:#ffe9a6}
+.day-meal.m1 .dm-type{background:#d8f0e0}.day-meal.m2 .dm-type{background:#ffd9d2}
+.dm-cost{font-size:13px;font-weight:700;opacity:.8}
+.dm-body{padding:0 12px 14px;display:grid;gap:8px}
+.dm-body .meal-visual{margin:0}
+.dm-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.dm-row p{margin:0;flex:1}
+.dm-body h4{margin:6px 0 0;font-size:14px}
+.dm-body p{margin:0;line-height:1.5;font-size:14.5px}
+.ing-list{margin:0;padding-left:20px;display:grid;gap:3px;font-size:14.5px}
+.have-badge{margin-left:8px;font-size:11.5px;font-weight:800;color:#1d7a40;background:#d8f0e0;border-radius:99px;padding:1px 8px}
+.tool-side{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:26px;align-items:start}
+.tool-tips{padding:20px;background:#d8f0e0}
+.tool-tips ul{margin:8px 0 0;padding-left:20px;display:grid;gap:6px;line-height:1.45}
+.tool-note{transform:rotate(-.6deg)}
+.tool-note .shop-tools{margin-top:12px}
+.tool-note ul{list-style:none;padding:0}
+.fav-btn{flex:none;width:38px;height:38px;border-radius:50%;border:2.5px solid #17332a;background:#fff;color:#d6402b;font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:transform .12s}
+.fav-btn:hover{transform:scale(1.1)}
+.fav-btn.on{background:#ffd9d2}
+.fav-btn:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+.meal .hd{align-items:center}
+.meal .hd .fav-btn{margin-left:auto}
+.fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:14px}
+.fav-item{border:2.5px solid #17332a;border-radius:16px;padding:14px;background:#fff8e1;display:grid;gap:8px}
+.fav-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.fav-item p{margin:0;font-size:14.5px;line-height:1.45}
+.fav-item .chip{justify-self:start;font-size:13px;padding:3px 12px}
+/* chat */
+.b.a.typing{display:inline-flex;gap:5px;align-items:center;padding:14px 16px}
+.b.a.typing::before,.b.a.typing::after,.b.a.typing i{content:"";width:8px;height:8px;border-radius:50%;background:#17332a;opacity:.35;animation:dots 1.1s infinite}
+.b.a.typing i{animation-delay:.18s}.b.a.typing::after{animation-delay:.36s}
+@keyframes dots{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+.b .chat-p{margin:0 0 6px;white-space:normal}.b .chat-p:last-child{margin:0}
+.b .chat-list{margin:2px 0 8px;padding-left:20px;white-space:normal;display:grid;gap:3px}
+@media print{body.print-week *{visibility:hidden}body.print-week #weekOut,body.print-week #weekOut *,body.print-week #fridgeOut,body.print-week #fridgeOut *{visibility:visible}body.print-week #weekOut,body.print-week #fridgeOut{position:absolute;left:0;top:0;width:100%}body.print-week .tool-actions,body.print-week .shop-tools{display:none}body.print-week .tool-note{transform:none}}
+@media(max-width:560px){.tool-card{padding:16px}.tool-tabs [role=tab]{padding:10px 14px;font-size:14px}.day-bar{grid-template-columns:56px 1fr 56px}.tool-days{grid-template-columns:1fr}.tool-form .grid{grid-template-columns:1fr}}
+
+.dm-body .meal-visual{height:170px;border-radius:14px;overflow:hidden;display:grid;place-items:center;border:2px solid #17332a;background:#fff8e6;width:100%}
+.dm-body .meal-visual img{width:100%;height:100%;object-fit:cover;display:block}
+.dm-body .meal-visual.fallback{height:96px}
+.dm-row p{min-width:0}.day-meal,.dm-body{min-width:0;max-width:100%}
+.tool-side{margin-bottom:24px}
+.tool-intro,.tool-summary,.tool-days,.tool-side,.bn-text{max-width:100%}
+.bn-text{margin-top:14px}
 </style>
 </head>
 <body>
@@ -512,7 +592,7 @@ button.cue.open .cue-hint{background:#4fae6b}
   <header class="top" id="top">
     <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.png" alt=""><span>campus plate</span></a>
     <label class="language-picker"><span class="field-title" data-i18n="language">Language</span><select id="siteLanguage" aria-label="Website language"><option value="Tiếng Việt" selected>Tiếng Việt</option><option value="中文（繁體）">中文（繁體）</option><option value="English">English</option><option value="Français">Français</option><option value="Español">Español</option></select></label>
-    <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#how" data-i18n="navHow">How it works</a><a href="#sample" data-i18n="navSample">Sample day</a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
+    <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#how" data-i18n="navHow">How it works</a><a href="#sample" data-i18n="navSample">Sample day</a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tools">Kitchen tools</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
   </header>
   <section class="hero">
     <div>
@@ -608,6 +688,7 @@ button.cue.open .cue-hint{background:#4fae6b}
           <div class="full allergy"><label>Food allergies <span class="help">Foods that make you ill, such as peanuts or shellfish. We treat these as strict exclusions in every idea and every swap.</span><input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label><span class="help" style="margin-top:8px">AI can make mistakes and can't promise a meal is allergen-free. Always read labels and ask shops about cross-contact.</span></div>
           <label>Foods you'd rather skip <span class="help">Dislikes only. We avoid these when we can, but they are not allergies.</span><input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
           <label>Foods you enjoy <span class="help">Optional. We lean towards these.</span><input name="likes" maxlength="300" placeholder="e.g. noodles, eggs"></label>
+          <label class="full">Ingredients you already have <span class="help">Optional. We build meals around these and leave them out of the shopping list.</span><input name="pantry" maxlength="400" placeholder="e.g. rice, eggs, soy sauce"></label>
           <fieldset class="full"><legend>Where can you eat or buy food nearby?</legend><div class="checks"><label><input type="checkbox" name="sources" value="campus cafeteria">Campus cafeteria 學餐</label><label><input type="checkbox" name="sources" value="night market">Night market 夜市</label><label><input type="checkbox" name="sources" value="convenience store" checked>Convenience store 便利商店</label><label><input type="checkbox" name="sources" value="breakfast shop">Breakfast shop 早餐店</label><label><input type="checkbox" name="sources" value="buffet">Buffet 自助餐</label><label><input type="checkbox" name="sources" value="supermarket / grocery store">Supermarket / grocery store</label></div></fieldset>
           <fieldset class="full"><legend>What can you cook with? <span class="help" style="display:inline">Leave empty if nothing, and we will suggest no-cook ideas.</span></legend><div class="checks"><label><input type="checkbox" name="appliances" value="rice cooker">Rice cooker 電鍋</label><label><input type="checkbox" name="appliances" value="microwave">Microwave</label><label><input type="checkbox" name="appliances" value="electric kettle">Electric kettle</label><label><input type="checkbox" name="appliances" value="induction cooker">Induction cooker 電磁爐</label><label><input type="checkbox" name="appliances" value="mini fridge">Mini fridge</label><label><input type="checkbox" name="appliances" value="air fryer">Air fryer</label><label><input type="checkbox" name="appliances" value="toaster oven">Toaster oven</label><label><input type="checkbox" name="appliances" value="electric skillet">Electric skillet</label></div><label class="tool-other">Other kitchen tools <span>optional</span><input name="appliances_other" maxlength="160" placeholder="e.g., air fryer, toaster oven"></label></fieldset>
         </div>
@@ -647,6 +728,71 @@ button.cue.open .cue-hint{background:#4fae6b}
   <div class="floating-dock" aria-label="Quick navigation"><a href="#top" aria-label="Back to home" title="Back to home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span data-i18n="Home">Home</span></a><button type="button" id="openSavedMenus" aria-label="Open saved menus" title="Open saved menus"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span><span id="savedMenuCount" class="dock-count" hidden>0</span></button><button type="button" id="advisorLauncher" class="chat-launcher" aria-label="Open advisor chat" title="Open advisor chat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.3-.6L4 20l1.5-3.7A7.1 7.1 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5z"/></svg><span class="chat-label" data-i18n="Advisor">Advisor</span><span id="chatUnreadBadge" class="unread-badge" aria-live="polite" hidden>0</span></button></div>
   <dialog class="menu-dialog" id="savedMenusDialog" aria-labelledby="savedMenusTitle"><div class="dialog-head"><div><h2 id="savedMenusTitle" data-i18n="Your saved menus">Your saved menus</h2><p data-i18n="Saved locally on this device.">Saved locally on this device.</p></div><button type="button" class="dialog-close" data-close-dialog="savedMenusDialog" aria-label="Close">×</button></div><div class="saved-menu-list" id="savedMenuList"></div></dialog>
   <dialog class="menu-dialog" id="menuNameDialog" aria-labelledby="menuNameTitle"><div class="dialog-head"><div><h2 id="menuNameTitle" data-i18n="Name your menu">Name your menu</h2><p data-i18n="Choose a name so you can find it later.">Choose a name so you can find it later.</p></div><button type="button" class="dialog-close" data-close-dialog="menuNameDialog" aria-label="Close">×</button></div><form id="menuNameForm" class="menu-name-form"><label for="menuNameInput" data-i18n="Menu name">Menu name</label><input id="menuNameInput" name="menuName" maxlength="60" required><p class="save-plan-error" id="menuNameError" role="alert" hidden></p><div class="menu-name-actions"><button type="button" class="btn alt sm" data-close-dialog="menuNameDialog" data-i18n="Cancel">Cancel</button><button type="submit" class="btn sm" id="menuNameSubmit" data-i18n="Save menu">Save menu</button></div></form></dialog>
+
+  <section class="blk" id="tools">
+    <h2>Kitchen tools</h2>
+    <p class="sub">Extra helpers when one day of ideas is not enough.</p>
+    <div class="tool-tabs" role="tablist" aria-label="Kitchen tools">
+      <button type="button" role="tab" id="tabFridge" aria-selected="true" aria-controls="panelFridge" data-tool="fridge"><span aria-hidden="true">🧊</span> Fridge chef</button>
+      <button type="button" role="tab" id="tabWeek" aria-selected="false" aria-controls="panelWeek" data-tool="week"><span aria-hidden="true">📅</span> Weekly plan</button>
+      <button type="button" role="tab" id="tabFavs" aria-selected="false" aria-controls="panelFavs" data-tool="favs"><span aria-hidden="true">♥</span> My favorites <span id="favCount" class="tool-count" hidden></span></button>
+    </div>
+
+    <div class="tool-panel" id="panelFridge" role="tabpanel" aria-labelledby="tabFridge">
+      <div class="card tool-card">
+        <h3>What's in your kitchen?</h3>
+        <p class="help">List what you already have. We build meals around it and only add what you still need to buy.</p>
+        <form id="fridgeForm" class="tool-form">
+          <label class="full">Ingredients you have<textarea name="pantry" rows="3" maxlength="400" required placeholder="e.g. 2 eggs, half a cabbage, rice, tofu, soy sauce"></textarea></label>
+          <fieldset class="full"><legend>Which meals?</legend><div class="checks"><label><input type="checkbox" name="meals" value="breakfast">Breakfast</label><label><input type="checkbox" name="meals" value="lunch" checked>Lunch</label><label><input type="checkbox" name="meals" value="dinner" checked>Dinner</label></div></fieldset>
+          <div class="grid">
+            <label>Time to prepare<select name="time"><option value="Up to 15 minutes">Up to 15 minutes</option><option value="Up to 30 minutes" selected>Up to 30 minutes</option><option value="Flexible">Flexible</option></select></label>
+            <label>What can you cook with?<input name="appliances" maxlength="300" placeholder="e.g. rice cooker, microwave"></label>
+            <label>Food allergies<input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label>
+            <label>Foods you'd rather skip<input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
+          </div>
+          <div class="tool-actions"><button class="btn" type="submit" id="fridgeGo">Find meals from my ingredients</button></div>
+          <p class="note">AI can make mistakes and can't promise a meal is allergen-free. Always read labels and ask shops about cross-contact.</p>
+          <div class="err" id="fridgeErr" role="alert" hidden></div>
+        </form>
+      </div>
+      <div id="fridgeOut" aria-live="polite"></div>
+    </div>
+
+    <div class="tool-panel" id="panelWeek" role="tabpanel" aria-labelledby="tabWeek" hidden>
+      <div class="card tool-card">
+        <h3>Plan several days at once</h3>
+        <p class="help">One plan, one shopping list. Ingredients are reused across days so you waste less and shop once.</p>
+        <form id="weekForm" class="tool-form">
+          <div class="grid">
+            <label>How many days?<select name="days"><option value="3">3 days</option><option value="5" selected>5 days</option><option value="7">7 days</option></select></label>
+            <label>Daily food budget <span>optional, in TWD</span><input name="budget" type="number" min="0" inputmode="numeric" placeholder="e.g. 250"></label>
+          </div>
+          <fieldset class="full"><legend>Which meals?</legend><div class="checks"><label><input type="checkbox" name="meals" value="breakfast" checked>Breakfast</label><label><input type="checkbox" name="meals" value="lunch" checked>Lunch</label><label><input type="checkbox" name="meals" value="dinner" checked>Dinner</label></div></fieldset>
+          <div class="grid">
+            <label>Time to prepare<select name="time"><option value="Up to 15 minutes">Up to 15 minutes</option><option value="Up to 30 minutes" selected>Up to 30 minutes</option><option value="Flexible">Flexible</option></select></label>
+            <label>What can you cook with?<input name="appliances" maxlength="300" placeholder="e.g. rice cooker, microwave"></label>
+            <label>Food allergies<input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label>
+            <label>Foods you'd rather skip<input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
+            <label class="full">Ingredients you already have <span>optional</span><input name="pantry" maxlength="400" placeholder="e.g. rice, eggs, soy sauce"></label>
+          </div>
+          <label class="inline-check"><input type="checkbox" name="use_favs" checked>Lean towards my favorite dishes</label>
+          <div class="tool-actions"><button class="btn" type="submit" id="weekGo">Build my plan</button></div>
+          <p class="note">This can take up to a minute. Prices are rough estimates, not live quotes.</p>
+          <div class="err" id="weekErr" role="alert" hidden></div>
+        </form>
+      </div>
+      <div id="weekOut" aria-live="polite"></div>
+    </div>
+
+    <div class="tool-panel" id="panelFavs" role="tabpanel" aria-labelledby="tabFavs" hidden>
+      <div class="card tool-card">
+        <h3>My favorite dishes</h3>
+        <p class="help">Tap the heart on any dish to keep it here. Saved on this device only.</p>
+        <div id="favList"></div>
+      </div>
+    </div>
+  </section>
 
   <section class="blk" id="tips">
     <h2>Dorm kitchen cheat sheet</h2>
@@ -688,6 +834,7 @@ TEXT.English={language:"Language",navHow:"How it works",navSample:"Sample day",n
 Object.assign(TEXT["中文（繁體）"],{language:"語言",navHow:"使用方式",navSample:"每日範例",navPlan:"建立餐單",navTips:"宿舍小撇步",heroTitle:"適合學生生活的美味飲食。",heroPlan:"建立我的餐單",heroHow:"了解使用方式",pillBudget:"符合預算",pillDorm:"適合宿舍廚房",pillAsk:"可繼續提問",chipEgg:"蛋餅",chipRice:"飯糰",chipPorkRice:"滷肉飯",chipBuffet:"自助餐",chipStore:"便利商店",chipBoba:"珍珠奶茶"});
 Object.assign(TEXT.Français,{language:"Langue",navHow:"Fonctionnement",navSample:"Menu exemple",navPlan:"Créer un menu",navTips:"Conseils cuisine",heroTitle:"Bien manger au rythme étudiant.",heroPlan:"Créer mon menu",heroHow:"Voir le fonctionnement",pillBudget:"Adapté à votre budget",pillDorm:"Pour une cuisine étudiante",pillAsk:"Poser des questions",chipEgg:"crêpe aux œufs",chipRice:"boule de riz",chipPorkRice:"riz au porc braisé",chipBuffet:"buffet",chipStore:"supérette",chipBoba:"thé aux perles"});
 Object.assign(TEXT.Español,{language:"Idioma",navHow:"Cómo funciona",navSample:"Día de ejemplo",navPlan:"Crear un plan",navTips:"Consejos de cocina",heroTitle:"Come bien durante tu vida estudiantil.",heroPlan:"Crear mi plan",heroHow:"Ver cómo funciona",pillBudget:"Se ajusta a tu presupuesto",pillDorm:"Ideal para cocina compartida",pillAsk:"Haz preguntas adicionales",chipEgg:"tortilla de huevo",chipRice:"bola de arroz",chipPorkRice:"arroz con cerdo braseado",chipBuffet:"buffet",chipStore:"tienda de conveniencia",chipBoba:"té de burbujas"});
+Object.assign(TEXT["Tiếng Việt"],{"Kitchen tools": "Công cụ nhà bếp", "Extra helpers when one day of ideas is not enough.": "Công cụ hỗ trợ thêm khi một ngày gợi ý là chưa đủ.", "Fridge chef": "Đầu bếp tủ lạnh", "Weekly plan": "Thực đơn nhiều ngày", "My favorites": "Món yêu thích", "What's in your kitchen?": "Bếp nhà bạn có gì?", "List what you already have. We build meals around it and only add what you still need to buy.": "Liệt kê những gì bạn đã có. Chúng tôi nấu quanh các nguyên liệu đó và chỉ thêm món bạn còn cần mua.", "Ingredients you have": "Nguyên liệu bạn có", "Which meals?": "Những bữa nào?", "Find meals from my ingredients": "Tìm món từ nguyên liệu của tôi", "Plan several days at once": "Lên thực đơn nhiều ngày một lần", "One plan, one shopping list. Ingredients are reused across days so you waste less and shop once.": "Một thực đơn, một danh sách mua sắm. Nguyên liệu được dùng lại giữa các ngày để ít lãng phí và chỉ đi chợ một lần.", "How many days?": "Bao nhiêu ngày?", "3 days": "3 ngày", "5 days": "5 ngày", "7 days": "7 ngày", "Daily food budget": "Ngân sách ăn mỗi ngày", "Ingredients you already have": "Nguyên liệu bạn đã có", "Optional. We build meals around these and leave them out of the shopping list.": "Không bắt buộc. Chúng tôi nấu quanh các nguyên liệu này và bỏ chúng khỏi danh sách mua sắm.", "Lean towards my favorite dishes": "Ưu tiên các món yêu thích của tôi", "Build my plan": "Tạo thực đơn của tôi", "This can take up to a minute. Prices are rough estimates, not live quotes.": "Có thể mất tới một phút. Giá chỉ là ước tính, không phải giá thực tế.", "My favorite dishes": "Món ăn yêu thích của tôi", "Tap the heart on any dish to keep it here. Saved on this device only.": "Bấm vào trái tim ở món bất kỳ để lưu ở đây. Chỉ lưu trên thiết bị này.", "e.g. 2 eggs, half a cabbage, rice, tofu, soy sauce": "vd: 2 quả trứng, nửa cây cải, cơm, đậu phụ, nước tương", "e.g. rice cooker, microwave": "vd: nồi cơm điện, lò vi sóng", "e.g. rice, eggs, soy sauce": "vd: cơm, trứng, nước tương", "Remove from favorites": "Bỏ khỏi yêu thích", "Save to favorites": "Lưu vào yêu thích", "No favorites yet. Tap the heart on a dish to save it.": "Chưa có món yêu thích. Bấm vào trái tim ở một món để lưu.", "Remove": "Xóa", "you have": "bạn đã có", "You already have everything you need.": "Bạn đã có đủ mọi thứ cần thiết.", "Ingredients": "Nguyên liệu", "Copy plan as text": "Sao chép thực đơn dạng văn bản", "Print or save as PDF": "In hoặc lưu thành PDF", "Estimated cost of these meals": "Chi phí ước tính của các bữa này", "Estimated total for the plan": "Tổng chi phí ước tính của thực đơn", "Some days may go over your daily budget.": "Một số ngày có thể vượt ngân sách mỗi ngày.", "Every day fits your daily budget (upper estimate).": "Mọi ngày đều nằm trong ngân sách mỗi ngày (theo mức ước tính cao).", "Smart tips": "Mẹo hay", "Still need to buy": "Còn cần mua", "Building your plan. This can take up to a minute…": "Đang tạo thực đơn. Có thể mất tới một phút…", "Looking through your ingredients…": "Đang xem nguyên liệu của bạn…"});Object.assign(TEXT["中文（繁體）"],{"Kitchen tools": "廚房小工具", "Extra helpers when one day of ideas is not enough.": "當一天的建議還不夠時的額外幫手。", "Fridge chef": "冰箱大廚", "Weekly plan": "多日餐單", "My favorites": "我的最愛", "What's in your kitchen?": "你的廚房有什麼？", "List what you already have. We build meals around it and only add what you still need to buy.": "列出你已經有的食材。我們會圍繞它設計餐點，只補上還需要買的東西。", "Ingredients you have": "你現有的食材", "Which meals?": "哪幾餐？", "Find meals from my ingredients": "用我的食材找餐點", "Plan several days at once": "一次規劃多天", "One plan, one shopping list. Ingredients are reused across days so you waste less and shop once.": "一份計畫、一張購物清單。食材會跨天重複使用，減少浪費，只需採買一次。", "How many days?": "幾天？", "3 days": "3 天", "5 days": "5 天", "7 days": "7 天", "Daily food budget": "每日餐費預算", "Ingredients you already have": "你已經有的食材", "Optional. We build meals around these and leave them out of the shopping list.": "選填。我們會圍繞這些食材設計餐點，並從購物清單中省略。", "Lean towards my favorite dishes": "優先考慮我的最愛料理", "Build my plan": "建立我的計畫", "This can take up to a minute. Prices are rough estimates, not live quotes.": "可能需要最多一分鐘。價格只是粗略估計，不是即時報價。", "My favorite dishes": "我最愛的料理", "Tap the heart on any dish to keep it here. Saved on this device only.": "點選任何料理上的愛心即可收藏在這裡。僅儲存在此裝置。", "e.g. 2 eggs, half a cabbage, rice, tofu, soy sauce": "例如：2 顆蛋、半顆高麗菜、白飯、豆腐、醬油", "e.g. rice cooker, microwave": "例如：電鍋、微波爐", "e.g. rice, eggs, soy sauce": "例如：白飯、雞蛋、醬油", "Remove from favorites": "從最愛移除", "Save to favorites": "加入最愛", "No favorites yet. Tap the heart on a dish to save it.": "還沒有最愛。點選料理上的愛心即可收藏。", "Remove": "移除", "you have": "你已有", "You already have everything you need.": "你已經備齊所需的一切。", "Ingredients": "食材", "Copy plan as text": "複製文字版計畫", "Print or save as PDF": "列印或儲存為 PDF", "Estimated cost of these meals": "這些餐點的預估花費", "Estimated total for the plan": "計畫預估總花費", "Some days may go over your daily budget.": "部分日子可能超出每日預算。", "Every day fits your daily budget (upper estimate).": "每一天都在每日預算內（以上限估計）。", "Smart tips": "聰明小提醒", "Still need to buy": "還需要購買", "Building your plan. This can take up to a minute…": "正在建立計畫，可能需要最多一分鐘…", "Looking through your ingredients…": "正在查看你的食材…"});Object.assign(TEXT.Français,{"Kitchen tools": "Outils de cuisine", "Extra helpers when one day of ideas is not enough.": "Des aides en plus quand une journée d'idées ne suffit pas.", "Fridge chef": "Chef du frigo", "Weekly plan": "Plan sur plusieurs jours", "My favorites": "Mes favoris", "What's in your kitchen?": "Qu'y a-t-il dans votre cuisine ?", "List what you already have. We build meals around it and only add what you still need to buy.": "Listez ce que vous avez déjà. Nous composons les repas autour et n'ajoutons que ce qu'il reste à acheter.", "Ingredients you have": "Ingrédients que vous avez", "Which meals?": "Quels repas ?", "Find meals from my ingredients": "Trouver des repas avec mes ingrédients", "Plan several days at once": "Planifier plusieurs jours d'un coup", "One plan, one shopping list. Ingredients are reused across days so you waste less and shop once.": "Un plan, une liste de courses. Les ingrédients sont réutilisés d'un jour à l'autre pour gaspiller moins.", "How many days?": "Combien de jours ?", "3 days": "3 jours", "5 days": "5 jours", "7 days": "7 jours", "Daily food budget": "Budget repas par jour", "Ingredients you already have": "Ingrédients que vous avez déjà", "Optional. We build meals around these and leave them out of the shopping list.": "Facultatif. Nous composons les repas autour et les retirons de la liste de courses.", "Lean towards my favorite dishes": "Privilégier mes plats favoris", "Build my plan": "Créer mon plan", "This can take up to a minute. Prices are rough estimates, not live quotes.": "Cela peut prendre jusqu'à une minute. Les prix sont des estimations, pas des tarifs réels.", "My favorite dishes": "Mes plats favoris", "Tap the heart on any dish to keep it here. Saved on this device only.": "Touchez le cœur d'un plat pour le garder ici. Enregistré sur cet appareil seulement.", "e.g. 2 eggs, half a cabbage, rice, tofu, soy sauce": "ex. 2 œufs, un demi-chou, du riz, du tofu, de la sauce soja", "e.g. rice cooker, microwave": "ex. cuiseur à riz, micro-ondes", "e.g. rice, eggs, soy sauce": "ex. riz, œufs, sauce soja", "Remove from favorites": "Retirer des favoris", "Save to favorites": "Ajouter aux favoris", "No favorites yet. Tap the heart on a dish to save it.": "Pas encore de favoris. Touchez le cœur d'un plat pour l'enregistrer.", "Remove": "Retirer", "you have": "vous l'avez", "You already have everything you need.": "Vous avez déjà tout ce qu'il faut.", "Ingredients": "Ingrédients", "Copy plan as text": "Copier le plan en texte", "Print or save as PDF": "Imprimer ou enregistrer en PDF", "Estimated cost of these meals": "Coût estimé de ces repas", "Estimated total for the plan": "Total estimé du plan", "Some days may go over your daily budget.": "Certains jours peuvent dépasser votre budget quotidien.", "Every day fits your daily budget (upper estimate).": "Chaque jour respecte votre budget quotidien (estimation haute).", "Smart tips": "Astuces", "Still need to buy": "Reste à acheter", "Building your plan. This can take up to a minute…": "Création du plan en cours. Cela peut prendre jusqu'à une minute…", "Looking through your ingredients…": "Examen de vos ingrédients…"});Object.assign(TEXT.Español,{"Kitchen tools": "Herramientas de cocina", "Extra helpers when one day of ideas is not enough.": "Ayudas extra para cuando un día de ideas no basta.", "Fridge chef": "Chef de nevera", "Weekly plan": "Plan de varios días", "My favorites": "Mis favoritos", "What's in your kitchen?": "¿Qué hay en tu cocina?", "List what you already have. We build meals around it and only add what you still need to buy.": "Anota lo que ya tienes. Armamos las comidas con eso y solo añadimos lo que aún falta comprar.", "Ingredients you have": "Ingredientes que tienes", "Which meals?": "¿Qué comidas?", "Find meals from my ingredients": "Buscar comidas con mis ingredientes", "Plan several days at once": "Planifica varios días a la vez", "One plan, one shopping list. Ingredients are reused across days so you waste less and shop once.": "Un plan, una lista de compras. Los ingredientes se reutilizan entre días para desperdiciar menos.", "How many days?": "¿Cuántos días?", "3 days": "3 días", "5 days": "5 días", "7 days": "7 días", "Daily food budget": "Presupuesto diario de comida", "Ingredients you already have": "Ingredientes que ya tienes", "Optional. We build meals around these and leave them out of the shopping list.": "Opcional. Armamos las comidas con esto y lo dejamos fuera de la lista de compras.", "Lean towards my favorite dishes": "Priorizar mis platos favoritos", "Build my plan": "Crear mi plan", "This can take up to a minute. Prices are rough estimates, not live quotes.": "Puede tardar hasta un minuto. Los precios son estimaciones, no cotizaciones reales.", "My favorite dishes": "Mis platos favoritos", "Tap the heart on any dish to keep it here. Saved on this device only.": "Toca el corazón de cualquier plato para guardarlo aquí. Solo se guarda en este dispositivo.", "e.g. 2 eggs, half a cabbage, rice, tofu, soy sauce": "p. ej. 2 huevos, medio repollo, arroz, tofu, salsa de soja", "e.g. rice cooker, microwave": "p. ej. arrocera, microondas", "e.g. rice, eggs, soy sauce": "p. ej. arroz, huevos, salsa de soja", "Remove from favorites": "Quitar de favoritos", "Save to favorites": "Guardar en favoritos", "No favorites yet. Tap the heart on a dish to save it.": "Aún no hay favoritos. Toca el corazón de un plato para guardarlo.", "Remove": "Quitar", "you have": "ya lo tienes", "You already have everything you need.": "Ya tienes todo lo que necesitas.", "Ingredients": "Ingredientes", "Copy plan as text": "Copiar el plan como texto", "Print or save as PDF": "Imprimir o guardar como PDF", "Estimated cost of these meals": "Costo estimado de estas comidas", "Estimated total for the plan": "Total estimado del plan", "Some days may go over your daily budget.": "Algunos días pueden superar tu presupuesto diario.", "Every day fits your daily budget (upper estimate).": "Todos los días caben en tu presupuesto diario (estimación alta).", "Smart tips": "Consejos", "Still need to buy": "Aún falta comprar", "Building your plan. This can take up to a minute…": "Creando tu plan. Puede tardar hasta un minuto…", "Looking through your ingredients…": "Revisando tus ingredientes…"});
 Object.assign(TEXT["Tiếng Việt"],{"Tell us about your day":"Cho biết lịch trình của bạn","Budget, cooking time, eating style, things to avoid and things you love.":"Ngân sách, thời gian nấu, chế độ ăn, món cần tránh và món bạn thích.","Egg crepe, soy milk and a banana":"Bánh trứng, sữa đậu nành và chuối","Campus cafeteria plate":"Suất cơm căn tin","Rice cooker greens and egg rice":"Cơm rau và trứng nấu bằng nồi cơm điện","egg, soy milk":"trứng, sữa đậu nành","banana":"chuối","crepe":"bánh trứng","tofu or chicken":"đậu phụ hoặc thịt gà","two vegetable sides":"hai món rau","rice":"cơm","leafy greens":"rau lá xanh","About NT$60–80":"Khoảng NT$60–80","About NT$80–120":"Khoảng NT$80–120","About NT$55–80":"Khoảng NT$55–80","optional":"không bắt buộc","optional, in TWD":"không bắt buộc, bằng Đài tệ","e.g. 250":"ví dụ: 250","e.g. peanuts, shellfish":"ví dụ: đậu phộng, hải sản","e.g. cilantro, beef":"ví dụ: ngò rí, thịt bò","e.g. noodles, eggs":"ví dụ: mì, trứng","e.g. class until 6pm, I get tired of rice":"ví dụ: học đến 6 giờ tối, tôi ngán ăn cơm","電鍋 rice cooker":"Nồi cơm điện","Microwave":"Lò vi sóng","Convenience store":"Cửa hàng tiện lợi","夜市 Night market":"Chợ đêm","學餐 Campus cafeteria":"Căn tin trường","No preference":"Không yêu cầu","No cooking":"Không cần nấu","Vegetarian":"Ăn chay có trứng sữa","Vegan":"Thuần chay","Other (see notes)":"Khác (xem ghi chú)","Per day":"Mỗi ngày","Per meal":"Mỗi bữa","Up to 15 minutes":"Tối đa 15 phút","Up to 30 minutes":"Tối đa 30 phút","Flexible":"Linh hoạt","Microwave":"Lò vi sóng","Electric kettle":"Ấm đun nước","Induction cooker 電磁爐":"Bếp từ","Mini fridge":"Tủ lạnh mini","Rice cooker 電鍋":"Nồi cơm điện"});
 Object.assign(TEXT["中文（繁體）"],{"heroLead":"告訴我們你的預算、作息和喜好，取得符合台灣學生生活的三餐建議，也可以繼續提出修改。","Three steps, no stress":"三個步驟，輕鬆完成","You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.":"你不必會做菜。助理會配合學生的實際條件：有限的預算、忙碌的課表，也可能只有一台電鍋。","Budget, cooking time, eating style, things to avoid and things you love.":"預算、烹調時間、飲食方式、想避開的食物和喜歡的食物。","Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.":"提供早餐、午餐和晚餐建議、食材、簡單步驟與購物清單。","Too expensive? No stove? Ask for a swap or a simpler version in your own language.":"太貴或沒有爐具？可以用自己的語言要求替換或更簡單的做法。","Every idea shows a protein, a vegetable or fruit and a staple, plus a rough cost in TWD. This is an example. Your own results follow your budget, food sources and kitchen.":"每份建議都包含蛋白質、蔬菜或水果、主食，以及新台幣估價。這只是範例；你的結果會依預算、可取得的食物和廚具調整。","Egg crepe, soy milk and a banana":"蛋餅、豆漿和香蕉","Campus cafeteria plate":"學餐自選餐盤","Rice cooker greens and egg rice":"電鍋蔬菜蛋飯","egg, soy milk":"雞蛋、豆漿","banana":"香蕉","crepe":"蛋餅","tofu or chicken":"豆腐或雞肉","two vegetable sides":"兩份配菜","rice":"米飯","leafy greens":"葉菜","About NT$60–80":"約 NT$60–80","About NT$80–120":"約 NT$80–120","About NT$55–80":"約 NT$55–80","A day like this costs about NT$195–280. These are rough examples, and real prices vary by shop and area.":"這樣的一天約需 NT$195–280。價格僅供參考，實際費用會依店家和地區而異。","A few details help us find ideas that work for you.":"提供幾項資訊，就能找到更適合你的餐點。","That budget is":"預算計算方式","optional":"選填","optional, in TWD":"選填，單位為新台幣","Up to 15 minutes":"最多 15 分鐘","Up to 30 minutes":"最多 30 分鐘","Flexible":"不限","No cooking":"不用烹調","No preference":"不限","Vegetarian":"蛋奶素","Vegan":"全素","Other (see notes)":"其他（請看備註）","Per day":"每天","Per meal":"每餐","What happens when you press the button":"按下按鈕後會發生什麼","Please don't include sensitive personal information. Ideas are AI-generated suggestions, not medical advice.":"請勿輸入敏感個人資料。建議由 AI 產生，不能取代醫療建議。","Swap a meal, simplify the cooking or ask for something cheaper.":"替換餐點、簡化做法，或尋找更便宜的選擇。","Dorm kitchen cheat sheet":"宿舍廚房小指南","Everyday food sources and tools for Taiwan student life. Pick what you have in the planner and the ideas will follow.":"台灣學生常用的食物來源和廚具。請在規劃表中選擇你有的設備，餐點建議就會配合調整。","Steam rice, eggs and vegetables together in one go. Great for low effort meals.":"一次蒸好米飯、雞蛋和蔬菜，省時又省力。","Reheat, steam veggies in a covered bowl and cook quick noodles without a stove.":"可加熱食物、用有蓋的碗蒸蔬菜，也能不用爐具煮快煮麵。","Mix a few fresh items, like tofu, eggs or salad, instead of eating the same meal every day.":"搭配豆腐、雞蛋或沙拉等新鮮食物，讓每天的餐點多些變化。","Share dishes, and look for grilled or steamed items and a vegetable stall to balance a fried snack.":"和同伴分食，搭配烤物、蒸物和蔬菜，平衡油炸點心。","Build a plate from one protein, two vegetable sides and a scoop of rice.":"選一份蛋白質、兩份蔬菜配菜和一碗飯。","Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy.":"餐點建議不等於醫療建議。若有過敏，請確認成分標示與交叉接觸風險。價格會變動，購買前請先確認。"});
 Object.assign(TEXT.Français,{heroLead:"Indiquez votre budget, votre emploi du temps et vos goûts. Recevez des idées de repas adaptées à la vie étudiante à Taïwan, puis demandez des modifications.","Three steps, no stress":"Trois étapes, sans stress","You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.":"Pas besoin de savoir cuisiner. Le conseiller tient compte du quotidien étudiant : petit budget, emploi du temps chargé et parfois un simple cuiseur à riz.","Budget, cooking time, eating style, things to avoid and things you love.":"Budget, temps de préparation, régime, aliments à éviter et préférences.","Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.":"Des idées pour les trois repas, avec ingrédients, étapes simples et liste de courses.","Too expensive? No stove? Ask for a swap or a simpler version in your own language.":"Trop cher ? Pas de cuisinière ? Demandez un remplacement ou une version plus simple dans votre langue.","Every idea shows a protein, a vegetable or fruit and a staple, plus a rough cost in TWD. This is an example. Your own results follow your budget, food sources and kitchen.":"Chaque idée comprend une protéine, un légume ou un fruit, un féculent et un coût indicatif en TWD. Ceci est un exemple ; vos résultats dépendront de votre budget, des commerces accessibles et de votre cuisine.","Egg crepe, soy milk and a banana":"Crêpe aux œufs, lait de soja et banane","Campus cafeteria plate":"Assiette de la cafétéria","Rice cooker greens and egg rice":"Riz aux légumes et à l’œuf au cuiseur","egg, soy milk":"œuf, lait de soja","banana":"banane","crepe":"crêpe","tofu or chicken":"tofu ou poulet","two vegetable sides":"deux accompagnements de légumes","rice":"riz","leafy greens":"légumes verts","About NT$60–80":"Environ 60–80 NT$","About NT$80–120":"Environ 80–120 NT$","About NT$55–80":"Environ 55–80 NT$","A day like this costs about NT$195–280. These are rough examples, and real prices vary by shop and area.":"Une journée de ce type coûte environ 195–280 NT$. Ce sont des estimations ; les prix varient selon le commerce et le quartier.","A few details help us find ideas that work for you.":"Quelques informations nous aideront à trouver des idées adaptées.","That budget is":"Ce budget est calculé","optional":"facultatif","optional, in TWD":"facultatif, en TWD","Up to 15 minutes":"Jusqu’à 15 minutes","Up to 30 minutes":"Jusqu’à 30 minutes","Flexible":"Sans contrainte","No cooking":"Sans cuisson","No preference":"Aucune préférence","Vegetarian":"Végétarien","Vegan":"Végétalien","Other (see notes)":"Autre (voir les remarques)","Per day":"Par jour","Per meal":"Par repas","What happens when you press the button":"Après avoir appuyé sur le bouton","Please don't include sensitive personal information. Ideas are AI-generated suggestions, not medical advice.":"N’indiquez pas d’informations personnelles sensibles. Les idées sont générées par IA et ne remplacent pas un avis médical.","Swap a meal, simplify the cooking or ask for something cheaper.":"Remplacez un repas, simplifiez la préparation ou demandez une option moins chère.","Dorm kitchen cheat sheet":"Guide de cuisine en résidence","Everyday food sources and tools for Taiwan student life. Pick what you have in the planner and the ideas will follow.":"Sources d’aliments et ustensiles courants pour les étudiants à Taïwan. Sélectionnez votre équipement dans le formulaire pour adapter les idées.","Steam rice, eggs and vegetables together in one go. Great for low effort meals.":"Cuisez le riz, les œufs et les légumes à la vapeur en une fois. Idéal pour cuisiner sans effort.","Reheat, steam veggies in a covered bowl and cook quick noodles without a stove.":"Réchauffez des plats, cuisez des légumes à la vapeur dans un bol couvert et préparez des nouilles sans cuisinière.","Mix a few fresh items, like tofu, eggs or salad, instead of eating the same meal every day.":"Ajoutez des aliments frais comme du tofu, des œufs ou de la salade pour varier les repas.","Share dishes, and look for grilled or steamed items and a vegetable stall to balance a fried snack.":"Partagez plusieurs plats et choisissez des aliments grillés ou vapeur et des légumes pour équilibrer les fritures.","Build a plate from one protein, two vegetable sides and a scoop of rice.":"Composez une assiette avec une protéine, deux accompagnements de légumes et du riz.","Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy.":"Des idées de repas, pas un avis médical. En cas d’allergie, vérifiez les ingrédients et les contaminations croisées. Les prix varient : vérifiez-les avant d’acheter."});
@@ -779,7 +926,7 @@ function writeSavedMenus(menus){localStorage.setItem(SAVED_MENUS_KEY,JSON.string
 function formatCreatedAt(value){const locale={"Tiếng Việt":"vi-VN","中文（繁體）":"zh-TW",English:"en-US",Français:"fr-FR",Español:"es-ES"}[$("siteLanguage").value]||"en-US";return new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value))}
 function updateUnreadBadge(){const badge=$("chatUnreadBadge");badge.textContent=chatUnread>99?"99+":String(chatUnread);badge.hidden=chatUnread===0;$("advisorLauncher").setAttribute("aria-label",chatUnread?chatUnread+" unread messages. Open advisor chat":"Open advisor chat")}
 function updateSavedMenuUI(){const menus=readSavedMenus(),button=$("savePlan"),notice=$("savedPlanNotice");$("savedMenuNav").hidden=!menus.length;$("savedMenuCount").textContent=String(menus.length);$("savedMenuCount").hidden=!menus.length;$("advisorLauncher").hidden=!plan;const isSaved=menus.some(m=>m.id===currentPlanSavedId);const label=isSaved?"Save as another menu":"Save this menu";button.dataset.i18n=label;button.textContent=tr(label);button.disabled=!plan;$("savePlanError").hidden=true;if(!plan){notice.hidden=true;return}notice.hidden=false;notice.classList.toggle("unsaved",!isSaved);$("savedPlanIcon").textContent=isSaved?"✓":"☆";$("savedPlanNoticeText").textContent=tr(isSaved?"Saved menu. Use Saved menu to switch or rename.":"Not saved yet. Click “Save this menu” to add it to Saved menu.")}
-function openAdvisorChat(){if(!plan)return;chatIsOpen=true;$("chat").hidden=false;$("chat").classList.add("open");chatUnread=0;updateUnreadBadge();if(!$("log").childElementCount)bubble("assistant",tr("Hi! Ask me to change a meal, adjust the budget or simplify the cooking."));$("log").scrollTop=$("log").scrollHeight;$("cin").focus()}
+function openAdvisorChat(){if(!plan)return;chatIsOpen=true;$("chat").hidden=false;$("chat").classList.add("open");chatUnread=0;updateUnreadBadge();if(!$("log").childElementCount)restoreChat();if(!$("log").childElementCount)bubble("assistant",tr("Hi! Ask me to change a meal, adjust the budget or simplify the cooking."));$("log").scrollTop=$("log").scrollHeight;$("cin").focus()}
 function closeAdvisorChat(){chatIsOpen=false;$("chat").classList.remove("open");$("chat").hidden=true;$("advisorLauncher").focus()}
 function renderSavedMenus(){const list=$("savedMenuList"),menus=readSavedMenus().sort((a,b)=>Number(b.createdAt)-Number(a.createdAt));list.replaceChildren();if(!menus.length){list.append(el("p","saved-menu-empty",tr("No saved menus yet. Save a plan to see it here.")));return}for(const menu of menus){const item=el("article","saved-menu-item"),info=el("div"),name=el("p","saved-menu-name",menu.name),date=el("p","saved-menu-date",tr("Created")+": "+formatCreatedAt(menu.createdAt)),actions=el("div","saved-menu-actions"),open=el("button","",tr("Open")),rename=el("button","",tr("Rename"));const del=el("button","danger",tr("Delete"));del.type="button";let armed=0;del.addEventListener("click",()=>{if(!armed){armed=setTimeout(()=>{armed=0;del.textContent=tr("Delete");del.classList.remove("armed")},3000);del.textContent=tr("Tap again to delete");del.classList.add("armed");return}clearTimeout(armed);try{writeSavedMenus(readSavedMenus().filter(m=>m.id!==menu.id))}catch{}if(currentPlanSavedId===menu.id)currentPlanSavedId=null;renderSavedMenus();updateSavedMenuUI()});
 open.type=rename.type="button";open.addEventListener("click",()=>loadSavedMenu(menu.id));rename.addEventListener("click",()=>showMenuNameDialog(menu.id));info.append(name,date);actions.append(open,rename,del);item.append(info,actions);list.append(item)}}
@@ -810,7 +957,7 @@ function dishPhoto(m,k){
   if(name.length<2||location.protocol==="file:"){fallback();return art}
   const img=new Image();img.alt=name;img.decoding="async";
   img.onload=()=>{art.classList.remove("loading");art.replaceChildren(img)};
-  img.onerror=fallback;
+  let tries=0;img.onerror=()=>{if(tries++<1){setTimeout(()=>{img.src="/api/dish-image?name="+encodeURIComponent(name)+"&r=1"},1500)}else fallback()};
   img.src="/api/dish-image?name="+encodeURIComponent(name);
   return art;
 }
@@ -874,7 +1021,7 @@ function render(p) {
   (p.meals || []).slice(0, 3).forEach((m, i) => {
     let k = ["breakfast", "lunch", "dinner"].indexOf(String(m.meal || "").toLowerCase()); if (k < 0) k = i % 3;
     const c = el("div", "card meal m" + k);
-    const hd = el("div", "hd"); hd.append(icon(ICON[k]), document.createTextNode(tr(LABEL[k]))); c.append(hd);
+    const hd = el("div", "hd"); hd.append(icon(ICON[k]), document.createTextNode(tr(LABEL[k])), favButton(m)); c.append(hd);
     c.append(dishPhoto(m,k));
     c.append(el("h3", "", m.name));
     if (m.description) c.append(el("p", "", m.description));
@@ -982,12 +1129,12 @@ function cleanAdvisorReply(text){return String(text??"").replace(/\*\*/g,"").rep
 async function ask(text) {
   if (!text.trim()) return;
   history.push({ role: "user", content: text }); bubble("user", text);
-  const wait = bubble("assistant", "…"); $("csend").disabled = true;
+  const wait = bubble("assistant", ""); wait.classList.add("typing"); wait.setAttribute("aria-label","…"); wait.append(el("i")); $("csend").disabled = true;
   try {
     const { reply } = await api("/api/chat", { messages: history, plan, profile });
-    history.push({ role: "assistant", content: reply }); wait.textContent = cleanAdvisorReply(reply);
+    history.push({ role: "assistant", content: reply }); wait.classList.remove("typing"); renderRich(wait, reply); saveChat();
     if(!chatIsOpen){chatUnread++;updateUnreadBadge()}
-  } catch (x) { history.pop(); wait.textContent = x.message; }
+  } catch (x) { history.pop(); wait.classList.remove("typing"); wait.textContent = x.message; }
   $("csend").disabled = false; $("log").scrollTop = 1e9;
 }
 $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("cin").value; $("cin").value = ""; ask(t); });
@@ -1003,6 +1150,164 @@ $("chat").addEventListener("keydown",event=>{if(event.key==="Escape"){event.prev
 document.querySelectorAll("[data-close-dialog]").forEach(button=>button.addEventListener("click",()=>$(button.dataset.closeDialog).close()));
 $("menuNameForm").addEventListener("submit",event=>{event.preventDefault();const name=$("menuNameInput").value.trim();if(!name){$("menuNameError").textContent=tr("Menu name cannot be empty.");$("menuNameError").hidden=false;return}const ok=pendingRenameId?renameSavedMenu(pendingRenameId,name):saveCurrentMenu(name);if(!ok){$("menuNameError").textContent=tr(pendingRenameId?"Could not update this menu. Please try again.":"Could not save this menu. Please try again.");$("menuNameError").hidden=false;return}$("menuNameDialog").close();pendingRenameId=null;});
 $("createAnother").addEventListener("click",()=>{setPlannerStep(0);$("form").scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("[data-planner-step]")?.focus({preventScroll:true});});
+/* ===== Kitchen tools, favorites, chat helpers ===== */
+const FAV_KEY="campusPlate.favorites.v1",CHAT_KEY="campusPlate.chat.v1";
+function readFavs(){try{const d=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(d)?d.filter(x=>x&&x.name):[]}catch{return[]}}
+function writeFavs(a){try{localStorage.setItem(FAV_KEY,JSON.stringify(a.slice(0,60)))}catch{}}
+function isFav(name){return readFavs().some(f=>f.name===name)}
+function toggleFav(m){
+  const a=readFavs(),i=a.findIndex(f=>f.name===m.name);
+  if(i>=0)a.splice(i,1);else a.unshift({name:String(m.name).slice(0,120),description:String(m.description||"").slice(0,240),approx_cost_twd:String(m.approx_cost_twd||"").slice(0,20),meal:String(m.meal||"").slice(0,20),ingredients:(m.ingredients||[]).slice(0,10).map(x=>String(x).slice(0,80)),how:String(m.how||(m.steps||[]).join(" ")||m.preparation||"").slice(0,400),savedAt:Date.now()});
+  writeFavs(a);renderFavs();return i<0;
+}
+function favButton(m){
+  const b=el("button","fav-btn");b.type="button";
+  const sync=()=>{const on=isFav(m.name);b.textContent=on?"♥":"♡";b.setAttribute("aria-pressed",String(on));b.title=b.ariaLabel=tr(on?"Remove from favorites":"Save to favorites");b.classList.toggle("on",on)};
+  sync();b.addEventListener("click",e=>{e.stopPropagation();toggleFav(m);document.querySelectorAll(".fav-btn").forEach(x=>x.dispatchEvent(new Event("favsync")))});
+  b.addEventListener("favsync",sync);return b;
+}
+function renderFavs(){
+  const list=$("favList"),favs=readFavs(),cnt=$("favCount");
+  cnt.hidden=!favs.length;cnt.textContent=String(favs.length);
+  list.replaceChildren();
+  if(!favs.length){list.append(el("p","saved-menu-empty",tr("No favorites yet. Tap the heart on a dish to save it.")));return}
+  const grid=el("div","fav-grid");
+  favs.forEach(f=>{
+    const c=el("div","fav-item");const top=el("div","fav-top");top.append(el("b","",f.name));
+    const rm=el("button","btn sm",tr("Remove"));rm.type="button";rm.addEventListener("click",()=>{toggleFav(f);document.querySelectorAll(".fav-btn").forEach(x=>x.dispatchEvent(new Event("favsync")))});top.append(rm);c.append(top);
+    if(f.description)c.append(el("p","",f.description));
+    const cost=String(f.approx_cost_twd||"").replace(/[^0-9\-–~ ]/g,"").trim();
+    if(cost)c.append(el("span","chip","NT$"+cost+" · "+tr("estimated")));
+    grid.append(c);
+  });
+  list.append(grid);
+}
+const toolLang=()=>$("siteLanguage")?.value||"Tiếng Việt";
+const costRange=v=>{const n=String(v||"").match(/\d+/g);return n&&n.length?[Number(n[0]),Number(n[n.length-1])]:null};
+function ingredientList(m){
+  const used=new Set((m.uses_pantry||[]).map(x=>String(x).toLowerCase()));
+  const ul=el("ul","ing-list");
+  (m.ingredients||[]).forEach(x=>{const li=el("li");const have=[...used].some(u=>u&&String(x).toLowerCase().includes(u));li.append(document.createTextNode(String(x)));if(have)li.append(el("span","have-badge","✓ "+tr("you have")));ul.append(li)});
+  return ul;
+}
+function makeNote(items,title){
+  const wrap=el("div","card shop tool-note");wrap.append(el("span","tape"));
+  const h=el("h3","",title||tr("Shopping list"));const prog=el("small");h.append(" ",prog);wrap.append(h);
+  const ul=el("ul");
+  (items||[]).forEach(x=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);lb.append(cb,el("span","box"),el("i","",x));li.append(lb);ul.append(li)});
+  function upd(){const b=[...ul.querySelectorAll("input")];prog.textContent=b.length?b.filter(x=>x.checked).length+" / "+b.length:""}
+  upd();wrap.append(ul);
+  if(!(items||[]).length){wrap.append(el("p","bn-small",tr("You already have everything you need.")))}
+  const tools=el("div","shop-tools");
+  const copy=el("button","btn sm",tr("Copy list"));copy.type="button";copy.addEventListener("click",async()=>{const o=copy.textContent;try{await navigator.clipboard.writeText([...ul.querySelectorAll("li")].map(li=>(li.querySelector("input").checked?"[x] ":"[ ] ")+li.querySelector("i").textContent).join("\n"));copy.textContent="✓"}catch{copy.textContent="✗"}setTimeout(()=>copy.textContent=o,1400)});
+  const clr=el("button","btn sm",tr("Uncheck all"));clr.type="button";clr.addEventListener("click",()=>{ul.querySelectorAll("input").forEach(b=>b.checked=false);upd()});
+  tools.append(copy,clr);wrap.append(tools);return wrap;
+}
+function mealRow(m,k){
+  const d=el("details","day-meal m"+k);const s=el("summary");
+  s.append(el("span","dm-type",tr(["Breakfast","Lunch","Dinner"][k])),el("b","",m.name||""));
+  const c=String(m.approx_cost_twd||"").replace(/[^0-9\-–~ ]/g,"").trim();if(c)s.append(el("span","dm-cost","NT$"+c));
+  d.append(s);
+  let filled=false;
+  d.addEventListener("toggle",()=>{
+    if(!d.open||filled)return;filled=true;
+    const body=el("div","dm-body");body.append(dishPhoto(m,k));
+    const top=el("div","dm-row");if(m.description)top.append(el("p","",m.description));top.append(favButton(m));body.append(top);
+    const f=el("div","meal-facts");if(m.prep_minutes)f.append(el("span","","⏱ "+m.prep_minutes+" min"));if(f.childNodes.length)body.append(f);
+    if((m.ingredients||[]).length){body.append(el("h4","",tr("Ingredients")),ingredientList(m))}
+    if(m.how)body.append(el("h4","",tr("How to make it")),el("p","",m.how));
+    d.append(body);
+  });
+  return d;
+}
+function mealIndex(m,i){const k=["breakfast","lunch","dinner"].indexOf(String(m.meal||"").toLowerCase());return k<0?Math.min(i,2):k}
+function planText(plan){return (plan.days||[]).map(d=>d.label+"\n"+(d.meals||[]).map(m=>"- "+m.name+(m.approx_cost_twd?" (NT$"+m.approx_cost_twd+")":"")).join("\n")).join("\n\n")+"\n\n"+tr("Shopping list")+":\n"+(plan.shopping||[]).map(x=>"[ ] "+x).join("\n")}
+function toolActions(plan,withPrint){
+  const row=el("div","tool-actions");
+  const cp=el("button","btn alt sm",tr("Copy plan as text"));cp.type="button";cp.addEventListener("click",async()=>{const o=cp.textContent;try{await navigator.clipboard.writeText(planText(plan));cp.textContent="✓"}catch{cp.textContent="✗"}setTimeout(()=>cp.textContent=o,1400)});row.append(cp);
+  if(withPrint){const pr=el("button","btn alt sm",tr("Print or save as PDF"));pr.type="button";pr.addEventListener("click",()=>{document.querySelectorAll(".day-meal").forEach(d=>{d.open=true});document.body.classList.add("print-week");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("print-week"),600)},400)});row.append(pr)}
+  return row;
+}
+function renderTools(out,plan,mode,budget){
+  out.replaceChildren();
+  const days=plan.days||[];
+  if(plan.intro)out.append(el("p","tool-intro",plan.intro));
+  let low=0,high=0,ok=true;const perDay=[];
+  days.forEach(d=>{let l=0,h=0;(d.meals||[]).forEach(m=>{const r=costRange(m.approx_cost_twd);if(r){l+=r[0];h+=r[1]}else ok=false});perDay.push([l,h]);low+=l;high+=h});
+  if(ok&&high>0){
+    const box=el("div","card tool-summary");
+    const st=el("div","bn-total");st.append(el("span","bn-label",tr(mode==="fridge"?"Estimated cost of these meals":"Estimated total for the plan")),el("strong","bn-amount","NT$"+low+"–"+high));box.append(st);
+    if(days.length>1){
+      const max=Math.max(...perDay.map(x=>x[1]),1),bars=el("div","day-bars");
+      perDay.forEach((x,i)=>{const r=el("div","day-bar");r.append(el("span","",days[i].label||"Day "+(i+1)));const tr_=el("div","bar-track");const f=el("i");f.style.width=Math.max(6,Math.round(x[1]/max*100))+"%";if(budget>0&&x[1]>budget)f.classList.add("over");tr_.append(f);r.append(tr_,el("span","",x[0]+"–"+x[1]));bars.append(r)});
+      box.append(bars);
+      if(budget>0){box.append(el("p","bn-small",perDay.some(x=>x[1]>budget)?"⚠ "+tr("Some days may go over your daily budget."):"✓ "+tr("Every day fits your daily budget (upper estimate).")))}
+    }
+    out.append(box);
+  }
+  if(plan.budget_note)out.append(el("p","bn-text",plan.budget_note));
+  const grid=el("div",mode==="fridge"?"tool-days fridge":"tool-days");
+  days.forEach(d=>{
+    const c=el("div","card tool-day");if(days.length>1)c.append(el("h3","",d.label||""));
+    (d.meals||[]).forEach((m,i)=>c.append(mealRow(m,mealIndex(m,i))));grid.append(c);
+  });
+  out.append(grid);
+  if(mode==="fridge"){const first=out.querySelector(".day-meal");if(first)first.open=true}
+  const side=el("div","tool-side");side.append(makeNote(plan.shopping,tr(mode==="fridge"?"Still need to buy":"Shopping list")));
+  if((plan.tips||[]).length){const t=el("div","card tool-tips");t.append(el("h3","",tr("Smart tips")));const ul=el("ul");plan.tips.slice(0,3).forEach(x=>ul.append(el("li","",x)));t.append(ul);side.append(t)}
+  out.append(side,toolActions(plan,true));
+  out.append(el("p","note",tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function selectedMeals(form){return new FormData(form).getAll("meals").join(", ")}
+function prefillTools(){
+  [["#fridgeForm","#weekForm"]].flat().forEach(sel=>{
+    const f=document.querySelector(sel);if(!f||typeof profile!=="object")return;
+    ["allergies","dislikes","appliances"].forEach(k=>{const i=f.elements[k];if(i&&!i.value&&profile[k])i.value=profile[k]});
+  });
+}
+async function runTool(form,mode,goBtn,errBox,out,extra){
+  errBox.hidden=true;goBtn.disabled=true;const old=goBtn.textContent;goBtn.textContent=tr("Cooking up ideas…");
+  out.replaceChildren(el("div","card tool-loading",tr(mode==="week"?"Building your plan. This can take up to a minute…":"Looking through your ingredients…")));
+  try{
+    const fd=new FormData(form),body=Object.fromEntries(fd);
+    body.meals=selectedMeals(form);body.mode=mode;body.lang=toolLang();
+    if(!body.meals)throw new Error(tr("Choose at least one meal to get ideas for."));
+    Object.assign(body,extra?extra(fd):{});
+    const plan=(await api("/api/week",body)).plan;
+    renderTools(out,plan,mode,Number(body.budget)||0);
+  }catch(x){out.replaceChildren();errBox.textContent=x.message;errBox.hidden=false}
+  goBtn.disabled=false;goBtn.textContent=old;
+}
+$("fridgeForm").addEventListener("submit",e=>{e.preventDefault();runTool(e.target,"fridge",$("fridgeGo"),$("fridgeErr"),$("fridgeOut"))});
+$("weekForm").addEventListener("submit",e=>{e.preventDefault();runTool(e.target,"week",$("weekGo"),$("weekErr"),$("weekOut"),fd=>({favorites:fd.get("use_favs")?readFavs().slice(0,10).map(f=>f.name).join(", "):""}))});
+function showTool(name){
+  document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{const on=t.dataset.tool===name;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
+  ["fridge","week","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});
+  if(name!=="favs")prefillTools();else renderFavs();
+}
+document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{t.addEventListener("click",()=>showTool(t.dataset.tool));t.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const tabs=[...document.querySelectorAll(".tool-tabs [role=tab]")],i=tabs.indexOf(t),n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();showTool(n.dataset.tool)})});
+renderFavs();
+
+/* ---- chat: light markdown, typing dots, saved history ---- */
+function renderRich(node,text){
+  node.replaceChildren();
+  const lines=String(text??"").replace(/\r/g,"").split("\n");let list=null;
+  const inline=(parent,s)=>{s.split(/(\*\*[^*]+\*\*)/g).forEach(part=>{if(/^\*\*[^*]+\*\*$/.test(part))parent.append(el("strong","",part.slice(2,-2)));else if(part)parent.append(document.createTextNode(part.replace(/__/g,"")))})};
+  lines.forEach(line=>{
+    const m=line.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)$/);
+    if(m){const ord=/^\s*\d/.test(line);if(!list||list.dataset.ord!==String(ord)){list=el(ord?"ol":"ul","chat-list");list.dataset.ord=String(ord);node.append(list)}const li=el("li");inline(li,m[1]);list.append(li)}
+    else{list=null;if(line.trim()){const p=el("p","chat-p");inline(p,line.replace(/^#{1,4}\s*/,""));node.append(p)}}
+  });
+}
+function planSig(){return plan?(plan.meals||[]).map(m=>m.name).join("|").slice(0,300):""}
+function saveChat(){try{localStorage.setItem(CHAT_KEY,JSON.stringify({sig:planSig(),history:history.slice(-30)}))}catch{}}
+function restoreChat(){
+  try{const d=JSON.parse(localStorage.getItem(CHAT_KEY)||"null");if(!d||d.sig!==planSig()||!Array.isArray(d.history)||!d.history.length)return false;
+    history=d.history.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string");
+    history.forEach(x=>{const b=bubble(x.role,"");if(x.role==="assistant")renderRich(b,x.content);else b.textContent=x.content});return history.length>0}catch{return false}
+}
+
 restoreSavedPlan();
 </script>
 </body>

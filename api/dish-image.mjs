@@ -9,11 +9,16 @@ export default {
     // Only serve pages from this same site (blocks hot-linking from other sites).
     const ref = request.headers.get('referer') || request.headers.get('origin') || '';
     try { if (!ref || new URL(ref).origin !== url.origin) return fail(403, 'Invalid request origin.'); } catch { return fail(403, 'Invalid request origin.'); }
+    // Best-effort abuse guard (per server instance): cap generations per visitor and overall per hour.
+    const now = Date.now(); globalThis.__dishHits = (globalThis.__dishHits || []).filter(h => now - h.t < 3600e3);
+    const ip = (request.headers.get('x-forwarded-for') || 'anon').split(',')[0].trim();
     const apiKey = process.env.OPENAI_API_KEY || process.env.CampusPlate;
     if (!apiKey) return fail(503, 'AI is not connected yet.');
     // Keep only letters, digits, spaces and a few punctuation marks; short names only.
     const name = (url.searchParams.get('name') || '').normalize('NFKC').replace(/[^\p{L}\p{N} ,'()&+\-·]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (name.length < 2) return fail(400, 'Missing dish name.');
+    if (globalThis.__dishHits.length >= 300 || globalThis.__dishHits.filter(h => h.ip === ip).length >= 40) return fail(429, 'Too many photo requests. Try again later.');
+    globalThis.__dishHits.push({ t: now, ip });
     const prompt = `A realistic, appetizing photograph of the finished dish called "${name}", as home-cooked or served in Taiwan. Single serving in a plain bowl or plate on a wooden table, soft natural window light, shallow depth of field, 45-degree angle. The food must look like what the name says. No text, no labels, no people, no hands.`;
     const attempts = process.env.OPENAI_IMAGE_MODEL
       ? [{ model: process.env.OPENAI_IMAGE_MODEL }]
