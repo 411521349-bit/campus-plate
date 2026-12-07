@@ -266,6 +266,23 @@ section.blk{padding:44px 0 8px}
 @media(max-width:760px){.quick-choices{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-choice{min-height:70px}.quick-start{padding:15px}.planner-step{padding:14px}.planner-progress{padding:11px 12px}.planner-progress strong{white-space:normal}.top nav{gap:0}.top nav a{padding:8px 11px;font-size:12px}.book-pages,.book-page{min-height:320px}.book-page{padding:16px 14px 14px 32px}.note-lines p{min-height:64px}}
 @media(max-width:560px){.quick-choices{grid-template-columns:1fr}.top nav{width:100%;overflow:auto;justify-content:flex-start;border-radius:14px}}
 @media(prefers-reduced-motion:reduce){.quick-choice,.progress-track i,.checks label{transition:none}}
+/* A connected, illustrated three-step guide */
+.steps{position:relative;gap:18px;align-items:stretch}
+.steps:before{content:"";position:absolute;z-index:0;top:51px;left:16%;right:16%;border-top:2px dashed #d6e5db}
+.step{position:relative;z-index:1;overflow:hidden;padding:22px 23px 24px;border:1px solid #e3ece5;border-radius:22px;background:linear-gradient(155deg,#fff 0%,#fbfdfb 100%);box-shadow:0 10px 28px rgba(23,51,42,.065);transition:transform .2s,box-shadow .2s}
+.step:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(23,51,42,.1)}
+.step-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.step-art{display:grid;place-items:center;width:58px;height:58px;border-radius:18px;background:#fff4cf;font-size:31px;box-shadow:inset 0 0 0 1px rgba(23,51,42,.045)}
+.step:nth-child(2) .step-art{background:#e4f6eb}.step:nth-child(3) .step-art{background:#ffebe4}
+.step .n{display:grid;place-items:center;width:34px;height:25px;margin:0;border:1px solid #e4ece5;border-radius:999px;background:#fff;color:#61776b;font:700 11px "Be Vietnam Pro",sans-serif;letter-spacing:.08em}
+.step:nth-child(2) .n,.step:nth-child(3) .n{background:#fff;color:#61776b}
+.step h3{margin:0;font-size:17px;line-height:1.35;letter-spacing:-.01em}
+.step p{margin:8px 0 0;color:#53675e;font-size:14px;line-height:1.65}
+.tool-other{display:block;max-width:620px;margin-top:14px;padding:13px 14px;border:1px dashed #cddbd0;border-radius:14px;background:#fbfdfb}
+.tool-other span{margin-left:6px}
+.tool-other input{margin-top:8px;background:#fff}
+@media(max-width:760px){.steps{gap:12px}.steps:before{display:none}.step{padding:17px 18px 19px;border-radius:18px}.step-top{margin-bottom:12px}.step-art{width:48px;height:48px;border-radius:15px;font-size:26px}.step h3{font-size:16px}.step p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
 </style>
 </head>
 <body>
@@ -326,9 +343,9 @@ section.blk{padding:44px 0 8px}
     <h2>Three steps, no stress</h2>
     <p class="sub">You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.</p>
     <div class="steps">
-      <div class="card step"><div class="n">1</div><h3>Tell us about your day</h3><p>Budget, cooking time, eating style, things to avoid and things you love.</p></div>
-      <div class="card step"><div class="n">2</div><h3>Get meal ideas</h3><p>Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.</p></div>
-      <div class="card step"><div class="n">3</div><h3>Ask the advisor</h3><p>Too expensive? No stove? Ask for a swap or a simpler version in your own language.</p></div>
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧺</div><div class="n">01</div></div><h3>Tell us about your day</h3><p>Budget, cooking time, eating style, things to avoid and things you love.</p></div>
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🥗</div><div class="n">02</div></div><h3>Get meal ideas</h3><p>Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.</p></div>
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">💬</div><div class="n">03</div></div><h3>Ask the advisor</h3><p>Too expensive? No stove? Ask for a swap or a simpler version in your own language.</p></div>
     </div>
   </section>
 
@@ -380,7 +397,7 @@ section.blk{padding:44px 0 8px}
           <label>Foods you'd rather skip <span class="help">Dislikes only. We avoid these when we can, but they are not allergies.</span><input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
           <label>Foods you enjoy <span class="help">Optional. We lean towards these.</span><input name="likes" maxlength="300" placeholder="e.g. noodles, eggs"></label>
           <fieldset class="full"><legend>Where can you eat or buy food nearby?</legend><div class="checks"><label><input type="checkbox" name="sources" value="campus cafeteria">Campus cafeteria 學餐</label><label><input type="checkbox" name="sources" value="night market">Night market 夜市</label><label><input type="checkbox" name="sources" value="convenience store" checked>Convenience store 便利商店</label><label><input type="checkbox" name="sources" value="breakfast shop">Breakfast shop 早餐店</label><label><input type="checkbox" name="sources" value="buffet">Buffet 自助餐</label><label><input type="checkbox" name="sources" value="supermarket / grocery store">Supermarket / grocery store</label></div></fieldset>
-          <fieldset class="full"><legend>What can you cook with? <span class="help" style="display:inline">Leave empty if nothing, and we will suggest no-cook ideas.</span></legend><div class="checks"><label><input type="checkbox" name="appliances" value="rice cooker">Rice cooker 電鍋</label><label><input type="checkbox" name="appliances" value="microwave">Microwave</label><label><input type="checkbox" name="appliances" value="electric kettle">Electric kettle</label><label><input type="checkbox" name="appliances" value="induction cooker">Induction cooker 電磁爐</label><label><input type="checkbox" name="appliances" value="mini fridge">Mini fridge</label></div></fieldset>
+          <fieldset class="full"><legend>What can you cook with? <span class="help" style="display:inline">Leave empty if nothing, and we will suggest no-cook ideas.</span></legend><div class="checks"><label><input type="checkbox" name="appliances" value="rice cooker">Rice cooker 電鍋</label><label><input type="checkbox" name="appliances" value="microwave">Microwave</label><label><input type="checkbox" name="appliances" value="electric kettle">Electric kettle</label><label><input type="checkbox" name="appliances" value="induction cooker">Induction cooker 電磁爐</label><label><input type="checkbox" name="appliances" value="mini fridge">Mini fridge</label><label><input type="checkbox" name="appliances" value="air fryer">Air fryer</label><label><input type="checkbox" name="appliances" value="toaster oven">Toaster oven</label><label><input type="checkbox" name="appliances" value="electric skillet">Electric skillet</label></div><label class="tool-other">Other kitchen tools <span>optional</span><input name="appliances_other" maxlength="160" placeholder="e.g., air fryer, toaster oven"></label></fieldset>
         </div>
       </div>
       <div class="planner-step" data-planner-step="2" hidden>
@@ -484,6 +501,11 @@ Object.assign(TEXT["中文（繁體）"],{"Shop & cook at home":"自己買菜、
 Object.assign(TEXT.English,{"Shop & cook at home":"Shop & cook at home","Groceries · rice cooker · NT$250/day":"Groceries · rice cooker · NT$250/day","Dinner · no cooking":"Dinner · no cooking","Dinner · market stalls":"Dinner · market stalls","Simple meals · 15 min":"Simple meals · 15 min","Supermarket / grocery store":"Supermarket / grocery store"});
 Object.assign(TEXT.Français,{"Shop & cook at home":"Courses et cuisine maison","Groceries · rice cooker · NT$250/day":"Courses · cuiseur à riz · 250 NT$/jour","Dinner · no cooking":"Dîner · sans cuisson","Dinner · market stalls":"Dîner · stands du marché","Simple meals · 15 min":"Repas simples · 15 min","Supermarket / grocery store":"Supermarché / épicerie"});
 Object.assign(TEXT.Español,{"Shop & cook at home":"Compra y cocina en casa","Groceries · rice cooker · NT$250/day":"Compra · arrocera · NT$250/día","Dinner · no cooking":"Cena · sin cocinar","Dinner · market stalls":"Cena · puestos del mercado","Simple meals · 15 min":"Comida sencilla · 15 min","Supermarket / grocery store":"Supermercado / tienda de comestibles"});
+Object.assign(TEXT["Tiếng Việt"],{"Air fryer":"Nồi chiên không dầu","Toaster oven":"Lò nướng mini","Electric skillet":"Chảo điện","Other kitchen tools":"Dụng cụ bếp khác","e.g., air fryer, toaster oven":"ví dụ: nồi chiên không dầu, lò nướng mini"});
+Object.assign(TEXT["中文（繁體）"],{"Air fryer":"氣炸鍋","Toaster oven":"小烤箱","Electric skillet":"電炒鍋","Other kitchen tools":"其他廚具","e.g., air fryer, toaster oven":"例如：氣炸鍋、小烤箱"});
+Object.assign(TEXT.English,{"Air fryer":"Air fryer","Toaster oven":"Toaster oven","Electric skillet":"Electric skillet","Other kitchen tools":"Other kitchen tools","e.g., air fryer, toaster oven":"e.g., air fryer, toaster oven"});
+Object.assign(TEXT.Français,{"Air fryer":"Friteuse à air","Toaster oven":"Mini-four","Electric skillet":"Poêle électrique","Other kitchen tools":"Autres ustensiles","e.g., air fryer, toaster oven":"ex. : friteuse à air, mini-four"});
+Object.assign(TEXT.Español,{"Air fryer":"Freidora de aire","Toaster oven":"Horno pequeño","Electric skillet":"Sartén eléctrica","Other kitchen tools":"Otros utensilios","e.g., air fryer, toaster oven":"p. ej., freidora de aire, horno pequeño"});
 const ORIGINAL=new WeakMap();
 Object.assign(TEXT["Tiếng Việt"],{"Quick start":"Chọn nhanh","7-Eleven · about NT$100":"7-Eleven · khoảng NT$100","Night market dinner":"Bữa tối ở chợ đêm","Microwave · under 15 min":"Lò vi sóng · dưới 15 phút","These buttons fill in a few choices. You can review them before creating your plan.":"Các nút này điền sẵn vài lựa chọn. Bạn có thể xem lại trước khi tạo thực đơn.","Step 1 · Meals & budget":"Bước 1 · Bữa ăn và ngân sách","Step 2 · Food & kitchen":"Bước 2 · Món ăn và dụng cụ","Step 3 · Final details":"Bước 3 · Hoàn tất","Back":"Quay lại","Next":"Tiếp theo","estimated":"ước tính","min":"phút","Quick":"Nhanh gọn","No stove needed":"Không cần bếp lò","Small grocery shop":"Mua ít nguyên liệu","Eggs, tofu and greens can be reused in more than one meal.":"Trứng, đậu phụ và rau có thể dùng cho nhiều bữa.","Large packs can spoil in a small dorm fridge; start with a little.":"Gói lớn dễ hỏng trong tủ lạnh nhỏ; nên mua ít trước.","Late convenience-store meal":"Bữa khuya ở cửa hàng tiện lợi","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"Ăn kèm cơm nắm hoặc khoai lang với trứng hay sữa đậu nành cho bữa đơn giản.","Prices and ingredients vary; check labels and your budget.":"Giá và thành phần tùy món; hãy xem nhãn và kiểm tra ngân sách.","Shared fridge":"Tủ lạnh dùng chung","Labeling food helps roommates tell whose items are whose.":"Ghi tên lên hộp giúp mọi người biết thức ăn của ai.","Space is limited; seal food and follow dorm storage rules.":"Tủ lạnh có giới hạn chỗ; đậy kín thức ăn và theo nội quy ký túc xá.","Shared kitchen reset":"Dọn bếp dùng chung","A quick wipe-down makes the next meal easier to start.":"Lau nhanh mặt bếp giúp lần nấu sau bắt đầu dễ hơn.","Shared sinks and counters get busy; allow a few extra minutes.":"Bồn rửa và quầy bếp thường đông; nhớ chừa thêm ít thời gian."});
 Object.assign(TEXT["中文（繁體）"],{"Quick start":"快速開始","7-Eleven · about NT$100":"7-Eleven · 約 NT$100","Night market dinner":"夜市晚餐","Microwave · under 15 min":"微波爐 · 15 分鐘內","These buttons fill in a few choices. You can review them before creating your plan.":"這些按鈕會先填入幾項選擇，建立餐單前仍可自行確認。","Step 1 · Meals & budget":"步驟 1 · 餐點與預算","Step 2 · Food & kitchen":"步驟 2 · 食物與廚具","Step 3 · Final details":"步驟 3 · 最後設定","Back":"上一步","Next":"下一步","estimated":"估算","min":"分鐘","Quick":"快速準備","No stove needed":"不需要爐具","Small grocery shop":"少量採買","Eggs, tofu and greens can be reused in more than one meal.":"雞蛋、豆腐和青菜可以運用在不同餐點。","Large packs can spoil in a small dorm fridge; start with a little.":"大包裝可能不適合宿舍小冰箱，先買少量試試。","Late convenience-store meal":"便利商店晚餐","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"飯糰或地瓜搭配雞蛋或豆漿，就是簡單的一餐。","Prices and ingredients vary; check labels and your budget.":"價格和成分各有不同，請查看標示並留意預算。","Shared fridge":"共用冰箱","Labeling food helps roommates tell whose items are whose.":"在食物上標記姓名，室友就能分辨物品歸屬。","Space is limited; seal food and follow dorm storage rules.":"冰箱空間有限，請密封食物並遵守宿舍的保存規定。","Shared kitchen reset":"共用廚房整理","A quick wipe-down makes the next meal easier to start.":"簡單擦拭一下，下一餐就更容易開始準備。","Shared sinks and counters get busy; allow a few extra minutes.":"共用水槽和檯面常常很忙，記得多預留幾分鐘。"});
@@ -513,6 +535,29 @@ async function api(url, body) {
   return d;
 }
 
+function mealIllustration(meal){
+  const text=[meal.name,meal.description,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
+  const matches=[
+    [/noodle|ramen|pho|phở|mì |麵|面|烏龍|拉麵|河粉/,"🍜"],
+    [/dumpling|gyoza|jiaozi|餃子|水餃|鍋貼|sủi cảo|há cảo/,"🥟"],
+    [/sandwich|burger|toast|bánh mì|hamburger|吐司|三明治|漢堡/,"🥪"],
+    [/pancake|crepe|crêpe|蛋餅|可麗餅|bánh kếp|bánh trứng/ ,"🥞"],
+    [/salad|沙拉|涼拌|rau trộn/ ,"🥗"],
+    [/soup|broth|stew|湯|汤|súp|canh|燉/ ,"🍲"],
+    [/shrimp|prawn|虾|蝦|hải sản|tôm/ ,"🍤"],
+    [/fish|salmon|tuna|魚|鱼|cá hồi|cá ngừ|cá / ,"🐟"],
+    [/chicken|poultry|雞|鸡|gà |gà,|ga / ,"🍗"],
+    [/beef|steak|牛肉|thịt bò|bò / ,"🥩"],
+    [/pork|豬|猪|thịt heo|thịt lợn/ ,"🥓"],
+    [/egg|omelet|omelette|蛋|trứng/ ,"🍳"],
+    [/tofu|豆腐|đậu phụ|đậu hũ/ ,"🍱"],
+    [/sweet potato|yam|地瓜|番薯|khoai lang/ ,"🍠"],
+    [/rice|congee|porridge|飯|饭|粥|cơm|cháo/ ,"🍚"],
+    [/fruit|banana|apple|strawberr|水果|香蕉|蘋果|trái cây|chuối|táo/ ,"🍌"]
+  ];
+  return matches.find(([pattern])=>pattern.test(text))?.[1]||"🍱";
+}
+
 function render(p) {
   $("intro").textContent = p.intro || "";
   const box = $("meals"); box.replaceChildren();
@@ -520,7 +565,7 @@ function render(p) {
     let k = ["breakfast", "lunch", "dinner"].indexOf(String(m.meal || "").toLowerCase()); if (k < 0) k = i % 3;
     const c = el("div", "card meal m" + k);
     const hd = el("div", "hd"); hd.append(icon(ICON[k]), document.createTextNode(tr(LABEL[k]))); c.append(hd);
-    const art=el("div","meal-visual",["🍳","🍱","🍚"][k]);art.setAttribute("aria-hidden","true");c.append(art);
+    const art=el("div","meal-visual",mealIllustration(m));art.setAttribute("aria-hidden","true");art.setAttribute("aria-label",m.name||tr(LABEL[k]));c.append(art);
     c.append(el("h3", "", m.name));
     if (m.description) c.append(el("p", "", m.description));
     const cues = el("div", "cues");
@@ -570,7 +615,10 @@ $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if(plannerIndex<plannerSteps.length-1){setPlannerStep(plannerIndex+1);return;}
   const fd = new FormData(e.target), f = Object.fromEntries(fd);
-  ["meals", "sources", "appliances"].forEach((k) => (f[k] = fd.getAll(k).join(", ")));
+  ["meals", "sources"].forEach((k) => (f[k] = fd.getAll(k).join(", ")));
+  const tools = fd.getAll("appliances"), otherTools = String(fd.get("appliances_other") || "").trim();
+  if (otherTools) tools.push(otherTools);
+  f.appliances = tools.join(", "); delete f.appliances_other;
   if (!f.meals) { $("err").textContent = "Choose at least one meal to get ideas for."; $("err").hidden = false; return; }
   profile = f;
   $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Cooking up ideas…";
