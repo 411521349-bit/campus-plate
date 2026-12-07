@@ -240,6 +240,7 @@ section.blk{padding:44px 0 8px}
 .next{margin-top:18px;padding:12px 16px;border:1px solid var(--line);background:#f6faf7}
 .next ol{font-size:13px}
 .tips-intro{max-width:62ch}
+#plan .corner{display:none}
 @media(max-width:760px){.quick-choices{grid-template-columns:1fr}.quick-start{padding:13px}.planner-step{padding:14px}.planner-progress{gap:8px}.planner-progress strong{white-space:normal}.book-pages,.book-page{min-height:320px}.book-page{padding:16px 14px 14px 32px}.note-lines p{min-height:64px}}
 @media(prefers-reduced-motion:reduce){.quick-choice,.progress-track i,.checks label{transition:none}}
 </style>
@@ -528,7 +529,7 @@ function setPlannerStep(index){plannerIndex=Math.max(0,Math.min(plannerSteps.len
 $("plannerNext").addEventListener("click",()=>{if(plannerIndex===0&&!new FormData($("form")).getAll("meals").length){$("err").textContent=tr("Choose at least one meal to get ideas for.");$("err").hidden=false;return;}$("err").hidden=true;setPlannerStep(plannerIndex+1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
 $("plannerPrev").addEventListener("click",()=>{setPlannerStep(plannerIndex-1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
 function checkOnly(name,values){document.querySelectorAll('[name="'+name+'"]:not([type="radio"])').forEach(n=>{n.checked=values.includes(n.value)});}
-document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{const kind=button.dataset.preset;document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));if(kind==="store"){$("form").elements.budget.value="100";document.querySelector('[name="budget_type"][value="per meal"]').checked=true;checkOnly("meals",["dinner"]);checkOnly("sources",["convenience store"]);checkOnly("appliances",[]);$("form").elements.time.value="No cooking";}if(kind==="night"){checkOnly("meals",["dinner"]);checkOnly("sources",["night market"]);checkOnly("appliances",[]);$("form").elements.time.value="Up to 15 minutes";}if(kind==="microwave"){checkOnly("appliances",["microwave"]);$("form").elements.time.value="Up to 15 minutes";}setPlannerStep(0);$("err").hidden=true;$("form").scrollIntoView({behavior:"smooth",block:"start"});}));
+document.querySelectorAll("[data-preset]").forEach(button=>button.addEventListener("click",()=>{const kind=button.dataset.preset;document.querySelectorAll("[data-preset]").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));if(kind==="store"){$("form").querySelector('[name="budget"]').value="100";document.querySelector('[name="budget_type"][value="per meal"]').checked=true;checkOnly("meals",["dinner"]);checkOnly("sources",["convenience store"]);checkOnly("appliances",[]);$("form").querySelector('[name="time"]').value="No cooking";}if(kind==="night"){checkOnly("meals",["dinner"]);checkOnly("sources",["night market"]);checkOnly("appliances",[]);$("form").querySelector('[name="time"]').value="Up to 15 minutes";}if(kind==="microwave"){checkOnly("appliances",["microwave"]);$("form").querySelector('[name="time"]').value="Up to 15 minutes";}setPlannerStep(0);$("err").hidden=true;$("form").scrollIntoView({behavior:"smooth",block:"start"});}));
 setPlannerStep(0);
 
 function bubble(role, text) {
