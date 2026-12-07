@@ -287,6 +287,15 @@ section.blk{padding:44px 0 8px}
 .timing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .timing-fields[hidden]{display:none}
 .timing-fields p{grid-column:1/-1;margin:0;color:#60746a;font-size:12px}
+.activity-list{grid-column:1/-1;display:grid;gap:9px}
+.activity-row{display:grid;grid-template-columns:minmax(120px,1.3fr) repeat(2,minmax(100px,.7fr)) auto;gap:9px;align-items:end;padding:11px;border:1px solid #e3ece5;border-radius:14px;background:#fff}
+.activity-row label{font-size:12px;font-weight:600}
+.activity-row label span{display:block}
+.activity-row input{margin-top:5px}
+.activity-remove{height:42px;border:1px solid #dce8de;border-radius:11px;background:#f8fbf8;color:#456353;cursor:pointer}
+.activity-actions{grid-column:1/-1}
+.meal-ingredients-art{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(34px,5vw,50px);line-height:1}
+.meal-ingredient-icon{display:grid;place-items:center;width:1.48em;height:1.48em;border-radius:50%;background:rgba(255,255,255,.75);box-shadow:0 3px 10px rgba(23,51,42,.08)}
 .meal-schedule{margin:0 0 20px;padding:19px 22px;border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(135deg,#f4fbf5,#fff);box-shadow:0 8px 22px rgba(23,51,42,.05)}
 .meal-schedule h3{margin:0;font-size:18px}
 .meal-schedule>p{margin:5px 0 14px;color:#5d7368;font-size:13px}
@@ -305,6 +314,7 @@ section.blk{padding:44px 0 8px}
 .recipe-detail-body li+li{margin-top:3px}
 @media(max-width:760px){.steps{gap:12px}.steps:before{display:none}.step{padding:17px 18px 19px;border-radius:18px}.step-top{margin-bottom:12px}.step-art{width:48px;height:48px;border-radius:15px;font-size:26px}.step h3{font-size:16px}.step p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.step{transition:none}}
+@media(max-width:620px){.activity-row{grid-template-columns:1fr 1fr}.activity-row label:first-child,.activity-remove{grid-column:1/-1}.activity-remove{height:36px}}
 </style>
 </head>
 <body>
@@ -424,7 +434,7 @@ section.blk{padding:44px 0 8px}
       </div>
       <div class="planner-step" data-planner-step="2" hidden>
         <div class="grid">
-          <fieldset class="full timing-choice"><legend>Optional meal-time guide</legend><label class="timing-toggle"><input type="checkbox" name="meal_schedule_opt_in" value="yes">Show a flexible meal-time example</label><div id="mealTimeFields" class="timing-fields" hidden><p>We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.</p><label>Usual wake-up time<input type="time" name="wake_time" value="07:00"></label><label>Usual bedtime<input type="time" name="bedtime" value="23:00"></label></div></fieldset>
+          <fieldset class="full timing-choice"><legend>Optional meal-time guide</legend><label class="timing-toggle"><input type="checkbox" name="meal_schedule_opt_in" value="yes">Show a flexible meal-time example</label><div id="mealTimeFields" class="timing-fields" hidden><p>We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.</p><label>Usual wake-up time<input type="time" name="wake_time" value="07:00"></label><label>Usual bedtime<input type="time" name="bedtime" value="23:00"></label><div id="activityList" class="activity-list" aria-live="polite"></div><div class="activity-actions"><button type="button" class="btn sm secondary" id="addActivity">Add a busy time</button><p>For example: class, gym, work or commute. Times stay in this browser.</p></div></div></fieldset>
           <label>Reply language<select name="lang"><option selected>Tiếng Việt</option><option>中文（繁體）</option><option>English</option><option>Français</option><option>Español</option></select></label>
           <label class="full">Notes <span>optional</span><textarea name="notes" rows="2" maxlength="300" placeholder="e.g. class until 6pm, I get tired of rice"></textarea></label>
         </div>
@@ -540,6 +550,12 @@ Object.assign(TEXT["中文（繁體）"],{"Suggested times based on your usual w
 Object.assign(TEXT.English,{"Suggested times based on your usual waking day.":"Suggested times based on your usual waking day.","Check Taiwan retail prices":"Check Taiwan retail prices","Taiwan HPA balanced eating guide":"Taiwan HPA balanced eating guide"});
 Object.assign(TEXT.Français,{"Suggested times based on your usual waking day.":"Horaires suggérés selon votre période d’éveil habituelle.","Check Taiwan retail prices":"Consulter les prix de détail à Taïwan","Taiwan HPA balanced eating guide":"Guide alimentaire équilibré du ministère taïwanais de la Santé"});
 Object.assign(TEXT.Español,{"Suggested times based on your usual waking day.":"Horarios sugeridos según tu periodo habitual despierto.","Check Taiwan retail prices":"Consultar precios minoristas de Taiwán","Taiwan HPA balanced eating guide":"Guía de alimentación equilibrada del Ministerio de Salud de Taiwán"});
+const activityLabels={"Add a busy time":"Add a busy time","For example: class, gym, work or commute. Times stay in this browser.":"For example: class, gym, work or commute. Times stay in this browser.","Busy time":"Busy time","Activity name":"Activity name","Start time":"Start time","End time":"End time","Remove this time":"Remove"};
+Object.assign(TEXT["Tiếng Việt"],{"Add a busy time":"＋ Thêm khung giờ bận","For example: class, gym, work or commute. Times stay in this browser.":"Ví dụ: lên lớp, đi tập, làm thêm hoặc đi lại. Giờ chỉ lưu trong trình duyệt này.","Busy time":"Giờ bận","Activity name":"Hoạt động","Start time":"Bắt đầu","End time":"Kết thúc","Remove this time":"Xóa"});
+Object.assign(TEXT["中文（繁體）"],{"Add a busy time":"＋ 新增忙碌時段","For example: class, gym, work or commute. Times stay in this browser.":"例如：上課、運動、打工或通勤。時間只保存在此瀏覽器。","Busy time":"忙碌時段","Activity name":"活動","Start time":"開始","End time":"結束","Remove this time":"移除"});
+Object.assign(TEXT.English,activityLabels);
+Object.assign(TEXT.Français,{"Add a busy time":"＋ Ajouter un créneau occupé","For example: class, gym, work or commute. Times stay in this browser.":"Ex. : cours, sport, travail ou trajet. Les horaires restent dans ce navigateur.","Busy time":"Créneau occupé","Activity name":"Activité","Start time":"Début","End time":"Fin","Remove this time":"Supprimer"});
+Object.assign(TEXT.Español,{"Add a busy time":"＋ Añadir horario ocupado","For example: class, gym, work or commute. Times stay in this browser.":"Ej.: clase, gimnasio, trabajo o traslado. Los horarios quedan en este navegador.","Busy time":"Horario ocupado","Activity name":"Actividad","Start time":"Inicio","End time":"Fin","Remove this time":"Quitar"});
 const ORIGINAL=new WeakMap();
 Object.assign(TEXT["Tiếng Việt"],{"Quick start":"Chọn nhanh","7-Eleven · about NT$100":"7-Eleven · khoảng NT$100","Night market dinner":"Bữa tối ở chợ đêm","Microwave · under 15 min":"Lò vi sóng · dưới 15 phút","These buttons fill in a few choices. You can review them before creating your plan.":"Các nút này điền sẵn vài lựa chọn. Bạn có thể xem lại trước khi tạo thực đơn.","Step 1 · Meals & budget":"Bước 1 · Bữa ăn và ngân sách","Step 2 · Food & kitchen":"Bước 2 · Món ăn và dụng cụ","Step 3 · Final details":"Bước 3 · Hoàn tất","Back":"Quay lại","Next":"Tiếp theo","estimated":"ước tính","min":"phút","Quick":"Nhanh gọn","No stove needed":"Không cần bếp lò","Small grocery shop":"Mua ít nguyên liệu","Eggs, tofu and greens can be reused in more than one meal.":"Trứng, đậu phụ và rau có thể dùng cho nhiều bữa.","Large packs can spoil in a small dorm fridge; start with a little.":"Gói lớn dễ hỏng trong tủ lạnh nhỏ; nên mua ít trước.","Late convenience-store meal":"Bữa khuya ở cửa hàng tiện lợi","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"Ăn kèm cơm nắm hoặc khoai lang với trứng hay sữa đậu nành cho bữa đơn giản.","Prices and ingredients vary; check labels and your budget.":"Giá và thành phần tùy món; hãy xem nhãn và kiểm tra ngân sách.","Shared fridge":"Tủ lạnh dùng chung","Labeling food helps roommates tell whose items are whose.":"Ghi tên lên hộp giúp mọi người biết thức ăn của ai.","Space is limited; seal food and follow dorm storage rules.":"Tủ lạnh có giới hạn chỗ; đậy kín thức ăn và theo nội quy ký túc xá.","Shared kitchen reset":"Dọn bếp dùng chung","A quick wipe-down makes the next meal easier to start.":"Lau nhanh mặt bếp giúp lần nấu sau bắt đầu dễ hơn.","Shared sinks and counters get busy; allow a few extra minutes.":"Bồn rửa và quầy bếp thường đông; nhớ chừa thêm ít thời gian."});
 Object.assign(TEXT["中文（繁體）"],{"Quick start":"快速開始","7-Eleven · about NT$100":"7-Eleven · 約 NT$100","Night market dinner":"夜市晚餐","Microwave · under 15 min":"微波爐 · 15 分鐘內","These buttons fill in a few choices. You can review them before creating your plan.":"這些按鈕會先填入幾項選擇，建立餐單前仍可自行確認。","Step 1 · Meals & budget":"步驟 1 · 餐點與預算","Step 2 · Food & kitchen":"步驟 2 · 食物與廚具","Step 3 · Final details":"步驟 3 · 最後設定","Back":"上一步","Next":"下一步","estimated":"估算","min":"分鐘","Quick":"快速準備","No stove needed":"不需要爐具","Small grocery shop":"少量採買","Eggs, tofu and greens can be reused in more than one meal.":"雞蛋、豆腐和青菜可以運用在不同餐點。","Large packs can spoil in a small dorm fridge; start with a little.":"大包裝可能不適合宿舍小冰箱，先買少量試試。","Late convenience-store meal":"便利商店晚餐","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"飯糰或地瓜搭配雞蛋或豆漿，就是簡單的一餐。","Prices and ingredients vary; check labels and your budget.":"價格和成分各有不同，請查看標示並留意預算。","Shared fridge":"共用冰箱","Labeling food helps roommates tell whose items are whose.":"在食物上標記姓名，室友就能分辨物品歸屬。","Space is limited; seal food and follow dorm storage rules.":"冰箱空間有限，請密封食物並遵守宿舍的保存規定。","Shared kitchen reset":"共用廚房整理","A quick wipe-down makes the next meal easier to start.":"簡單擦拭一下，下一餐就更容易開始準備。","Shared sinks and counters get busy; allow a few extra minutes.":"共用水槽和檯面常常很忙，記得多預留幾分鐘。"});
@@ -570,30 +586,29 @@ async function api(url, body) {
 }
 
 function mealIllustration(meal){
-  const name=String(meal.name||"").toLowerCase();
-  const context=[meal.description,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
+  const text=[meal.name,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
   const matches=[
-    [/noodle|ramen|pho|phở|mì |麵|面|烏龍|拉麵|河粉/,"🍜"],
+    [/bread|toast|sandwich|baguette|pain|pan tostado|\bpan\b|bánh mì|麵包|吐司|三明治/,"🍞"],
+    [/fried egg|omelet|omelette|egg|œuf|oeuf|huevo|trứng|蛋/,"🍳"],
+    [/beef|steak|bœuf|boeuf|ternera|res|thịt bò|牛肉/,"🥩"],
+    [/chicken|poultry|poulet|pollo|gà|雞肉|鸡肉/,"🍗"],
+    [/pork|porc|cerdo|thịt heo|thịt lợn|豬肉|猪肉/,"🥓"],
+    [/shrimp|prawn|seafood|fruits de mer|marisco|hải sản|tôm|蝦|虾/,"🍤"],
+    [/fish|salmon|tuna|poisson|pescado|cá hồi|cá ngừ|魚|鱼/,"🐟"],
+    [/noodle|ramen|pho|phở|mì|nouilles|fideos|麵|面|烏龍|拉麵|河粉/,"🍜"],
     [/dumpling|gyoza|jiaozi|餃子|水餃|鍋貼|sủi cảo|há cảo/,"🥟"],
-    [/sandwich|burger|toast|bánh mì|hamburger|吐司|三明治|漢堡/,"🥪"],
-    [/pancake|crepe|crêpe|蛋餅|可麗餅|bánh kếp|bánh trứng/ ,"🥞"],
-    [/salad|沙拉|涼拌|rau trộn/ ,"🥗"],
-    [/soup|broth|stew|湯|汤|súp|canh|燉/ ,"🍲"],
-    [/shrimp|prawn|虾|蝦|hải sản|tôm/ ,"🍤"],
-    [/fish|salmon|tuna|魚|鱼|cá hồi|cá ngừ|cá / ,"🐟"],
-    [/chicken|poultry|雞|鸡|gà |gà,|ga / ,"🍗"],
-    [/beef|steak|牛肉|thịt bò|bò / ,"🥩"],
-    [/pork|豬|猪|thịt heo|thịt lợn/ ,"🥓"],
-    [/egg|omelet|omelette|蛋|trứng/ ,"🍳"],
-    [/tofu|豆腐|đậu phụ|đậu hũ/ ,"🍱"],
-    [/sweet potato|yam|地瓜|番薯|khoai lang/ ,"🍠"],
-    [/rice|congee|porridge|飯|饭|粥|cơm|cháo/ ,"🍚"],
-    [/fruit|banana|apple|strawberr|水果|香蕉|蘋果|trái cây|chuối|táo/ ,"🍌"]
+    [/rice|congee|porridge|riz|arroz|飯|饭|粥|cơm|cháo/,"🍚"],
+    [/sweet potato|yam|地瓜|番薯|khoai lang/,"🍠"],
+    [/tofu|豆腐|đậu phụ|đậu hũ/,"🧈"],
+    [/tomato|cà chua|番茄|蕃茄/,"🍅"],
+    [/vegetable|greens|broccoli|cabbage|légumes?|verduras?|rau|青菜|蔬菜/,"🥬"],
+    [/banana|apple|strawberr|fruit|fruits?|frutas?|水果|香蕉|蘋果|trái cây|chuối|táo/,"🍌"]
   ];
-  return matches.find(([pattern])=>pattern.test(name))?.[1]||matches.find(([pattern])=>pattern.test(context))?.[1]||"🍱";
+  const icons=matches.filter(([pattern])=>pattern.test(text)).slice(0,3).map(([,emoji])=>emoji);
+  const art=el("div","meal-ingredients-art");(icons.length?icons:["🍱"]).forEach(emoji=>art.append(el("span","meal-ingredient-icon",emoji)));return art;
 }
 
-function buildMealSchedule(meals,wakeTime,bedtime){
+function buildMealSchedule(meals,wakeTime,bedtime,activities=[]){
   const selected=String(meals||"").split(",").map(x=>x.trim()).filter(Boolean);
   const slots=["breakfast","lunch","dinner"].filter(x=>selected.includes(x));
   if(!slots.length)return null;
@@ -602,13 +617,17 @@ function buildMealSchedule(meals,wakeTime,bedtime){
   const span=end-start;if(span<90)return null;
   let offsets=span>=600?[60,300,span-180]:[span*.15,span*.5,span*.85];
   if(offsets[0]>=offsets[1]||offsets[1]>=offsets[2]||offsets[2]>=span)offsets=[span*.15,span*.5,span*.85];
-  return slots.map(key=>{const i=["breakfast","lunch","dinner"].indexOf(key),mins=Math.round((start+offsets[i])%1440);return {meal:key,time:String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")};});
+  const fmt=mins=>String(Math.floor((mins%1440)/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0");
+  const busy=activities.map(a=>{let s=toMinutes(a.start,0);if(s<start)s+=1440;let e=toMinutes(a.end,0);if(e<=s)e+=1440;return {type:"activity",label:a.label,start:s,end:e,time:fmt(s)};}).filter(a=>a.label&&a.start>=start&&a.end<=end&&a.end>a.start);
+  const planned=[];
+  for(const key of slots){const i=["breakfast","lunch","dinner"].indexOf(key),target=start+offsets[i],candidates=[target];for(let d=15;d<=180;d+=15)candidates.push(target-d,target+d);const chosen=candidates.find(t=>t>=start+15&&t<=end-15&&!busy.some(a=>t>=a.start-30&&t<=a.end+30)&&!planned.some(m=>Math.abs(m.minute-t)<150));const minute=Math.round(chosen??target);planned.push({type:"meal",meal:key,minute,time:fmt(minute)});}
+  return [...planned,...busy].sort((a,b)=>(a.minute??a.start)-(b.minute??b.start));
 }
 
 function renderMealSchedule(schedule){
   const box=$("mealSchedule");box.replaceChildren();box.hidden=!Array.isArray(schedule)||!schedule.length;if(box.hidden)return;
   box.append(el("h3","",tr("Flexible meal-time example")),el("p","",tr("Suggested times based on your usual waking day.")));
-  const list=el("ol","schedule-list");schedule.forEach(item=>{const li=el("li"),time=document.createElement("time");time.dateTime=item.time;time.textContent=item.time;li.append(time,document.createTextNode(tr(LABEL[["breakfast","lunch","dinner"].indexOf(item.meal)])));list.append(li);});box.append(list,el("p","schedule-note",tr("These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.")));
+  const list=el("ol","schedule-list");schedule.forEach(item=>{const li=el("li"),time=document.createElement("time");time.dateTime=item.time;time.textContent=item.type==="activity"?item.time+"–"+String(Math.floor((item.end%1440)/60)).padStart(2,"0")+":"+String(item.end%60).padStart(2,"0"):item.time;li.append(time,document.createTextNode(item.type==="activity"?item.label:tr(LABEL[["breakfast","lunch","dinner"].indexOf(item.meal)])));list.append(li);});box.append(list,el("p","schedule-note",tr("These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.")));
 }
 
 function parseCostRange(value){const nums=String(value||"").match(/\d+/g)?.map(Number)||[];if(!nums.length)return null;return nums.length===1?[nums[0],nums[0]]:[Math.min(...nums),Math.max(...nums)];}
@@ -667,6 +686,8 @@ function tr(value){const lang=$("siteLanguage")?.value||"Tiếng Việt";return 
 
 const plannerSteps=[...document.querySelectorAll("[data-planner-step]")];let plannerIndex=0;
 $("form").querySelector('[name="meal_schedule_opt_in"]').addEventListener("change",e=>{$("mealTimeFields").hidden=!e.target.checked;});
+function addActivityRow(){const row=el("div","activity-row");const fields=[["Activity name","text","activity-label"],["Start time","time","activity-start"],["End time","time","activity-end"]];fields.forEach(([caption,type,cls])=>{const label=el("label"),title=el("span","",caption),input=document.createElement("input");title.dataset.i18n=caption;input.type=type;input.className=cls;if(cls==="activity-start")input.value="17:00";if(cls==="activity-end")input.value="18:00";label.append(title,input);row.append(label);});const remove=el("button","activity-remove","Remove this time");remove.dataset.i18n="Remove this time";remove.type="button";remove.addEventListener("click",()=>row.remove());row.append(remove);$("activityList").append(row);applyLanguage($("siteLanguage").value);}
+$("addActivity").addEventListener("click",addActivityRow);
 const plannerTitles=["Step 1 · Meals & budget","Step 2 · Food & kitchen","Step 3 · Final details"];
 function setPlannerStep(index){plannerIndex=Math.max(0,Math.min(plannerSteps.length-1,index));plannerSteps.forEach((step,i)=>step.hidden=i!==plannerIndex);$("plannerPrev").hidden=plannerIndex===0;$("plannerNext").hidden=plannerIndex===plannerSteps.length-1;$("go").hidden=plannerIndex!==plannerSteps.length-1;$("plannerStepTitle").textContent=tr(plannerTitles[plannerIndex]);$("plannerStepCount").textContent=(plannerIndex+1)+" / "+plannerSteps.length;const progress=document.querySelector(".progress-track");progress.setAttribute("aria-valuenow",plannerIndex+1);$("plannerProgressFill").style.width=((plannerIndex+1)/plannerSteps.length*100)+"%";}
 $("plannerNext").addEventListener("click",()=>{if(plannerIndex===0&&!new FormData($("form")).getAll("meals").length){$("err").textContent=tr("Choose at least one meal to get ideas for.");$("err").hidden=false;return;}$("err").hidden=true;setPlannerStep(plannerIndex+1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
@@ -685,6 +706,7 @@ $("form").addEventListener("submit", async (e) => {
   if(plannerIndex<plannerSteps.length-1){setPlannerStep(plannerIndex+1);return;}
   const fd = new FormData(e.target), f = Object.fromEntries(fd);
   const scheduleOptIn=fd.get("meal_schedule_opt_in")==="yes",wakeTime=fd.get("wake_time"),bedtime=fd.get("bedtime");
+  const activities=[...$("activityList").querySelectorAll(".activity-row")].map(row=>({label:row.querySelector(".activity-label").value.trim(),start:row.querySelector(".activity-start").value,end:row.querySelector(".activity-end").value})).filter(a=>a.label&&a.start&&a.end);
   delete f.meal_schedule_opt_in;delete f.wake_time;delete f.bedtime;
   ["meals", "sources"].forEach((k) => (f[k] = fd.getAll(k).join(", ")));
   const tools = fd.getAll("appliances"), otherTools = String(fd.get("appliances_other") || "").trim();
@@ -695,7 +717,7 @@ $("form").addEventListener("submit", async (e) => {
   $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Cooking up ideas…";
   try {
     plan = (await api("/api/plan", f)).plan;
-    if(scheduleOptIn)plan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime);
+    if(scheduleOptIn)plan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
     history = []; $("log").replaceChildren();
     render(plan);
     const chips = $("chips"); chips.replaceChildren();
