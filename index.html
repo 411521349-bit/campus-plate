@@ -350,6 +350,16 @@ section.blk{padding:44px 0 8px}
 .top nav a.saved-nav{background:#d8f3e3;color:#17332a}
 .top nav a.saved-nav:hover{background:#b9e9ce;color:#102b21}
 .top nav a[hidden]{display:none!important}
+.results-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.results-actions .btn{white-space:nowrap}
+.results-actions #savePlan{background:#d8f3e3;border-color:#c1e8d1;color:var(--ink);box-shadow:none}
+.results-actions #savePlan:hover{background:#c6edd5}
+.results-actions #savePlan:disabled{background:#edf7ef;border-color:#dcebe0;color:#53705f;cursor:default;opacity:1}
+.saved-plan-notice[hidden]{display:none!important}
+.saved-plan-notice.unsaved{border-color:#efe1b3;background:#fff9e8;color:#6b5b27}
+.saved-plan-notice.unsaved i{background:#ffefbc;color:#775e0d}
+.save-plan-error{margin:-10px 0 18px;color:#a23c2c;font-size:13px}
+@media(max-width:560px){.results-actions{justify-content:flex-start}.results-actions .btn{font-size:12px;padding:7px 11px}}
 @media(max-width:560px){.top nav{display:flex;width:100%;justify-content:flex-start;overflow-x:auto;white-space:nowrap;border-radius:15px;scrollbar-width:thin}.top nav a{flex:none;padding:8px 11px;font-size:12px}.top nav a.nav-home{padding:0}}
 </style>
 </head>
@@ -483,8 +493,8 @@ section.blk{padding:44px 0 8px}
   </section>
 
   <section id="results" hidden aria-live="polite">
-    <div class="results-heading"><div><p class="results-kicker" data-i18n="A menu made for your routine">A menu made for your routine</p><h2>Your meal ideas</h2></div><button type="button" class="btn alt sm" id="createAnother" data-i18n="Create a new menu">Create a new menu</button></div>
-    <div class="saved-plan-notice"><i aria-hidden="true">✓</i><p data-i18n="Saved on this device. It will stay here until you successfully create a new menu.">Saved on this device. It will stay here until you successfully create a new menu.</p></div>
+    <div class="results-heading"><div><p class="results-kicker" data-i18n="A menu made for your routine">A menu made for your routine</p><h2>Your meal ideas</h2></div><div class="results-actions"><button type="button" class="btn sm" id="savePlan">Save this menu</button><button type="button" class="btn alt sm" id="createAnother" data-i18n="Create a new menu">Create a new menu</button></div></div>
+    <div class="saved-plan-notice" id="savedPlanNotice" hidden><i id="savedPlanIcon" aria-hidden="true">☆</i><p id="savedPlanNoticeText"></p></div><p class="save-plan-error" id="savePlanError" role="alert" hidden></p>
     <p class="intro" id="intro"></p>
     <div id="mealSchedule" class="card meal-schedule" hidden></div>
     <div class="meals" id="meals"></div>
@@ -609,7 +619,8 @@ Object.assign(TEXT.English,{"Breakfast":"Breakfast","Lunch":"Lunch","Dinner":"Di
 const menuMemoryCopy={"A menu made for your routine":["Thực đơn hợp với lịch sinh hoạt của bạn","為你的日常作息設計的餐單","A menu made for your routine","Un menu adapté à votre rythme","Un menú adaptado a tu rutina"],"Create a new menu":["Tạo thực đơn mới","建立新餐單","Create a new menu","Créer un nouveau menu","Crear un menú nuevo"],"Saved on this device. It will stay here until you successfully create a new menu.":["Thực đơn được lưu trên thiết bị này và sẽ giữ nguyên cho đến khi bạn tạo thành công thực đơn mới.","餐單已儲存在此裝置，直到你成功建立新餐單前都會保留。","Saved on this device. It will stay here until you successfully create a new menu.","Menu enregistré sur cet appareil. Il restera ici jusqu’à la création réussie d’un nouveau menu.","Menú guardado en este dispositivo. Permanecerá aquí hasta que crees otro correctamente."]};
 ["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(menuMemoryCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
 const navigationCopy={"Home":["Trang chủ","首頁","Home","Accueil","Inicio"],"Saved menu":["Thực đơn đã lưu","已儲存餐單","Saved menu","Menu enregistré","Menú guardado"]};["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(navigationCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
-const LANGUAGE_KEY="campusPlate.language.v1",SAVED_PLAN_KEY="campusPlate.savedPlan.v1";
+const saveActionCopy={"Save this menu":["Lưu thực đơn này","儲存這份餐單","Save this menu","Enregistrer ce menu","Guardar este menú"],"Replace saved menu":["Thay thực đơn đã lưu","取代已儲存餐單","Replace saved menu","Remplacer le menu enregistré","Reemplazar el menú guardado"],"Menu saved":["Đã lưu thực đơn","餐單已儲存","Menu saved","Menu enregistré","Menú guardado"],"Not saved yet. Click “Save this menu” to add it to Saved menu.":["Chưa lưu. Bấm “Lưu thực đơn này” để thêm vào mục Thực đơn đã lưu.","尚未儲存。按下「儲存這份餐單」即可加入已儲存餐單。","Not saved yet. Click “Save this menu” to add it to Saved menu.","Pas encore enregistré. Cliquez sur « Enregistrer ce menu » pour l’ajouter aux menus enregistrés.","Aún no está guardado. Pulsa «Guardar este menú» para añadirlo a Menú guardado."],"Saved on this device. Open it from Saved menu in the top bar.":["Đã lưu trên thiết bị này. Bấm Thực đơn đã lưu trên thanh điều hướng để mở lại.","已儲存在此裝置。按下導覽列中的「已儲存餐單」即可重新開啟。","Saved on this device. Open it from Saved menu in the top bar.","Enregistré sur cet appareil. Ouvrez-le depuis « Menu enregistré » dans la barre supérieure.","Guardado en este dispositivo. Ábrelo desde «Menú guardado» en la barra superior."],"Could not save this menu. Please try again.":["Chưa lưu được thực đơn. Hãy thử lại.","無法儲存餐單，請再試一次。","Could not save this menu. Please try again.","Impossible d’enregistrer ce menu. Veuillez réessayer.","No se pudo guardar el menú. Inténtalo de nuevo."]};["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(saveActionCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
+const LANGUAGE_KEY="campusPlate.language.v1",SAVED_PLAN_KEY="campusPlate.savedPlan.v2";
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -618,13 +629,18 @@ function updateBook(){$("bookCount").textContent=(bookIndex+1)+" / "+bookPages.l
 function flipBook(direction){if(bookTurning)return;const nextIndex=bookIndex+direction;if(nextIndex<0||nextIndex>=bookPages.length)return;bookTurning=true;const from=bookPages[bookIndex],to=bookPages[nextIndex];to.hidden=false;to.classList.add("under");const turnClass=direction>0?"turn-next":"turn-prev";from.classList.add(turnClass);let finished=false;const finish=()=>{if(finished)return;finished=true;from.removeEventListener("animationend",finish);from.classList.remove(turnClass,"current");from.hidden=true;to.classList.remove("under");to.classList.add("current");bookIndex=nextIndex;bookTurning=false;updateBook();};from.addEventListener("animationend",finish,{once:true});window.setTimeout(finish,700);}
 $('bookPrev').addEventListener("click",()=>flipBook(-1));$('bookNext').addEventListener("click",()=>flipBook(1));
 document.querySelectorAll("[data-page-label]").forEach(n=>{const lang=TEXT["Tiếng Việt"];n.setAttribute("aria-label",lang[n.dataset.pageLabel])});updateBook();
-$("siteLanguage").addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex)});
-document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex)});
+$("siteLanguage").addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
+document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
-let plan = null, profile = {}, history = [];
-function persistCurrentPlan(){if(!plan)return false;const savedProfile={budget:profile.budget||"",budget_type:profile.budget_type||"",appliances:profile.appliances||"",meals:profile.meals||"",lang:$("siteLanguage").value||"English"};try{localStorage.setItem(SAVED_PLAN_KEY,JSON.stringify({version:1,savedAt:Date.now(),plan,profile:savedProfile}));return true}catch{return false}}
-function restoreSavedPlan(){try{const saved=JSON.parse(localStorage.getItem(SAVED_PLAN_KEY)||"null");if(!saved||saved.version!==1||!saved.plan||!Array.isArray(saved.plan.meals))return;plan=saved.plan;profile=saved.profile&&typeof saved.profile==="object"?saved.profile:{};if(TEXT[profile.lang])applyLanguage(profile.lang);render(plan);$("results").hidden=false;$("savedMenuNav").hidden=false;const chips=$("chips");chips.replaceChildren();["Swap one meal","Make it cheaper","Only use a microwave"].forEach(t=>{const c=el("button","btn sm",tr(t));c.type="button";c.onclick=()=>ask(t);chips.append(c);});}catch{}}
+let plan = null, profile = {}, history = [], currentPlanIsSaved = false;
+function readSavedMenu(){try{const saved=JSON.parse(localStorage.getItem(SAVED_PLAN_KEY)||"null");return saved?.version===2&&saved.plan&&Array.isArray(saved.plan.meals)?saved:null}catch{return null}}
+function readLegacyMenu(){try{const saved=JSON.parse(localStorage.getItem("campusPlate.savedPlan.v1")||"null");return saved?.version===1&&saved.plan&&Array.isArray(saved.plan.meals)?saved:null}catch{return null}}
+function updateSavedMenuUI(){const saved=readSavedMenu(),button=$("savePlan"),notice=$("savedPlanNotice");$("savedMenuNav").hidden=!saved;const label=currentPlanIsSaved?"Menu saved":saved?"Replace saved menu":"Save this menu";button.dataset.i18n=label;button.textContent=tr(label);button.disabled=currentPlanIsSaved;$("savePlanError").hidden=true;if(!plan){notice.hidden=true;return}notice.hidden=false;notice.classList.toggle("unsaved",!currentPlanIsSaved);$("savedPlanIcon").textContent=currentPlanIsSaved?"✓":"☆";$("savedPlanNoticeText").textContent=tr(currentPlanIsSaved?"Saved on this device. Open it from Saved menu in the top bar.":"Not saved yet. Click “Save this menu” to add it to Saved menu.")}
+function persistCurrentPlan(){if(!plan)return false;const savedProfile={budget:profile.budget||"",budget_type:profile.budget_type||"",appliances:profile.appliances||"",meals:profile.meals||"",lang:$("siteLanguage").value||"English"};try{localStorage.setItem(SAVED_PLAN_KEY,JSON.stringify({version:2,savedAt:Date.now(),plan,profile:savedProfile}));currentPlanIsSaved=true;updateSavedMenuUI();return true}catch{return false}}
+function setChatChips(){const chips=$("chips");chips.replaceChildren();["Swap one meal","Make it cheaper","Only use a microwave"].forEach(t=>{const c=el("button","btn sm",tr(t));c.type="button";c.onclick=()=>ask(t);chips.append(c);});}
+function restoreSavedPlan(){const saved=readSavedMenu(),legacy=saved?null:readLegacyMenu(),visiblePlan=saved||legacy;if(!visiblePlan)return;plan=visiblePlan.plan;profile=visiblePlan.profile&&typeof visiblePlan.profile==="object"?visiblePlan.profile:{};currentPlanIsSaved=!!saved;if(TEXT[profile.lang])applyLanguage(profile.lang);render(plan);$("results").hidden=false;updateSavedMenuUI();setChatChips();}
+function openSavedMenu(event){event.preventDefault();const saved=readSavedMenu();if(!saved){updateSavedMenuUI();return}plan=saved.plan;profile=saved.profile&&typeof saved.profile==="object"?saved.profile:{};currentPlanIsSaved=true;history=[];$("log").replaceChildren();if(TEXT[profile.lang])applyLanguage(profile.lang);render(plan);$("results").hidden=false;updateSavedMenuUI();setChatChips();$("results").scrollIntoView({behavior:"smooth"})}
 let initialLanguage="Tiếng Việt";try{const storedLanguage=localStorage.getItem(LANGUAGE_KEY);if(TEXT[storedLanguage])initialLanguage=storedLanguage}catch{}
 applyLanguage(initialLanguage);
 const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
@@ -772,14 +788,13 @@ $("form").addEventListener("submit", async (e) => {
     const nextPlan = (await api("/api/plan", f)).plan;
     if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
     plan=nextPlan;
+    try{localStorage.removeItem("campusPlate.savedPlan.v1")}catch{}
     history = []; $("log").replaceChildren();
     render(plan);
-    const chips = $("chips"); chips.replaceChildren();
-    ["Swap one meal", "Make it cheaper", "Only use a microwave"].forEach((t) => {
-      const c = el("button", "btn sm", t); c.type = "button"; c.onclick = () => ask(t); chips.append(c);
-    });
-    $("results").hidden = false;
-    if(persistCurrentPlan())$("savedMenuNav").hidden=false;
+    setChatChips();
+    currentPlanIsSaved=false;
+    $("results").hidden=false;
+    updateSavedMenuUI();
     $("results").scrollIntoView({ behavior: "smooth" });
   } catch (x) { $("err").textContent = x.message; $("err").hidden = false; }
   $("go").disabled = false; $("go").textContent = tr("Create my meal ideas");
@@ -798,6 +813,8 @@ async function ask(text) {
   $("csend").disabled = false; $("log").scrollTop = 1e9;
 }
 $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("cin").value; $("cin").value = ""; ask(t); });
+$("savePlan").addEventListener("click",()=>{if(!persistCurrentPlan()){$("savePlanError").textContent=tr("Could not save this menu. Please try again.");$("savePlanError").hidden=false}});
+$("savedMenuNav").addEventListener("click",openSavedMenu);
 $("createAnother").addEventListener("click",()=>{setPlannerStep(0);$("form").scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("[data-planner-step]")?.focus({preventScroll:true});});
 restoreSavedPlan();
 </script>
