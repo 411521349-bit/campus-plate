@@ -281,6 +281,28 @@ section.blk{padding:44px 0 8px}
 .tool-other{display:block;max-width:620px;margin-top:14px;padding:13px 14px;border:1px dashed #cddbd0;border-radius:14px;background:#fbfdfb}
 .tool-other span{margin-left:6px}
 .tool-other input{margin-top:8px;background:#fff}
+.timing-choice{padding:14px 16px;border:1px solid #e3ece5;border-radius:16px;background:#fbfdfb}
+.timing-toggle{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.timing-toggle input{width:18px;height:18px;accent-color:var(--leaf)}
+.timing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.timing-fields[hidden]{display:none}
+.timing-fields p{grid-column:1/-1;margin:0;color:#60746a;font-size:12px}
+.meal-schedule{margin:0 0 20px;padding:19px 22px;border:1px solid #dcebe0;border-radius:18px;background:linear-gradient(135deg,#f4fbf5,#fff);box-shadow:0 8px 22px rgba(23,51,42,.05)}
+.meal-schedule h3{margin:0;font-size:18px}
+.meal-schedule>p{margin:5px 0 14px;color:#5d7368;font-size:13px}
+.schedule-list{display:flex;flex-wrap:wrap;gap:9px;margin:0;padding:0;list-style:none}
+.schedule-list li{display:flex;align-items:center;gap:9px;padding:8px 11px;border:1px solid #e3ece5;border-radius:12px;background:#fff;font-size:13px;font-weight:600}
+.schedule-list time{padding:3px 7px;border-radius:8px;background:#e9f6ed;color:#236b4a;font-variant-numeric:tabular-nums}
+.schedule-note{margin-top:12px!important;font-size:12px!important}
+.recipe-details{margin-top:13px;border:1px solid rgba(23,51,42,.12);border-radius:13px;background:rgba(255,255,255,.7);overflow:hidden}
+.recipe-details summary{padding:10px 12px;color:#206b49;font-size:13px;font-weight:700;cursor:pointer;list-style:none}
+.recipe-details summary::-webkit-details-marker{display:none}
+.recipe-details summary:after{content:"＋";float:right;color:#527465}
+.recipe-details[open] summary:after{content:"−"}
+.recipe-detail-body{padding:0 13px 12px;border-top:1px solid rgba(23,51,42,.09)}
+.recipe-detail-body h4{margin:11px 0 5px;font-size:12px;letter-spacing:.02em}
+.recipe-detail-body ul,.recipe-detail-body ol{margin:0;padding-left:20px;font-size:13px;line-height:1.65}
+.recipe-detail-body li+li{margin-top:3px}
 @media(max-width:760px){.steps{gap:12px}.steps:before{display:none}.step{padding:17px 18px 19px;border-radius:18px}.step-top{margin-bottom:12px}.step-art{width:48px;height:48px;border-radius:15px;font-size:26px}.step h3{font-size:16px}.step p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.step{transition:none}}
 </style>
@@ -402,6 +424,7 @@ section.blk{padding:44px 0 8px}
       </div>
       <div class="planner-step" data-planner-step="2" hidden>
         <div class="grid">
+          <fieldset class="full timing-choice"><legend>Optional meal-time guide</legend><label class="timing-toggle"><input type="checkbox" name="meal_schedule_opt_in" value="yes">Show a flexible meal-time example</label><div id="mealTimeFields" class="timing-fields" hidden><p>We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.</p><label>Usual wake-up time<input type="time" name="wake_time" value="07:00"></label><label>Usual bedtime<input type="time" name="bedtime" value="23:00"></label></div></fieldset>
           <label>Reply language<select name="lang"><option selected>Tiếng Việt</option><option>中文（繁體）</option><option>English</option><option>Français</option><option>Español</option></select></label>
           <label class="full">Notes <span>optional</span><textarea name="notes" rows="2" maxlength="300" placeholder="e.g. class until 6pm, I get tired of rice"></textarea></label>
         </div>
@@ -416,6 +439,7 @@ section.blk{padding:44px 0 8px}
   <section id="results" hidden aria-live="polite">
     <h2>Your meal ideas</h2>
     <p class="intro" id="intro"></p>
+    <div id="mealSchedule" class="card meal-schedule" hidden></div>
     <div class="meals" id="meals"></div>
     <div class="two">
       <div class="card shop"><h3>Shopping list</h3><ul id="shop"></ul></div>
@@ -506,6 +530,16 @@ Object.assign(TEXT["中文（繁體）"],{"Air fryer":"氣炸鍋","Toaster oven"
 Object.assign(TEXT.English,{"Air fryer":"Air fryer","Toaster oven":"Toaster oven","Electric skillet":"Electric skillet","Other kitchen tools":"Other kitchen tools","e.g., air fryer, toaster oven":"e.g., air fryer, toaster oven"});
 Object.assign(TEXT.Français,{"Air fryer":"Friteuse à air","Toaster oven":"Mini-four","Electric skillet":"Poêle électrique","Other kitchen tools":"Autres ustensiles","e.g., air fryer, toaster oven":"ex. : friteuse à air, mini-four"});
 Object.assign(TEXT.Español,{"Air fryer":"Freidora de aire","Toaster oven":"Horno pequeño","Electric skillet":"Sartén eléctrica","Other kitchen tools":"Otros utensilios","e.g., air fryer, toaster oven":"p. ej., freidora de aire, horno pequeño"});
+Object.assign(TEXT["Tiếng Việt"],{"Optional meal-time guide":"Lịch giờ ăn tham khảo (tùy chọn)","Show a flexible meal-time example":"Hiện giờ ăn gợi ý linh hoạt","We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.":"Giờ thức/ngủ chỉ được dùng trên trình duyệt này để tạo lịch tham khảo, không gửi đến AI.","Usual wake-up time":"Giờ thường thức dậy","Usual bedtime":"Giờ thường đi ngủ","Flexible meal-time example":"Lịch ăn gợi ý linh hoạt","Meal time":"Giờ ăn","These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.":"Giờ ăn được xếp tham khảo theo khoảng thức của bạn, không phải quy định y tế. Hãy điều chỉnh theo giờ học, cơn đói và nếp sinh hoạt.","Show detailed recipe":"Xem cách làm chi tiết","Ingredients for one serving":"Nguyên liệu cho một phần","How to make it":"Cách làm","All prices are rough retail estimates, not live quotes. Check the local shop.":"Giá là mức bán lẻ ước tính, không phải giá trực tiếp. Hãy kiểm tra tại cửa hàng gần bạn.","Estimated total for selected meals":"Tổng chi phí ước tính cho các bữa đã chọn","Estimate is over the entered budget":"Mức ước tính đang cao hơn ngân sách bạn nhập."});
+Object.assign(TEXT["中文（繁體）"],{"Optional meal-time guide":"用餐時間參考（選填）","Show a flexible meal-time example":"顯示彈性的用餐時間範例","We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.":"這些時間只在此瀏覽器中用來安排參考範例，不會傳送給 AI。","Usual wake-up time":"平常起床時間","Usual bedtime":"平常就寢時間","Flexible meal-time example":"彈性用餐時間範例","Meal time":"用餐時間","These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.":"時間僅依清醒時段提供彈性參考，並非醫療規定。請依課程、飢餓感和作息調整。","Show detailed recipe":"查看詳細食譜","Ingredients for one serving":"一人份食材","How to make it":"作法","All prices are rough retail estimates, not live quotes. Check the local shop.":"價格為零售粗估，並非即時報價。請查看附近店家。","Estimated total for selected meals":"所選餐點的估計總價","Estimate is over the entered budget":"估計金額高於你輸入的預算。"});
+Object.assign(TEXT.English,{"Optional meal-time guide":"Optional meal-time guide","Show a flexible meal-time example":"Show a flexible meal-time example","We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.":"We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.","Usual wake-up time":"Usual wake-up time","Usual bedtime":"Usual bedtime","Flexible meal-time example":"Flexible meal-time example","Meal time":"Meal time","These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.":"These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.","Show detailed recipe":"Show detailed recipe","Ingredients for one serving":"Ingredients for one serving","How to make it":"How to make it","All prices are rough retail estimates, not live quotes. Check the local shop.":"All prices are rough retail estimates, not live quotes. Check the local shop.","Estimated total for selected meals":"Estimated total for selected meals","Estimate is over the entered budget":"The estimate is over the budget you entered."});
+Object.assign(TEXT.Français,{"Optional meal-time guide":"Repères horaires (facultatif)","Show a flexible meal-time example":"Afficher un exemple d’horaires souples","We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.":"Ces horaires restent dans ce navigateur et servent uniquement à créer un exemple autour de votre période d’éveil ; ils ne sont pas envoyés à l’IA.","Usual wake-up time":"Heure habituelle du réveil","Usual bedtime":"Heure habituelle du coucher","Flexible meal-time example":"Exemple d’horaires souples","Meal time":"Heure du repas","These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.":"Ces horaires sont indicatifs et non médicaux. Adaptez-les aux cours, à votre faim et à votre rythme.","Show detailed recipe":"Voir la recette détaillée","Ingredients for one serving":"Ingrédients pour une portion","How to make it":"Préparation","All prices are rough retail estimates, not live quotes. Check the local shop.":"Prix de détail approximatifs, sans tarif en direct. Vérifiez auprès d’un magasin local.","Estimated total for selected meals":"Coût estimé des repas choisis","Estimate is over the entered budget":"L’estimation dépasse le budget indiqué."});
+Object.assign(TEXT.Español,{"Optional meal-time guide":"Horario orientativo (opcional)","Show a flexible meal-time example":"Mostrar un horario flexible de ejemplo","We use these times only in this browser to make a sample around your waking day; they are not sent to the AI.":"Usamos estos horarios solo en este navegador para crear un ejemplo según tu tiempo despierto; no se envían a la IA.","Usual wake-up time":"Hora habitual de despertar","Usual bedtime":"Hora habitual de acostarse","Flexible meal-time example":"Horario flexible de ejemplo","Meal time":"Hora de comida","These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.":"Son horarios flexibles de referencia, no una regla médica. Ajústalos a tus clases, hambre y rutina.","Show detailed recipe":"Ver receta detallada","Ingredients for one serving":"Ingredientes para una porción","How to make it":"Preparación","All prices are rough retail estimates, not live quotes. Check the local shop.":"Precios minoristas aproximados, no cotizaciones en vivo. Comprueba en una tienda cercana.","Estimated total for selected meals":"Costo estimado de las comidas elegidas","Estimate is over the entered budget":"La estimación supera el presupuesto indicado."});
+Object.assign(TEXT["Tiếng Việt"],{"Suggested times based on your usual waking day.":"Giờ ăn được gợi ý dựa trên khoảng thức thường ngày của bạn.","Check Taiwan retail prices":"Xem bảng giá bán lẻ Đài Loan"});
+Object.assign(TEXT["中文（繁體）"],{"Suggested times based on your usual waking day.":"依照你平常清醒時段提供的用餐時間參考。","Check Taiwan retail prices":"查詢台灣零售價格"});
+Object.assign(TEXT.English,{"Suggested times based on your usual waking day.":"Suggested times based on your usual waking day.","Check Taiwan retail prices":"Check Taiwan retail prices"});
+Object.assign(TEXT.Français,{"Suggested times based on your usual waking day.":"Horaires suggérés selon votre période d’éveil habituelle.","Check Taiwan retail prices":"Consulter les prix de détail à Taïwan"});
+Object.assign(TEXT.Español,{"Suggested times based on your usual waking day.":"Horarios sugeridos según tu periodo habitual despierto.","Check Taiwan retail prices":"Consultar precios minoristas de Taiwán"});
 const ORIGINAL=new WeakMap();
 Object.assign(TEXT["Tiếng Việt"],{"Quick start":"Chọn nhanh","7-Eleven · about NT$100":"7-Eleven · khoảng NT$100","Night market dinner":"Bữa tối ở chợ đêm","Microwave · under 15 min":"Lò vi sóng · dưới 15 phút","These buttons fill in a few choices. You can review them before creating your plan.":"Các nút này điền sẵn vài lựa chọn. Bạn có thể xem lại trước khi tạo thực đơn.","Step 1 · Meals & budget":"Bước 1 · Bữa ăn và ngân sách","Step 2 · Food & kitchen":"Bước 2 · Món ăn và dụng cụ","Step 3 · Final details":"Bước 3 · Hoàn tất","Back":"Quay lại","Next":"Tiếp theo","estimated":"ước tính","min":"phút","Quick":"Nhanh gọn","No stove needed":"Không cần bếp lò","Small grocery shop":"Mua ít nguyên liệu","Eggs, tofu and greens can be reused in more than one meal.":"Trứng, đậu phụ và rau có thể dùng cho nhiều bữa.","Large packs can spoil in a small dorm fridge; start with a little.":"Gói lớn dễ hỏng trong tủ lạnh nhỏ; nên mua ít trước.","Late convenience-store meal":"Bữa khuya ở cửa hàng tiện lợi","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"Ăn kèm cơm nắm hoặc khoai lang với trứng hay sữa đậu nành cho bữa đơn giản.","Prices and ingredients vary; check labels and your budget.":"Giá và thành phần tùy món; hãy xem nhãn và kiểm tra ngân sách.","Shared fridge":"Tủ lạnh dùng chung","Labeling food helps roommates tell whose items are whose.":"Ghi tên lên hộp giúp mọi người biết thức ăn của ai.","Space is limited; seal food and follow dorm storage rules.":"Tủ lạnh có giới hạn chỗ; đậy kín thức ăn và theo nội quy ký túc xá.","Shared kitchen reset":"Dọn bếp dùng chung","A quick wipe-down makes the next meal easier to start.":"Lau nhanh mặt bếp giúp lần nấu sau bắt đầu dễ hơn.","Shared sinks and counters get busy; allow a few extra minutes.":"Bồn rửa và quầy bếp thường đông; nhớ chừa thêm ít thời gian."});
 Object.assign(TEXT["中文（繁體）"],{"Quick start":"快速開始","7-Eleven · about NT$100":"7-Eleven · 約 NT$100","Night market dinner":"夜市晚餐","Microwave · under 15 min":"微波爐 · 15 分鐘內","These buttons fill in a few choices. You can review them before creating your plan.":"這些按鈕會先填入幾項選擇，建立餐單前仍可自行確認。","Step 1 · Meals & budget":"步驟 1 · 餐點與預算","Step 2 · Food & kitchen":"步驟 2 · 食物與廚具","Step 3 · Final details":"步驟 3 · 最後設定","Back":"上一步","Next":"下一步","estimated":"估算","min":"分鐘","Quick":"快速準備","No stove needed":"不需要爐具","Small grocery shop":"少量採買","Eggs, tofu and greens can be reused in more than one meal.":"雞蛋、豆腐和青菜可以運用在不同餐點。","Large packs can spoil in a small dorm fridge; start with a little.":"大包裝可能不適合宿舍小冰箱，先買少量試試。","Late convenience-store meal":"便利商店晚餐","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"飯糰或地瓜搭配雞蛋或豆漿，就是簡單的一餐。","Prices and ingredients vary; check labels and your budget.":"價格和成分各有不同，請查看標示並留意預算。","Shared fridge":"共用冰箱","Labeling food helps roommates tell whose items are whose.":"在食物上標記姓名，室友就能分辨物品歸屬。","Space is limited; seal food and follow dorm storage rules.":"冰箱空間有限，請密封食物並遵守宿舍的保存規定。","Shared kitchen reset":"共用廚房整理","A quick wipe-down makes the next meal easier to start.":"簡單擦拭一下，下一餐就更容易開始準備。","Shared sinks and counters get busy; allow a few extra minutes.":"共用水槽和檯面常常很忙，記得多預留幾分鐘。"});
@@ -536,7 +570,8 @@ async function api(url, body) {
 }
 
 function mealIllustration(meal){
-  const text=[meal.name,meal.description,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
+  const name=String(meal.name||"").toLowerCase();
+  const context=[meal.description,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
   const matches=[
     [/noodle|ramen|pho|phở|mì |麵|面|烏龍|拉麵|河粉/,"🍜"],
     [/dumpling|gyoza|jiaozi|餃子|水餃|鍋貼|sủi cảo|há cảo/,"🥟"],
@@ -555,11 +590,32 @@ function mealIllustration(meal){
     [/rice|congee|porridge|飯|饭|粥|cơm|cháo/ ,"🍚"],
     [/fruit|banana|apple|strawberr|水果|香蕉|蘋果|trái cây|chuối|táo/ ,"🍌"]
   ];
-  return matches.find(([pattern])=>pattern.test(text))?.[1]||"🍱";
+  return matches.find(([pattern])=>pattern.test(name))?.[1]||matches.find(([pattern])=>pattern.test(context))?.[1]||"🍱";
 }
+
+function buildMealSchedule(meals,wakeTime,bedtime){
+  const selected=String(meals||"").split(",").map(x=>x.trim()).filter(Boolean);
+  const slots=["breakfast","lunch","dinner"].filter(x=>selected.includes(x));
+  if(!slots.length)return null;
+  const toMinutes=(value,fallback)=>{const match=/^(\d{2}):(\d{2})$/.exec(String(value||""));return match?Number(match[1])*60+Number(match[2]):fallback;};
+  const start=toMinutes(wakeTime,420);let end=toMinutes(bedtime,1380);if(end<=start)end+=1440;
+  const span=end-start;if(span<90)return null;
+  let offsets=span>=600?[60,300,span-180]:[span*.15,span*.5,span*.85];
+  if(offsets[0]>=offsets[1]||offsets[1]>=offsets[2]||offsets[2]>=span)offsets=[span*.15,span*.5,span*.85];
+  return slots.map(key=>{const i=["breakfast","lunch","dinner"].indexOf(key),mins=Math.round((start+offsets[i])%1440);return {meal:key,time:String(Math.floor(mins/60)).padStart(2,"0")+":"+String(mins%60).padStart(2,"0")};});
+}
+
+function renderMealSchedule(schedule){
+  const box=$("mealSchedule");box.replaceChildren();box.hidden=!Array.isArray(schedule)||!schedule.length;if(box.hidden)return;
+  box.append(el("h3","",tr("Flexible meal-time example")),el("p","",tr("Suggested times based on your usual waking day.")));
+  const list=el("ol","schedule-list");schedule.forEach(item=>{const li=el("li"),time=document.createElement("time");time.dateTime=item.time;time.textContent=item.time;li.append(time,document.createTextNode(tr(LABEL[["breakfast","lunch","dinner"].indexOf(item.meal)])));list.append(li);});box.append(list,el("p","schedule-note",tr("These times are a flexible example based on your waking day, not a medical rule. Adjust for classes, hunger and your routine.")));
+}
+
+function parseCostRange(value){const nums=String(value||"").match(/\d+/g)?.map(Number)||[];if(!nums.length)return null;return nums.length===1?[nums[0],nums[0]]:[Math.min(...nums),Math.max(...nums)];}
 
 function render(p) {
   $("intro").textContent = p.intro || "";
+  renderMealSchedule(p.meal_schedule);
   const box = $("meals"); box.replaceChildren();
   (p.meals || []).slice(0, 3).forEach((m, i) => {
     let k = ["breakfast", "lunch", "dinner"].indexOf(String(m.meal || "").toLowerCase()); if (k < 0) k = i % 3;
@@ -584,7 +640,13 @@ function render(p) {
     if(!String(profile.appliances||"").toLowerCase().includes("induction cooker"))badges.append(el("span","",tr("No stove needed")));
     if(badges.childNodes.length)c.append(badges);
     if (m.ingredients?.length) { const t = el("div", "tags"); m.ingredients.forEach((x) => t.append(el("span", "", x))); c.append(t); }
-    if (m.preparation) c.append(el("p", "how", m.preparation));
+    const steps=Array.isArray(m.steps)?m.steps.filter(Boolean):m.preparation?[m.preparation]:[];
+    if((m.ingredients?.length||steps.length)){
+      const details=el("details","recipe-details"),summary=el("summary","",tr("Show detailed recipe")),body=el("div","recipe-detail-body");details.append(summary);
+      if(m.ingredients?.length){body.append(el("h4","",tr("Ingredients for one serving")));const ingredients=el("ul");m.ingredients.forEach(x=>ingredients.append(el("li","",x)));body.append(ingredients);}
+      if(steps.length){body.append(el("h4","",tr("How to make it")));const ol=el("ol");steps.forEach(x=>ol.append(el("li","",x)));body.append(ol);}
+      details.append(body);c.append(details);
+    }
     box.append(c);
   });
   const ul = $("shop"); ul.replaceChildren();
@@ -592,12 +654,18 @@ function render(p) {
     const li = el("li"), lb = el("label"), cb = el("input"); cb.type = "checkbox";
     lb.append(cb, el("i", "", x)); li.append(lb); ul.append(li);
   });
-  $("bnote").textContent = p.budget_note || "";
+  const note=$("bnote");note.replaceChildren();
+  const meals=p.meals||[],ranges=meals.map(m=>parseCostRange(m.approx_cost_twd));
+  if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);note.append(document.createTextNode(tr("Estimated total for selected meals")+": NT$"+low+"–"+high+". "));const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("strong","budget-alert",tr("Estimate is over the entered budget")+" "));}
+  if(p.budget_note){if(note.childNodes.length)note.append(document.createElement("br"));note.append(document.createTextNode(p.budget_note));}
+  note.append(document.createElement("br"),document.createTextNode(tr("All prices are rough retail estimates, not live quotes. Check the local shop.")+" "));
+  const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent=tr("Check Taiwan retail prices");note.append(priceLink);
 }
 
 function tr(value){const lang=$("siteLanguage")?.value||"Tiếng Việt";return TEXT[lang]?.[value]||TEXT["Tiếng Việt"]?.[value]||value;}
 
 const plannerSteps=[...document.querySelectorAll("[data-planner-step]")];let plannerIndex=0;
+$("form").querySelector('[name="meal_schedule_opt_in"]').addEventListener("change",e=>{$("mealTimeFields").hidden=!e.target.checked;});
 const plannerTitles=["Step 1 · Meals & budget","Step 2 · Food & kitchen","Step 3 · Final details"];
 function setPlannerStep(index){plannerIndex=Math.max(0,Math.min(plannerSteps.length-1,index));plannerSteps.forEach((step,i)=>step.hidden=i!==plannerIndex);$("plannerPrev").hidden=plannerIndex===0;$("plannerNext").hidden=plannerIndex===plannerSteps.length-1;$("go").hidden=plannerIndex!==plannerSteps.length-1;$("plannerStepTitle").textContent=tr(plannerTitles[plannerIndex]);$("plannerStepCount").textContent=(plannerIndex+1)+" / "+plannerSteps.length;const progress=document.querySelector(".progress-track");progress.setAttribute("aria-valuenow",plannerIndex+1);$("plannerProgressFill").style.width=((plannerIndex+1)/plannerSteps.length*100)+"%";}
 $("plannerNext").addEventListener("click",()=>{if(plannerIndex===0&&!new FormData($("form")).getAll("meals").length){$("err").textContent=tr("Choose at least one meal to get ideas for.");$("err").hidden=false;return;}$("err").hidden=true;setPlannerStep(plannerIndex+1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
@@ -615,6 +683,8 @@ $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
   if(plannerIndex<plannerSteps.length-1){setPlannerStep(plannerIndex+1);return;}
   const fd = new FormData(e.target), f = Object.fromEntries(fd);
+  const scheduleOptIn=fd.get("meal_schedule_opt_in")==="yes",wakeTime=fd.get("wake_time"),bedtime=fd.get("bedtime");
+  delete f.meal_schedule_opt_in;delete f.wake_time;delete f.bedtime;
   ["meals", "sources"].forEach((k) => (f[k] = fd.getAll(k).join(", ")));
   const tools = fd.getAll("appliances"), otherTools = String(fd.get("appliances_other") || "").trim();
   if (otherTools) tools.push(otherTools);
@@ -624,6 +694,7 @@ $("form").addEventListener("submit", async (e) => {
   $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Cooking up ideas…";
   try {
     plan = (await api("/api/plan", f)).plan;
+    if(scheduleOptIn)plan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime);
     history = []; $("log").replaceChildren();
     render(plan);
     const chips = $("chips"); chips.replaceChildren();
@@ -650,4 +721,3 @@ $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("
 </script>
 </body>
 </html>
-
