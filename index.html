@@ -693,7 +693,7 @@ function render(p) {
     if(facts.childNodes.length)c.append(facts);
     const badges=el("div","meal-badges");
     if(Number.isFinite(minutes)&&minutes>0&&minutes<=15)badges.append(el("span","",tr("Quick")));
-    if(m.vegetables||m.fruit)badges.append(el("span","",tr("Veg or fruit")));
+
     if(!String(profile.appliances||"").toLowerCase().includes("induction cooker"))badges.append(el("span","",tr("No stove needed")));
     if(badges.childNodes.length)c.append(badges);
     if (m.ingredients?.length) { const t = el("div", "tags"); m.ingredients.forEach((x) => t.append(el("span", "", x))); c.append(t); }
