@@ -458,6 +458,29 @@ dialog.menu-dialog::backdrop{background:rgba(12,32,24,.48);backdrop-filter:blur(
 .bn-links{display:flex;flex-wrap:wrap;gap:8px}
 .bn-links a{display:inline-block;padding:8px 14px;border-radius:99px;background:#fff;border:2px solid #17332a;color:#17332a;font-weight:700;font-size:13.5px;text-decoration:none}
 .bn-links a:hover{background:#ffe9a6}
+
+/* planner: bolder, consistent sizing */
+.quick-start{padding:22px 24px;border:2.5px solid #17332a;border-radius:24px;background:#fff8e1;box-shadow:5px 5px 0 #17332a}
+.quick-start h3{font-size:19px;margin-bottom:14px}
+.quick-start h3:before{content:"⚡";font-size:18px}
+.quick-choices{gap:14px}
+.quick-choice{min-height:92px;padding:14px 16px;gap:13px;border:2.5px solid #17332a;border-radius:18px;background:#fff;box-shadow:0 3px 0 #17332a;align-items:center}
+.quick-choice:hover{transform:translateY(-3px);box-shadow:0 6px 0 #17332a;border-color:#17332a;background:#fffdf4}
+.quick-choice:active{transform:translateY(1px);box-shadow:0 1px 0 #17332a}
+.quick-choice>i{flex:0 0 52px;width:52px;height:52px;border-radius:15px;font-size:28px;background:#ffe9a6}
+.quick-choice:nth-child(2)>i{background:#ffd9d2}.quick-choice:nth-child(3)>i{background:#d8f0e0}.quick-choice:nth-child(4)>i{background:#d9e8fb}
+.quick-choice b{font-size:15.5px;line-height:1.3}
+.quick-choice small{font-size:12.5px;color:#4f645a;line-height:1.35}
+.quick-choice[aria-pressed="true"]{border-color:#17332a;background:#d8f0e0;box-shadow:0 3px 0 #17332a}
+.quick-help{font-size:13.5px;margin-top:14px;color:#4f645a}
+.planner-progress{padding:16px 18px;border:2.5px solid #17332a;border-radius:18px;background:#fff;gap:12px}
+.planner-progress strong{font-size:17px}
+.planner-progress-head span{font-size:14px;font-weight:800;background:#ffe9a6;border:2px solid #17332a;border-radius:99px;padding:2px 12px}
+.progress-track i{background:#4fae6b}
+.planner-step{padding:6px 2px;border:0;background:transparent}
+.planner-step legend,.planner-step label{font-size:16px}
+.planner-step label span{font-size:13.5px}
+@media(max-width:560px){.quick-start{padding:16px;box-shadow:4px 4px 0 #17332a}.quick-choice{min-height:78px}.quick-choice>i{flex-basis:46px;width:46px;height:46px}}
 </style>
 </head>
 <body>
