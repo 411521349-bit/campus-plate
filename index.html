@@ -646,7 +646,7 @@ function render(p) {
     let k = ["breakfast", "lunch", "dinner"].indexOf(String(m.meal || "").toLowerCase()); if (k < 0) k = i % 3;
     const c = el("div", "card meal m" + k);
     const hd = el("div", "hd"); hd.append(icon(ICON[k]), document.createTextNode(tr(LABEL[k]))); c.append(hd);
-    const art=el("div","meal-visual",mealIllustration(m));art.setAttribute("aria-hidden","true");art.setAttribute("aria-label",m.name||tr(LABEL[k]));c.append(art);
+    const art=el("div","meal-visual");art.append(mealIllustration(m));art.setAttribute("aria-hidden","true");art.setAttribute("aria-label",m.name||tr(LABEL[k]));c.append(art);
     c.append(el("h3", "", m.name));
     if (m.description) c.append(el("p", "", m.description));
     const cues = el("div", "cues");
