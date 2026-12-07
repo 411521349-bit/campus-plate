@@ -879,8 +879,8 @@ function render(p) {
   if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);{const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for selected meals")),el("strong","bn-amount","NT$"+low+"–"+high));note.append(st);}const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("div","budget-alert",tr("Estimate is over the entered budget")));}
   if(p.budget_note)note.append(el("p","bn-text",p.budget_note));
   note.append(el("p","bn-small","ⓘ "+tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));const links=el("div","bn-links");note.append(links);
-  const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent="🏷️ "+tr("Check Taiwan retail prices");links.append(priceLink);
-  const guideLink=document.createElement("a");guideLink.href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4687&pid=11677";guideLink.target="_blank";guideLink.rel="noopener noreferrer";guideLink.textContent="🥗 "+tr("Taiwan HPA balanced eating guide");links.append(guideLink);
+  const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent="💵 "+tr("Check Taiwan retail prices");links.append(priceLink);
+  const guideLink=document.createElement("a");guideLink.href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=4687&pid=11677";guideLink.target="_blank";guideLink.rel="noopener noreferrer";guideLink.textContent="✅ "+tr("Taiwan HPA balanced eating guide");links.append(guideLink);
 }
 
 function tr(value){const lang=$("siteLanguage")?.value||"Tiếng Việt",translated=TEXT[lang]?.[value];if(translated!==undefined)return translated;if(lang==="English")return value;return TEXT["Tiếng Việt"]?.[value]||value;}
