@@ -471,10 +471,10 @@ $('bookPrev').addEventListener("click",()=>flipBook(-1));$('bookNext').addEventL
 document.querySelectorAll("[data-page-label]").forEach(n=>{const lang=TEXT["Tiếng Việt"];n.setAttribute("aria-label",lang[n.dataset.pageLabel])});updateBook();
 $("siteLanguage").addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex)});
 document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex)});
-applyLanguage("Tiếng Việt");
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
 let plan = null, profile = {}, history = [];
+applyLanguage("Tiếng Việt");
 const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
 
 async function api(url, body) {
