@@ -398,6 +398,20 @@ dialog.menu-dialog::backdrop{background:rgba(12,32,24,.48);backdrop-filter:blur(
 .saved-menu-empty{margin:0;padding:22px;text-align:center;color:#667a6e;font-size:14px}
 .menu-name-form{display:grid;gap:12px;padding:20px 22px 22px}.menu-name-form label{gap:6px}.menu-name-actions{display:flex;justify-content:flex-end;gap:9px}
 @media(max-width:560px){.saved-menu-item{grid-template-columns:1fr}.saved-menu-actions{justify-content:flex-start}.dialog-head{padding:17px 17px 13px}.saved-menu-list{padding:13px 15px 16px}.menu-name-form{padding:17px}}
+
+/* nav bar: full width, larger, evenly spaced */
+@media(min-width:561px){
+  .top nav{width:100%;max-width:none;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:22px}
+  .top nav a{flex:1 1 auto;min-height:48px;padding:12px 20px;font-size:16px;border-radius:16px;white-space:nowrap}
+  .top nav a.nav-home{flex:none;width:48px;height:48px;padding:0;border-radius:15px}
+  .top nav a.nav-home svg,.top nav .saved-nav svg{width:20px;height:20px}
+  .top nav a.saved-nav{flex:none;padding:12px 24px}
+}
+@media(min-width:561px) and (max-width:960px){
+  .top nav{gap:4px;padding:8px;overflow-x:auto}
+  .top nav a{padding:12px 8px;font-size:13.5px}
+  .top nav a.saved-nav{padding:12px 12px}
+}
 </style>
 </head>
 <body>
