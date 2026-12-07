@@ -315,6 +315,30 @@ section.blk{padding:44px 0 8px}
 @media(max-width:760px){.steps{gap:12px}.steps:before{display:none}.step{padding:17px 18px 19px;border-radius:18px}.step-top{margin-bottom:12px}.step-art{width:48px;height:48px;border-radius:15px;font-size:26px}.step h3{font-size:16px}.step p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.step{transition:none}}
 @media(max-width:620px){.activity-row{grid-template-columns:1fr 1fr}.activity-row label:first-child,.activity-remove{grid-column:1/-1}.activity-remove{height:36px}}
+/* Meal cards: clearer reading order and more breathable ingredient details */
+.results-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:12px}
+.results-heading h2{margin:0}
+.results-kicker{margin:0 0 7px;color:#668074;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.saved-plan-notice{display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:10px 14px;border:1px solid #dcebe0;border-radius:13px;background:#fff;font-size:13px;color:#476557}
+.saved-plan-notice i{display:grid;place-items:center;width:25px;height:25px;flex:none;border-radius:50%;background:#e5f5eb;color:#277a52;font-style:normal;font-weight:800}
+.saved-plan-notice p{margin:0}
+.meal{gap:14px;padding:20px 19px;border:1px solid rgba(23,51,42,.1);border-radius:20px;box-shadow:0 9px 25px rgba(23,51,42,.07)}
+.meal .hd{gap:9px;font-size:14px;color:#51685c}
+.meal .hd svg{width:34px;height:34px}
+.meal .meal-visual{height:112px;margin:0 0 1px;border:1px solid rgba(23,51,42,.06);border-radius:16px}
+.meal h3{font-size:clamp(18px,2vw,21px);line-height:1.25;letter-spacing:-.015em}
+.meal>p{color:#52665d;font-size:13px;line-height:1.55}
+.meal .cues{display:grid;gap:7px;width:100%;margin-top:1px}
+.meal .cue{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;gap:8px;padding:7px 10px;border:1px solid rgba(23,51,42,.08);border-radius:11px;background:rgba(255,255,255,.58);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.meal .cue b{margin:0;color:#61786b;font-size:10px;letter-spacing:.07em;text-transform:uppercase}
+.meal .meal-facts{gap:8px;margin-top:2px}
+.meal .meal-facts span{padding:6px 10px;font-size:12px}
+.meal .meal-badges span{padding:4px 9px;color:#536c5f;background:rgba(255,255,255,.67);font-size:11px}
+.meal .tags{display:none}
+.meal .recipe-details{width:100%;margin-top:2px;background:rgba(255,255,255,.76)}
+.meal .recipe-details summary{padding:11px 13px;font-size:13px}
+.meal .recipe-detail-body{padding:2px 14px 14px}
+@media(max-width:560px){.results-heading{align-items:flex-start;flex-direction:column}.results-heading .btn{align-self:flex-start}.saved-plan-notice{align-items:flex-start}.meal{padding:17px}.meal .meal-visual{height:96px}.meal .cue{grid-template-columns:78px minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -447,7 +471,8 @@ section.blk{padding:44px 0 8px}
   </section>
 
   <section id="results" hidden aria-live="polite">
-    <h2>Your meal ideas</h2>
+    <div class="results-heading"><div><p class="results-kicker" data-i18n="A menu made for your routine">A menu made for your routine</p><h2>Your meal ideas</h2></div><button type="button" class="btn alt sm" id="createAnother" data-i18n="Create a new menu">Create a new menu</button></div>
+    <div class="saved-plan-notice"><i aria-hidden="true">✓</i><p data-i18n="Saved on this device. It will stay here until you successfully create a new menu.">Saved on this device. It will stay here until you successfully create a new menu.</p></div>
     <p class="intro" id="intro"></p>
     <div id="mealSchedule" class="card meal-schedule" hidden></div>
     <div class="meals" id="meals"></div>
@@ -569,7 +594,10 @@ Object.assign(TEXT.Français,{"Quick start":"Démarrage rapide","7-Eleven · abo
 Object.assign(TEXT.Español,{"Quick start":"Inicio rápido","7-Eleven · about NT$100":"7-Eleven · aprox. NT$100","Night market dinner":"Cena en el mercado nocturno","Microwave · under 15 min":"Microondas · menos de 15 min","These buttons fill in a few choices. You can review them before creating your plan.":"Estos botones rellenan algunas opciones. Puedes revisarlas antes de crear el plan.","Step 1 · Meals & budget":"Paso 1 · Comidas y presupuesto","Step 2 · Food & kitchen":"Paso 2 · Comida y cocina","Step 3 · Final details":"Paso 3 · Últimos detalles","Back":"Atrás","Next":"Siguiente","estimated":"estimado","min":"min","Quick":"Rápido","No stove needed":"Sin cocina","Small grocery shop":"Compra pequeña","Eggs, tofu and greens can be reused in more than one meal.":"Los huevos, el tofu y las verduras sirven para más de una comida.","Large packs can spoil in a small dorm fridge; start with a little.":"Los paquetes grandes pueden estropearse en una nevera pequeña; compra poco al principio.","Late convenience-store meal":"Comida tardía de tienda","Pair a rice ball or sweet potato with an egg or soy milk for an easy meal.":"Combina una bola de arroz o boniato con huevo o leche de soja para una comida fácil.","Prices and ingredients vary; check labels and your budget.":"Los precios e ingredientes varían; revisa las etiquetas y tu presupuesto.","Shared fridge":"Nevera compartida","Labeling food helps roommates tell whose items are whose.":"Etiquetar la comida ayuda a saber de quién es cada cosa.","Space is limited; seal food and follow dorm storage rules.":"Hay poco espacio; cierra bien la comida y sigue las normas de la residencia.","Shared kitchen reset":"Dejar lista la cocina común","A quick wipe-down makes the next meal easier to start.":"Limpiar un poco la encimera facilita preparar la próxima comida.","Shared sinks and counters get busy; allow a few extra minutes.":"Los fregaderos y las encimeras se ocupan; calcula unos minutos más."});
 Object.assign(TEXT.English,{"Quick":"Quick prep","estimated":"estimated","min":"min"});
 Object.assign(TEXT.English,{"Breakfast":"Breakfast","Lunch":"Lunch","Dinner":"Dinner","Protein":"Protein","Fruit":"Fruit","Veg":"Veg","Veg or fruit":"Veg or fruit","Staple":"Staple","About NT$60–80 ":"About NT$60–80 ","About NT$80–120 ":"About NT$80–120 ","About NT$55–80 ":"About NT$55–80 "});
-function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;}
+const menuMemoryCopy={"A menu made for your routine":["Thực đơn hợp với lịch sinh hoạt của bạn","為你的日常作息設計的餐單","A menu made for your routine","Un menu adapté à votre rythme","Un menú adaptado a tu rutina"],"Create a new menu":["Tạo thực đơn mới","建立新餐單","Create a new menu","Créer un nouveau menu","Crear un menú nuevo"],"Saved on this device. It will stay here until you successfully create a new menu.":["Thực đơn được lưu trên thiết bị này và sẽ giữ nguyên cho đến khi bạn tạo thành công thực đơn mới.","餐單已儲存在此裝置，直到你成功建立新餐單前都會保留。","Saved on this device. It will stay here until you successfully create a new menu.","Menu enregistré sur cet appareil. Il restera ici jusqu’à la création réussie d’un nouveau menu.","Menú guardado en este dispositivo. Permanecerá aquí hasta que crees otro correctamente."]};
+["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(menuMemoryCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
+const LANGUAGE_KEY="campusPlate.language.v1",SAVED_PLAN_KEY="campusPlate.savedPlan.v1";
+function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
 const bookPages=Array.from(document.querySelectorAll(".book-page"));let bookIndex=0,bookTurning=false;
@@ -582,7 +610,10 @@ document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLangu
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
 let plan = null, profile = {}, history = [];
-applyLanguage("Tiếng Việt");
+function persistCurrentPlan(){if(!plan)return false;const savedProfile={budget:profile.budget||"",budget_type:profile.budget_type||"",appliances:profile.appliances||"",meals:profile.meals||"",lang:$("siteLanguage").value||"English"};try{localStorage.setItem(SAVED_PLAN_KEY,JSON.stringify({version:1,savedAt:Date.now(),plan,profile:savedProfile}));return true}catch{return false}}
+function restoreSavedPlan(){try{const saved=JSON.parse(localStorage.getItem(SAVED_PLAN_KEY)||"null");if(!saved||saved.version!==1||!saved.plan||!Array.isArray(saved.plan.meals))return;plan=saved.plan;profile=saved.profile&&typeof saved.profile==="object"?saved.profile:{};if(TEXT[profile.lang])applyLanguage(profile.lang);render(plan);$("results").hidden=false;const chips=$("chips");chips.replaceChildren();["Swap one meal","Make it cheaper","Only use a microwave"].forEach(t=>{const c=el("button","btn sm",tr(t));c.type="button";c.onclick=()=>ask(t);chips.append(c);});}catch{}}
+let initialLanguage="Tiếng Việt";try{const storedLanguage=localStorage.getItem(LANGUAGE_KEY);if(TEXT[storedLanguage])initialLanguage=storedLanguage}catch{}
+applyLanguage(initialLanguage);
 const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
 
 async function api(url, body) {
@@ -725,8 +756,9 @@ $("form").addEventListener("submit", async (e) => {
   profile = f;
   $("err").hidden = true; $("go").disabled = true; $("go").textContent = "Cooking up ideas…";
   try {
-    plan = (await api("/api/plan", f)).plan;
-    if(scheduleOptIn)plan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
+    const nextPlan = (await api("/api/plan", f)).plan;
+    if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
+    plan=nextPlan;
     history = []; $("log").replaceChildren();
     render(plan);
     const chips = $("chips"); chips.replaceChildren();
@@ -734,6 +766,7 @@ $("form").addEventListener("submit", async (e) => {
       const c = el("button", "btn sm", t); c.type = "button"; c.onclick = () => ask(t); chips.append(c);
     });
     $("results").hidden = false;
+    persistCurrentPlan();
     $("results").scrollIntoView({ behavior: "smooth" });
   } catch (x) { $("err").textContent = x.message; $("err").hidden = false; }
   $("go").disabled = false; $("go").textContent = tr("Create my meal ideas");
@@ -750,6 +783,8 @@ async function ask(text) {
   $("csend").disabled = false; $("log").scrollTop = 1e9;
 }
 $("cform").addEventListener("submit", (e) => { e.preventDefault(); const t = $("cin").value; $("cin").value = ""; ask(t); });
+$("createAnother").addEventListener("click",()=>{setPlannerStep(0);$("form").scrollIntoView({behavior:"smooth",block:"start"});document.querySelector("[data-planner-step]")?.focus({preventScroll:true});});
+restoreSavedPlan();
 </script>
 </body>
 </html>
