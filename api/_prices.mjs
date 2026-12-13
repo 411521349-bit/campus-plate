@@ -13,9 +13,19 @@ export const PRICES = [
   {id:'teaegg711',name:'Tea egg',zh:'茶葉蛋',unit:'each',low:10,high:13,store:'7-ELEVEN NT$10, FamilyMart NT$13',asOf:'2024 news report; check current price',confidence:'press',url:'https://udn.com/news/story/7270/8026699',note:''},
   {id:'combo_fm',name:'Large bento + 700 ml drink set (全家超級配)',zh:'全家超級配 大便當+大飲料',unit:'per set',low:99,high:109,store:'FamilyMart',asOf:'Mar 2026 promotion',confidence:'press',url:'https://www.nownews.com/news/6795811',note:''},
   {id:'breakfast711',name:'Convenience-store breakfast set',zh:'超商早餐組合',unit:'per set',low:39,high:95,store:'7-ELEVEN',asOf:'Mar-Apr 2026 promotion (rice ball + milk tea NT$39)',confidence:'press',url:'https://www.ettoday.net/news/20260313/3131793.htm',note:'FamilyMart: 2 tea eggs + small coffee NT$39 (Oct-Dec 2026).'},
-  {id:'soymilk1l',name:'Unsweetened soy milk, 1 L (convenience store)',zh:'無糖豆漿 1公升（超商）',unit:'per 1 L',low:46,high:46,store:'Convenience stores',asOf:'Jan 2026 forum post, unverified',confidence:'forum',url:'https://disp.cc/b/CVS/hTGs',note:'Forum report, treat as a rough guide.'}
+  {id:'soymilk1l',name:'Unsweetened soy milk, 1 L (convenience store)',zh:'無糖豆漿 1公升（超商）',unit:'per 1 L',low:46,high:46,store:'Convenience stores',asOf:'Jan 2026 forum post, unverified',confidence:'forum',url:'https://disp.cc/b/CVS/hTGs',note:'Forum report, treat as a rough guide.'},
+  {id:'pork_loin',name:'Pork loin hot-pot slices',zh:'豬里肌火鍋薄切肉片',unit:'per 100 g',low:40,high:40,store:'PX Mart (全聯)',asOf:'Sep 2026 sale price, regular price is higher',confidence:'press',url:'https://www.nownews.com/news/6881725',note:'About NT$400 per kg on sale.'},
+  {id:'native_chicken',name:'Native chicken, bone-in pieces, 550 g',zh:'土公雞骨腿切塊 約550g',unit:'per 550 g pack',low:169,high:169,store:'PX Mart (全聯)',asOf:'Sep 2026 sale price, regular price is higher',confidence:'press',url:'https://www.nownews.com/news/6881725',note:''},
+  {id:'salmon',name:'Norwegian salmon fillet, 220 g',zh:'鮭魚菲力（挪威）約220g',unit:'per 220 g',low:189,high:189,store:'PX Mart (全聯)',asOf:'Sep 2026 sale price, regular price is higher',confidence:'press',url:'https://www.nownews.com/news/6881725',note:''},
+  {id:'shrimp',name:'Frozen peeled shrimp, 350 g',zh:'鮮凍白蝦仁 約350g',unit:'per 350 g',low:149,high:149,store:'PX Mart (全聯)',asOf:'Sep 2026 sale price, regular price is higher',confidence:'press',url:'https://www.nownews.com/news/6881725',note:''},
+  {id:'banana',name:'Bananas',zh:'香蕉',unit:'per jin (0.6 kg)',low:69,high:120,store:'Taiwan retail markets',asOf:'2024 price NT$69, up to NT$100-120 in early 2025',confidence:'press',url:'https://health.tvbs.com.tw/life/353201',note:'Very volatile after typhoons.'},
+  {id:'tofu',name:'Tofu, one block (about 300-400 g)',zh:'豆腐 一盒',unit:'per block',low:15,high:28,store:'Estimate for Taiwan supermarkets',asOf:'derived estimate, no sourced page found',confidence:'estimate',url:'',note:'Worked out from egg and rice prices; check in store.'},
+  {id:'chicken_breast',name:'Chicken breast, about 290 g',zh:'雞胸肉 約290g',unit:'per pack',low:70,high:90,store:'Estimate for Taiwan supermarkets',asOf:'derived from a 2020 PX Mart sale of NT$69 per 290 g, adjusted for price rises',confidence:'estimate',url:'',note:'Check in store.'},
+  {id:'bread',name:'Sliced toast loaf',zh:'吐司 一條',unit:'per loaf',low:35,high:50,store:'Estimate for Taiwan supermarkets',asOf:'derived estimate; PX Mart had a NT$39 special loaf in May 2026',confidence:'estimate',url:'',note:'Check in store.'},
+  {id:'noodles',name:'Dry noodles or pasta, 500 g',zh:'乾麵條 500g',unit:'per 500 g',low:30,high:55,store:'Estimate for Taiwan supermarkets',asOf:'derived estimate, no sourced page found',confidence:'estimate',url:'',note:'Check in store.'}
 ];
-export const PRICE_GAPS = ['tofu','chicken breast','pork','fish','bread','noodles','bananas and other fruit'];
+export const PRICE_GAPS = ['fruit other than bananas','pork cuts other than loin slices','fish other than salmon'];
+for(const p of PRICES)p.mid=Math.round((p.low+p.high)/2);
 export function priceReference(){
-  return PRICES.filter(p=>p.confidence!=='forum').map(p=>`${p.name}: NT$${p.low===p.high?p.low:p.low+'-'+p.high} ${p.unit} (${p.store})`).join('; ');
+  return PRICES.filter(p=>p.confidence!=='forum').map(p=>`${p.name}: typically about NT$${p.mid}${p.low===p.high?'':' (range '+p.low+'-'+p.high+')'} ${p.unit} [${p.store}${p.confidence==='estimate'?', rough estimate':''}]`).join('; ');
 }
