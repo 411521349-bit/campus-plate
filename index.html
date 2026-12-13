@@ -575,6 +575,53 @@ button.cue.open .cue-hint{background:#4fae6b}
 .tool-side{margin-bottom:24px}
 .tool-intro,.tool-summary,.tool-days,.tool-side,.bn-text{max-width:100%}
 .bn-text{margin-top:14px}
+
+/* ===== unified look: one ink-outline system (matches the logo) ===== */
+.card,.step,.saved-menu,.meal-schedule{border:2.5px solid #17332a!important;border-radius:20px!important;box-shadow:4px 4px 0 #17332a!important}
+.step{background:#fff!important;transform:none!important}
+.step:hover{transform:translateY(-2px)!important;box-shadow:6px 6px 0 #17332a!important}
+.step-art{border:2px solid #17332a;border-radius:14px;box-shadow:none!important}
+.step .n{border:2px solid #17332a!important;color:#17332a!important;font-weight:800!important}
+#plan .card{border-color:#17332a!important;box-shadow:5px 5px 0 #17332a!important}
+input,select,textarea{border:2px solid #17332a!important;border-radius:12px!important;background:#fff!important}
+input[type=checkbox],input[type=radio]{border-width:2px!important}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+.meal .meal-facts span,.meal .meal-badges span{border:1.5px solid rgba(23,51,42,.55)!important}
+.meal .meal-visual{border:2px solid #17332a;box-shadow:none}
+.meal .nut{background:#fff!important;font-variant-numeric:tabular-nums}
+/* hero: logo + example day */
+.hero-side{display:grid;gap:22px;justify-items:center;width:100%}
+.hero-side .art{max-width:250px}
+.hero-sample{width:100%;max-width:430px;padding:16px 18px;background:#fff}
+.hs-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.hs-head strong{font:800 17px "Bricolage Grotesque",sans-serif}
+.hs-head span{font-size:11px;color:#60746a;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.hero-sample ul{list-style:none;margin:0;padding:0}
+.hero-sample li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:8px 0;border-top:1.5px dashed rgba(23,51,42,.28)}
+.hero-sample li i{display:grid;place-items:center;width:38px;height:38px;border:2px solid #17332a;border-radius:12px;font-style:normal;font-size:20px;background:#fff4cf}
+.hero-sample li:nth-child(2) i{background:#e4f6eb}.hero-sample li:nth-child(3) i{background:#ffebe4}
+.hero-sample li span{display:flex;flex-direction:column;min-width:0}
+.hero-sample li b{font-size:12px;color:#60746a;text-transform:uppercase;letter-spacing:.05em}
+.hero-sample li em{font-style:normal;font-weight:700;font-size:15px}
+.hero-sample li u{text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
+.hs-total{display:flex;justify-content:space-between;margin:8px 0 0;padding-top:10px;border-top:2.5px solid #17332a;font-weight:700}
+.hs-total strong{font:800 18px "Bricolage Grotesque",sans-serif}
+/* planner mode switch */
+.mode-switch{display:inline-flex;gap:6px;padding:5px;border:2.5px solid #17332a;border-radius:999px;background:#fff;margin:0 0 8px}
+.mode-btn{border:0;background:transparent;border-radius:999px;padding:9px 16px;font:700 14px inherit;color:#17332a;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.mode-btn.on{background:#17332a;color:#fff}
+.mode-btn b{font-weight:800}
+.mode-help{margin:0 0 16px;font-size:13px;color:#60746a}
+#form[data-mode=quick] .planner-progress{display:none}
+/* budget tracker */
+.bn-rows{display:grid;gap:4px;margin:0 0 12px;padding:10px 14px;border:2px solid #17332a;border-radius:14px;background:#fff}
+.bn-row{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.bn-row.left{margin-top:4px;padding-top:6px;border-top:1.5px dashed rgba(23,51,42,.35);color:#1f6b3e}
+.bn-nut{display:grid;gap:2px;margin:0 0 12px;padding:10px 14px;border:2px solid #17332a;border-radius:14px;background:#fff;font-size:13px}
+.bn-nut small{color:#60746a}
+.two .card.shop{align-self:start}
+@media(max-width:820px){.hero-side{margin-top:6px}.hero-side .art{max-width:150px}}
+@media(max-width:560px){.language-picker .field-title{display:none}}
 </style>
 </head>
 <body>
@@ -592,7 +639,7 @@ button.cue.open .cue-hint{background:#4fae6b}
   <header class="top" id="top">
     <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.png" alt=""><span>campus plate</span></a>
     <label class="language-picker"><span class="field-title" data-i18n="language">Language</span><select id="siteLanguage" aria-label="Website language"><option value="Tiếng Việt" selected>Tiếng Việt</option><option value="中文（繁體）">中文（繁體）</option><option value="English">English</option><option value="Français">Français</option><option value="Español">Español</option></select></label>
-    <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#how" data-i18n="navHow">How it works</a><a href="#sample" data-i18n="navSample">Sample day</a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tools">Kitchen tools</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
+    <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tools">Kitchen tools</a><a href="#how" data-i18n="navHow">How it works</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
   </header>
   <section class="hero">
     <div>
@@ -601,9 +648,20 @@ button.cue.open .cue-hint{background:#4fae6b}
       <p><a class="btn" href="#plan" data-i18n="heroPlan">Make my plan</a> <a class="btn alt" href="#how" data-i18n="heroHow">See how it works</a></p>
       <ul class="pills"><li data-i18n="pillBudget">Fits your budget</li><li data-i18n="pillDorm">Dorm-kitchen friendly</li><li data-i18n="pillAsk">Ask follow-up questions</li></ul>
     </div>
-    <div class="art" aria-hidden="true">
-      <div class="sunburst"></div>
-      <img class="hero-logo" src="hero-logo.png" alt="">
+    <div class="hero-side">
+      <div class="art" aria-hidden="true">
+        <div class="sunburst"></div>
+        <img class="hero-logo" src="hero-logo.png" alt="">
+      </div>
+      <div class="card hero-sample" id="sample">
+        <div class="hs-head"><strong data-i18n="Example day">Example day</strong><span data-i18n="Rough estimates">Rough estimates</span></div>
+        <ul>
+          <li><i aria-hidden="true">🥞</i><span><b data-i18n="Breakfast">Breakfast</b><em data-i18n="Egg crepe & soy milk">Egg crepe &amp; soy milk</em></span><u>NT$60–80</u></li>
+          <li><i aria-hidden="true">🍱</i><span><b data-i18n="Lunch">Lunch</b><em data-i18n="Cafeteria plate">Cafeteria plate</em></span><u>NT$80–120</u></li>
+          <li><i aria-hidden="true">🍚</i><span><b data-i18n="Dinner">Dinner</b><em data-i18n="Rice-cooker egg rice">Rice-cooker egg rice</em></span><u>NT$55–80</u></li>
+        </ul>
+        <p class="hs-total"><span data-i18n="A day like this">A day like this</span> <strong>NT$195–280</strong></p>
+      </div>
     </div>
   </section>
 </div>
@@ -631,33 +689,6 @@ button.cue.open .cue-hint{background:#4fae6b}
 </div>
 
 <div class="wrap">
-  <section class="blk" id="how">
-    <h2>Three steps, no stress</h2>
-    <p class="sub">You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.</p>
-    <div class="steps">
-      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧺</div><div class="n">01</div></div><h3>Tell us about your day</h3><p>Budget, cooking time, eating style, things to avoid and things you love.</p></div>
-      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🥗</div><div class="n">02</div></div><h3>Get meal ideas</h3><p>Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.</p></div>
-      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">💬</div><div class="n">03</div></div><h3>Ask the advisor</h3><p>Too expensive? No stove? Ask for a swap or a simpler version in your own language.</p></div>
-    </div>
-  </section>
-
-  <section class="blk" id="sample">
-    <h2>What a balanced day looks like</h2>
-    <p class="sub">Every idea shows a protein, a vegetable or fruit and a staple, plus a rough cost in TWD. This is an example. Your own results follow your budget, food sources and kitchen.</p>
-    <div class="meals">
-      <div class="card meal m0"><div class="hd"><svg><use href="#i-egg"/></svg>Breakfast</div><h3>Egg crepe, soy milk and a banana</h3>
-        <div class="cues"><span class="cue p"><b>Protein</b>egg, soy milk</span><span class="cue v"><b>Fruit</b>banana</span><span class="cue s"><b>Staple</b>crepe</span></div>
-        <p class="cost">About NT$60–80 <small>estimate</small></p></div>
-      <div class="card meal m1"><div class="hd"><svg><use href="#i-bowl"/></svg>Lunch</div><h3>Campus cafeteria plate</h3>
-        <div class="cues"><span class="cue p"><b>Protein</b>tofu or chicken</span><span class="cue v"><b>Veg</b>two vegetable sides</span><span class="cue s"><b>Staple</b>rice</span></div>
-        <p class="cost">About NT$80–120 <small>estimate</small></p></div>
-      <div class="card meal m2"><div class="hd"><svg><use href="#i-moon"/></svg>Dinner</div><h3>Rice cooker greens and egg rice</h3>
-        <div class="cues"><span class="cue p"><b>Protein</b>egg, tofu</span><span class="cue v"><b>Veg</b>leafy greens</span><span class="cue s"><b>Staple</b>rice</span></div>
-        <p class="cost">About NT$55–80 <small>estimate</small></p></div>
-    </div>
-    <p class="card daytotal">A day like this costs about NT$195–280. These are rough examples, and real prices vary by shop and area.</p>
-  </section>
-
   <section class="blk" id="plan">
     <h2>Let's make a plan</h2>
     <p class="sub">A few details help us find ideas that work for you.</p>
@@ -673,6 +704,8 @@ button.cue.open .cue-hint{background:#4fae6b}
     </div>
     <form id="form" class="card">
       <svg class="corner" aria-hidden="true"><use href="#i-spark"/></svg>
+      <div class="mode-switch" role="group" aria-label="Planner mode"><button type="button" class="mode-btn on" data-mode="quick" aria-pressed="true"><span aria-hidden="true">⚡</span> <b data-i18n="Quick mode">Quick mode</b></button><button type="button" class="mode-btn" data-mode="advanced" aria-pressed="false"><span aria-hidden="true">⚙️</span> <b data-i18n="Advanced mode">Advanced mode</b></button></div>
+      <p class="mode-help" id="modeHelp" data-i18n="Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.">Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.</p>
       <div class="planner-progress" aria-live="polite"><div class="planner-progress-head"><strong id="plannerStepTitle">Step 1 · Meals &amp; budget</strong><span id="plannerStepCount">1 / 3</span></div><div class="progress-track" role="progressbar" aria-label="Planner progress" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i id="plannerProgressFill"></i></div></div>
       <div class="planner-step" data-planner-step="0">
         <div class="grid">
@@ -681,11 +714,12 @@ button.cue.open .cue-hint{background:#4fae6b}
           <fieldset><legend>That budget is</legend><div class="checks"><label><input type="radio" name="budget_type" value="per day" checked>Per day</label><label><input type="radio" name="budget_type" value="per meal">Per meal</label></div></fieldset>
           <label>Time to prepare<select name="time"><option value="Up to 15 minutes">Up to 15 minutes</option><option value="Up to 30 minutes" selected>Up to 30 minutes</option><option value="Flexible">Flexible</option><option value="No cooking">No cooking</option></select></label>
           <label>Eating style<select name="diet"><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Other (see notes)</option></select></label>
+          <div class="full allergy"><label>Food allergies <span class="help">Foods that make you ill, such as peanuts or shellfish. We treat these as strict exclusions in every idea and every swap.</span><input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label><span class="help" style="margin-top:8px">AI can make mistakes and can't promise a meal is allergen-free. Always read labels and ask shops about cross-contact.</span></div>
         </div>
       </div>
       <div class="planner-step" data-planner-step="1" hidden>
         <div class="grid">
-          <div class="full allergy"><label>Food allergies <span class="help">Foods that make you ill, such as peanuts or shellfish. We treat these as strict exclusions in every idea and every swap.</span><input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label><span class="help" style="margin-top:8px">AI can make mistakes and can't promise a meal is allergen-free. Always read labels and ask shops about cross-contact.</span></div>
+          
           <label>Foods you'd rather skip <span class="help">Dislikes only. We avoid these when we can, but they are not allergies.</span><input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
           <label>Foods you enjoy <span class="help">Optional. We lean towards these.</span><input name="likes" maxlength="300" placeholder="e.g. noodles, eggs"></label>
           <label class="full">Ingredients you already have <span class="help">Optional. We build meals around these and leave them out of the shopping list.</span><input name="pantry" maxlength="400" placeholder="e.g. rice, eggs, soy sauce"></label>
@@ -792,6 +826,16 @@ button.cue.open .cue-hint{background:#4fae6b}
         <p class="help">Tap the heart on any dish to keep it here. Saved on this device only.</p>
         <div id="favList"></div>
       </div>
+    </div>
+  </section>
+
+  <section class="blk" id="how">
+    <h2>Three steps, no stress</h2>
+    <p class="sub">You don't need to be a cook. The advisor works with what a student actually has: a small budget, a busy timetable and maybe just a rice cooker.</p>
+    <div class="steps">
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧺</div><div class="n">01</div></div><h3>Tell us about your day</h3><p>Budget, cooking time, eating style, things to avoid and things you love.</p></div>
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🥗</div><div class="n">02</div></div><h3>Get meal ideas</h3><p>Breakfast, lunch and dinner with ingredients, simple steps and a shopping list.</p></div>
+      <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">💬</div><div class="n">03</div></div><h3>Ask the advisor</h3><p>Too expensive? No stove? Ask for a swap or a simpler version in your own language.</p></div>
     </div>
   </section>
 
@@ -910,6 +954,7 @@ const libraryCopy={"Your saved menus":["Thực đơn đã lưu","已儲存的餐
 const menuErrorCopy={"Menu name cannot be empty.":["Hãy nhập tên thực đơn.","請輸入餐單名稱。","Enter a menu name.","Saisissez un nom de menu.","Escribe un nombre para el menú."]};["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(menuErrorCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
 const messengerCopy={"Advisor":["Trợ lý","小幫手","Advisor","Conseiller","Asesor"],"Usually replies in a moment":["Thường phản hồi trong giây lát","通常很快回覆","Usually replies in a moment","Répond généralement rapidement","Suele responder enseguida"],"Hi! Ask me to change a meal, adjust the budget or simplify the cooking.":["Chào bạn! Hãy yêu cầu đổi món, điều chỉnh ngân sách hoặc đơn giản hóa cách nấu nhé.","你好！可以請我更換餐點、調整預算或簡化料理方式。","Hi! Ask me to change a meal, adjust the budget or simplify the cooking.","Bonjour ! Demandez-moi de changer un repas, d’ajuster le budget ou de simplifier la préparation.","¡Hola! Pídeme cambiar una comida, ajustar el presupuesto o simplificar la preparación."]};["Tiếng Việt","中文（繁體）","English","Français","Español"].forEach((lang,i)=>Object.entries(messengerCopy).forEach(([key,values])=>(TEXT[lang]||(TEXT[lang]={}))[key]=values[i]));
 const LANGUAGE_KEY="campusPlate.language.v1",SAVED_MENUS_KEY="campusPlate.savedMenus.v1",LEGACY_SAVED_PLAN_KEY="campusPlate.savedPlan.v2";
+Object.assign(TEXT["Tiếng Việt"],{"Example day": "Một ngày mẫu", "Rough estimates": "Chỉ là ước tính", "Egg crepe & soy milk": "Bánh trứng & sữa đậu nành", "Cafeteria plate": "Cơm đĩa căn tin", "Rice-cooker egg rice": "Cơm trứng nồi cơm điện", "A day like this": "Một ngày như vậy khoảng", "Quick mode": "Chế độ nhanh", "Advanced mode": "Chế độ nâng cao", "Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.": "Chế độ nhanh chỉ mất khoảng 30 giây. Nâng cao thêm bếp, nơi mua đồ ăn và lịch trong ngày.", "Left from your budget": "Còn lại trong ngân sách", "Day total (rough estimate)": "Tổng cả ngày (ước tính)", "Reference only, not a health target or medical advice.": "Chỉ để tham khảo, không phải mục tiêu sức khỏe hay lời khuyên y tế.", "Rough nutrition estimate for one serving. Not a health target.": "Dinh dưỡng ước tính cho một phần ăn. Không phải mục tiêu sức khỏe.", "Protein": "Đạm", "Carbs": "Tinh bột", "Fat": "Béo"});Object.assign(TEXT["中文（繁體）"],{"Example day": "每日範例", "Rough estimates": "僅為估計", "Egg crepe & soy milk": "蛋餅配豆漿", "Cafeteria plate": "學餐便當", "Rice-cooker egg rice": "電鍋蛋飯", "A day like this": "像這樣的一天約", "Quick mode": "快速模式", "Advanced mode": "進階模式", "Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.": "快速模式約 30 秒完成。進階模式可加入廚房設備、取得食物的地方和每日行程。", "Left from your budget": "預算剩餘", "Day total (rough estimate)": "全天合計（粗略估計）", "Reference only, not a health target or medical advice.": "僅供參考，不是健康目標或醫療建議。", "Rough nutrition estimate for one serving. Not a health target.": "一人份的粗略營養估計，不是健康目標。", "Protein": "蛋白質", "Carbs": "碳水", "Fat": "脂肪"});Object.assign(TEXT.Français,{"Example day": "Journée type", "Rough estimates": "Estimations", "Egg crepe & soy milk": "Crêpe aux œufs et lait de soja", "Cafeteria plate": "Plat de cantine", "Rice-cooker egg rice": "Riz aux œufs au cuiseur", "A day like this": "Une journée comme ça coûte environ", "Quick mode": "Mode rapide", "Advanced mode": "Mode avancé", "Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.": "Le mode rapide prend environ 30 secondes. Le mode avancé ajoute cuisine, lieux d'achat et emploi du temps.", "Left from your budget": "Reste de votre budget", "Day total (rough estimate)": "Total du jour (estimation)", "Reference only, not a health target or medical advice.": "À titre indicatif, pas un objectif de santé ni un avis médical.", "Rough nutrition estimate for one serving. Not a health target.": "Estimation nutritionnelle approximative pour une portion. Pas un objectif de santé.", "Protein": "Protéines", "Carbs": "Glucides", "Fat": "Lipides"});Object.assign(TEXT.Español,{"Example day": "Día de ejemplo", "Rough estimates": "Estimaciones", "Egg crepe & soy milk": "Crepe de huevo y leche de soja", "Cafeteria plate": "Plato de cafetería", "Rice-cooker egg rice": "Arroz con huevo en arrocera", "A day like this": "Un día así cuesta unos", "Quick mode": "Modo rápido", "Advanced mode": "Modo avanzado", "Quick mode takes about 30 seconds. Advanced adds kitchen, food sources and a daily schedule.": "El modo rápido tarda unos 30 segundos. El avanzado añade cocina, dónde comprar y horario diario.", "Left from your budget": "Te queda del presupuesto", "Day total (rough estimate)": "Total del día (estimación)", "Reference only, not a health target or medical advice.": "Solo de referencia, no es un objetivo de salud ni consejo médico.", "Rough nutrition estimate for one serving. Not a health target.": "Estimación nutricional aproximada por ración. No es un objetivo de salud.", "Protein": "Proteína", "Carbs": "Carbohidratos", "Fat": "Grasa"});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -918,7 +963,7 @@ function updateBook(){$("bookCount").textContent=(bookIndex+1)+" / "+bookPages.l
 function flipBook(direction){if(bookTurning)return;const nextIndex=bookIndex+direction;if(nextIndex<0||nextIndex>=bookPages.length)return;bookTurning=true;const from=bookPages[bookIndex],to=bookPages[nextIndex];to.hidden=false;to.classList.add("under");const turnClass=direction>0?"turn-next":"turn-prev";from.classList.add(turnClass);let finished=false;const finish=()=>{if(finished)return;finished=true;from.removeEventListener("animationend",finish);from.classList.remove(turnClass,"current");from.hidden=true;to.classList.remove("under");to.classList.add("current");bookIndex=nextIndex;bookTurning=false;updateBook();};from.addEventListener("animationend",finish,{once:true});window.setTimeout(finish,700);}
 $('bookPrev').addEventListener("click",()=>flipBook(-1));$('bookNext').addEventListener("click",()=>flipBook(1));
 document.querySelectorAll("[data-page-label]").forEach(n=>{const lang=TEXT["Tiếng Việt"];n.setAttribute("aria-label",lang[n.dataset.pageLabel])});updateBook();
-$("siteLanguage").addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
+$("siteLanguage").addEventListener("change",e=>{try{document.querySelector('#form [name="lang"]').value=e.target.value}catch{};applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
 document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
@@ -1040,6 +1085,8 @@ function render(p) {
     const facts=el("div","meal-facts");
     if(cost){const price=el("span");price.textContent="NT$"+cost+" · "+tr("estimated");facts.append(price)}
     const minutes=Number(m.prep_minutes);if(Number.isFinite(minutes)&&minutes>0&&minutes<=180){const time=el("span");time.textContent="⏱ "+minutes+" "+tr("min");facts.append(time)}
+    const nu=m.nutrition&&typeof m.nutrition==="object"?m.nutrition:null,nv=k=>{const n=Number(nu&&nu[k]);return Number.isFinite(n)&&n>0&&n<3000?Math.round(n):null};
+    if(nu){const kc=nv("calories");if(kc){const sp=el("span","nut",("🔥 ≈ "+kc+" kcal"));sp.title=tr("Rough nutrition estimate for one serving. Not a health target.");facts.append(sp)}[["protein_g","P","Protein"],["carbs_g","C","Carbs"],["fat_g","F","Fat"]].forEach(([key,ab,nm])=>{const v=nv(key);if(v){const sp=el("span","nut",ab+" "+v+" g");sp.title=tr(nm)+" · "+tr("Rough nutrition estimate for one serving. Not a health target.");facts.append(sp)}})}
     if(facts.childNodes.length)c.append(facts);
     const badges=el("div","meal-badges");
     if(Number.isFinite(minutes)&&minutes>0&&minutes<=15)badges.append(el("span","",tr("Quick")));
@@ -1069,6 +1116,8 @@ function render(p) {
   const note=$("bnote");note.replaceChildren();
   const meals=p.meals||[],ranges=meals.map(m=>parseCostRange(m.approx_cost_twd));
   if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);{const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for selected meals")),el("strong","bn-amount","NT$"+low+"–"+high));note.append(st);}const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("div","budget-alert",tr("Estimate is over the entered budget")));}
+  if(meals.length&&ranges.every(Boolean)){const rows=el("div","bn-rows");meals.forEach((m,i)=>{let k=["breakfast","lunch","dinner"].indexOf(String(m.meal||"").toLowerCase());if(k<0)k=i%3;const r=ranges[i];rows.append(el("div","bn-row",""));const row=rows.lastChild;row.append(el("span","",tr(LABEL[k])),el("b","","NT$"+(r[0]===r[1]?r[0]:r[0]+"–"+r[1])))});const limit=Number(profile.budget);if(limit>0&&profile.budget_type!=="per meal"){const hi=ranges.reduce((a,r)=>a+r[1],0),lo=ranges.reduce((a,r)=>a+r[0],0);if(limit-hi>=0){const row=el("div","bn-row left");row.append(el("span","",tr("Left from your budget")),el("b","","NT$"+(limit-hi)+(limit-lo!==limit-hi?"–"+(limit-lo):"")));rows.append(row)}}note.append(rows)}
+  {const tot=["calories","protein_g","carbs_g","fat_g"].map(key=>meals.reduce((a,m)=>a+(Number(m.nutrition&&m.nutrition[key])||0),0));if(meals.length&&tot[0]>0&&meals.every(m=>m.nutrition&&Number(m.nutrition.calories)>0)){const nb=el("div","bn-nut");nb.append(el("b","",tr("Day total (rough estimate)")),el("span","","≈ "+Math.round(tot[0])+" kcal · P "+Math.round(tot[1])+" g · C "+Math.round(tot[2])+" g · F "+Math.round(tot[3])+" g"),el("small","",tr("Reference only, not a health target or medical advice.")));note.append(nb)}}
   if(p.budget_note)note.append(el("p","bn-text",p.budget_note));
   note.append(el("p","bn-small","ⓘ "+tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));const links=el("div","bn-links");note.append(links);
   const priceLink=document.createElement("a");priceLink.href="https://price.ndc.gov.tw/p/zh_tw/price_list/6f08fcdd-1b28-4975-ad7f-ba8ca8bdeb59";priceLink.target="_blank";priceLink.rel="noopener noreferrer";priceLink.textContent="💵 "+tr("Check Taiwan retail prices");links.append(priceLink);
@@ -1082,7 +1131,11 @@ $("form").querySelector('[name="meal_schedule_opt_in"]').addEventListener("chang
 function addActivityRow(){const row=el("div","activity-row");const fields=[["Activity name","text","activity-label"],["Start time","text","activity-start"],["End time","text","activity-end"]];fields.forEach(([caption,type,cls])=>{const label=el("label"),title=el("span","",caption),input=document.createElement("input");title.dataset.i18n=caption;input.type=type;input.className=cls;if(cls!=="activity-label"){input.inputMode="text";input.maxLength=5;input.placeholder="HH:MM";}if(cls==="activity-start")input.value="17:00";if(cls==="activity-end")input.value="18:00";label.append(title,input);row.append(label);});const remove=el("button","activity-remove","Remove this time");remove.dataset.i18n="Remove this time";remove.type="button";remove.addEventListener("click",()=>row.remove());row.append(remove);$("activityList").append(row);applyLanguage($("siteLanguage").value);}
 $("addActivity").addEventListener("click",addActivityRow);
 const plannerTitles=["Step 1 · Meals & budget","Step 2 · Food & kitchen","Step 3 · Final details"];
-function setPlannerStep(index){plannerIndex=Math.max(0,Math.min(plannerSteps.length-1,index));plannerSteps.forEach((step,i)=>step.hidden=i!==plannerIndex);$("plannerPrev").hidden=plannerIndex===0;$("plannerNext").hidden=plannerIndex===plannerSteps.length-1;$("go").hidden=plannerIndex!==plannerSteps.length-1;$("plannerStepTitle").textContent=tr(plannerTitles[plannerIndex]);$("plannerStepCount").textContent=(plannerIndex+1)+" / "+plannerSteps.length;const progress=document.querySelector(".progress-track");progress.setAttribute("aria-valuenow",plannerIndex+1);$("plannerProgressFill").style.width=((plannerIndex+1)/plannerSteps.length*100)+"%";}
+let plannerMode="quick";
+function lastStep(){return plannerMode==="quick"?0:plannerSteps.length-1}
+function setPlannerStep(index){plannerIndex=Math.max(0,Math.min(lastStep(),index));const quick=plannerMode==="quick";plannerSteps.forEach((step,i)=>step.hidden=i!==plannerIndex);$("plannerPrev").hidden=quick||plannerIndex===0;$("plannerNext").hidden=plannerIndex===lastStep();$("go").hidden=plannerIndex!==lastStep();document.querySelector(".planner-progress").hidden=quick;$("plannerStepTitle").textContent=tr(plannerTitles[plannerIndex]);$("plannerStepCount").textContent=(plannerIndex+1)+" / "+plannerSteps.length;const progress=document.querySelector(".progress-track");progress.setAttribute("aria-valuenow",plannerIndex+1);$("plannerProgressFill").style.width=((plannerIndex+1)/plannerSteps.length*100)+"%";}
+document.querySelectorAll(".mode-btn").forEach(b=>b.addEventListener("click",()=>{plannerMode=b.dataset.mode;document.querySelectorAll(".mode-btn").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",String(on))});$("form").dataset.mode=plannerMode;setPlannerStep(0);}));
+$("form").dataset.mode="quick";
 $("plannerNext").addEventListener("click",()=>{if(plannerIndex===0&&!new FormData($("form")).getAll("meals").length){$("err").textContent=tr("Choose at least one meal to get ideas for.");$("err").hidden=false;return;}$("err").hidden=true;setPlannerStep(plannerIndex+1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
 $("plannerPrev").addEventListener("click",()=>{setPlannerStep(plannerIndex-1);document.querySelector(".planner-progress").scrollIntoView({behavior:"smooth",block:"center"});});
 function checkOnly(name,values){document.querySelectorAll('[name="'+name+'"]:not([type="radio"])').forEach(n=>{n.checked=values.includes(n.value)});}
@@ -1096,7 +1149,7 @@ function bubble(role, text) {
 
 $("form").addEventListener("submit", async (e) => {
   e.preventDefault();
-  if(plannerIndex<plannerSteps.length-1){setPlannerStep(plannerIndex+1);return;}
+  if(plannerIndex<lastStep()){setPlannerStep(plannerIndex+1);return;}
   const fd = new FormData(e.target), f = Object.fromEntries(fd);
   const scheduleOptIn=fd.get("meal_schedule_opt_in")==="yes",wakeTime=fd.get("wake_time"),bedtime=fd.get("bedtime");
   const activities=[...$("activityList").querySelectorAll(".activity-row")].map(row=>({label:row.querySelector(".activity-label").value.trim(),start:row.querySelector(".activity-start").value.trim(),end:row.querySelector(".activity-end").value.trim()})).filter(a=>a.label||a.start||a.end);
