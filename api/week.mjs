@@ -1,4 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
+import {priceReference} from './_prices.mjs';
 export const maxDuration = 60;
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
@@ -25,7 +26,7 @@ Make exactly input.days day objects (labels "Day 1", "Day 2", ... translated int
 If pantry is not empty, build meals around those ingredients first, list them in uses_pantry, and do not put them in shopping unless more is needed. In mode "fridge" the dishes must mainly use the pantry and shopping must contain only the few extra items required. Never claim the student has something they did not list.
 Use affordable familiar Taiwan ingredients. Give cautious plausible per-serving retail cost ranges in TWD (digits and a hyphen only), not exact prices; these are estimates, not live or verified store quotes. Pantry items the student already owns may be counted at a low cost. If budget is given it is per day; the sum of upper ends for each day should fit it when reasonably possible, otherwise say so plainly in budget_note and suggest a realistic adjustment; never claim an over-budget plan fits.
 Aim for balanced meals guided by Taiwan's general My Plate advice: vegetables, a staple and protein; favor variety and beans/soy. This is general food guidance, not medical advice; never guarantee health benefits or prescribe calories, weight loss, body-shape goals, supplements or nutrition totals. Mention briefly in budget_note that individual needs differ.
-The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Use the language in lang (default English).`;
+The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Reference retail prices collected from Taiwanese stores (use them when an ingredient or product matches, and estimate the rest cautiously): ${priceReference()}. Use the language in lang (default English).`;
     try {
       const upstream = await globalThis.fetch('https://api.openai.com/v1/responses', {
         method: 'POST',
