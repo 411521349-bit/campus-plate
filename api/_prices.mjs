@@ -27,5 +27,5 @@ export const PRICES = [
 export const PRICE_GAPS = ['fruit other than bananas','pork cuts other than loin slices','fish other than salmon'];
 for(const p of PRICES)p.mid=Math.round((p.low+p.high)/2);
 export function priceReference(){
-  return PRICES.filter(p=>p.confidence!=='forum').map(p=>`${p.name}: typically about NT$${p.mid}${p.low===p.high?'':' (range '+p.low+'-'+p.high+')'} ${p.unit} [${p.store}${p.confidence==='estimate'?', rough estimate':''}]`).join('; ');
+  return PRICES.filter(p=>p.confidence!=='forum').map(p=>`${p.name}: about NT$${p.mid} ${p.unit}`).join('; ');
 }
