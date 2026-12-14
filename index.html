@@ -630,6 +630,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .shop li.empty{font-size:14px;color:#60746a}
 .shop label u{margin-left:auto;text-decoration:none;font-weight:800;font-size:13px;white-space:nowrap}
 .shop-mode{display:flex;gap:6px;margin:8px 0 10px;flex-wrap:wrap}.shop-mode button{font:inherit;font-weight:700;font-size:13px;padding:6px 12px;border:2px solid #17332a;border-radius:999px;background:#fff;cursor:pointer;color:#17332a}.shop-mode button[aria-pressed=true]{background:#17332a;color:#fff}
+.tool-save{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}.tool-save-note{font-size:12.5px;opacity:.7}.saved-tools{padding:10px 16px;margin:0 0 14px}.saved-tools summary{cursor:pointer;font-weight:800}.saved-tools-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.saved-tools-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.saved-tools-list li span{flex:1;min-width:140px;font-weight:700}
 .shop-total{margin:10px 0 0;padding:8px 12px;border:2px dashed #17332a;border-radius:12px;background:rgba(255,255,255,.55);font-weight:700;font-size:14px}
 .hero-sample li small{font-size:12px;color:#60746a;font-weight:600}
 .btn.busy{position:relative;opacity:.9;cursor:progress;background-image:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);background-size:220% 100%;animation:shimmer 1.4s linear infinite}
@@ -828,6 +829,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           <div class="err" id="fridgeErr" role="alert" hidden></div>
         </form>
       </div>
+      <div id="fridgeSaved"></div>
       <div id="fridgeOut" aria-live="polite"></div>
     </div>
 
@@ -855,6 +857,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
           <div class="err" id="weekErr" role="alert" hidden></div>
         </form>
       </div>
+      <div id="weekSaved"></div>
       <div id="weekOut" aria-live="polite"></div>
     </div>
 
@@ -1025,6 +1028,7 @@ Object.assign(TEXT.Français,{"Week 1": "Semaine 1", "Week 2": "Semaine 2", "Wee
 Object.assign(TEXT.Español,{"Week 1": "Semana 1", "Week 2": "Semana 2", "Week 3": "Semana 3", "Week 4": "Semana 4"});
 Object.assign(TEXT["Tiếng Việt"],{"at the shop":"ở cửa hàng"});Object.assign(TEXT["中文（繁體）"],{"at the shop":"店內價"});Object.assign(TEXT.Français,{"at the shop":"en magasin"});Object.assign(TEXT.Español,{"at the shop":"en la tienda"});
 Object.assign(TEXT["Tiếng Việt"],{"Amount I use":"Lượng mình dùng","Full pack price":"Giá cả gói","You use":"Bạn dùng","Price view":"Cách xem giá"});Object.assign(TEXT["中文（繁體）"],{"Amount I use":"實際用量","Full pack price":"整包價格","You use":"你用","Price view":"價格檢視"});Object.assign(TEXT.Français,{"Amount I use":"Quantité utilisée","Full pack price":"Prix du paquet entier","You use":"Vous utilisez","Price view":"Affichage des prix"});Object.assign(TEXT.Español,{"Amount I use":"Cantidad que uso","Full pack price":"Precio del paquete completo","You use":"Usas","Price view":"Vista de precios"});
+Object.assign(TEXT["Tiếng Việt"],{"Save this plan": "Lưu kế hoạch này", "Saved": "Đã lưu", "Saved on this device only.": "Chỉ lưu trên thiết bị này.", "Could not save on this device": "Không lưu được trên thiết bị này", "Saved weekly plans": "Kế hoạch tuần đã lưu", "Saved fridge ideas": "Ý tưởng tủ lạnh đã lưu", "Weekly plan": "Thực đơn tuần", "Fridge ideas": "Ý tưởng tủ lạnh", "Open": "Mở", "Delete": "Xóa"});Object.assign(TEXT["中文（繁體）"],{"Save this plan": "儲存此計畫", "Saved": "已儲存", "Saved on this device only.": "僅儲存在此裝置。", "Could not save on this device": "無法儲存在此裝置", "Saved weekly plans": "已儲存的每週計畫", "Saved fridge ideas": "已儲存的冰箱點子", "Weekly plan": "每週計畫", "Fridge ideas": "冰箱點子", "Open": "開啟", "Delete": "刪除"});Object.assign(TEXT.Français,{"Save this plan": "Enregistrer ce plan", "Saved": "Enregistré", "Saved on this device only.": "Enregistré sur cet appareil uniquement.", "Could not save on this device": "Impossible d’enregistrer sur cet appareil", "Saved weekly plans": "Plans de la semaine enregistrés", "Saved fridge ideas": "Idées de frigo enregistrées", "Weekly plan": "Plan de la semaine", "Fridge ideas": "Idées de frigo", "Open": "Ouvrir", "Delete": "Supprimer"});Object.assign(TEXT.Español,{"Save this plan": "Guardar este plan", "Saved": "Guardado", "Saved on this device only.": "Solo se guarda en este dispositivo.", "Could not save on this device": "No se pudo guardar en este dispositivo", "Saved weekly plans": "Planes semanales guardados", "Saved fridge ideas": "Ideas de nevera guardadas", "Weekly plan": "Plan semanal", "Fridge ideas": "Ideas de nevera", "Open": "Abrir", "Delete": "Eliminar"});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1358,13 +1362,24 @@ function ingredientList(m){
   (m.ingredients||[]).forEach(x=>{const li=el("li");const have=[...used].some(u=>u&&String(x).toLowerCase().includes(u));li.append(document.createTextNode(String(x)));if(have)li.append(el("span","have-badge","✓ "+tr("you have")));ul.append(li)});
   return ul;
 }
-function makeNote(items,title){
+function makeNote(items,title,detail){
   const wrap=el("div","card shop tool-note");wrap.append(el("span","tape"));
   const h=el("h3","",title||tr("Shopping list"));const prog=el("small");h.append(" ",prog);wrap.append(h);
-  const ul=el("ul");
-  (items||[]).forEach(x=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);lb.append(cb,el("span","box"),el("i","",x));li.append(lb);ul.append(li)});
+  const det=Array.isArray(detail)&&detail.length?detail:null,hasPack=!!(det&&det.some(x=>x&&x.pack_price_twd)),ul=el("ul"),tot=el("p","shop-total"),mode=el("div","shop-mode");
+  if(hasPack){[["use","Amount I use"],["pack","Full pack price"]].forEach(([k,la])=>{const b=el("button","",tr(la));b.type="button";b.dataset.m=k;b.addEventListener("click",()=>{if(shopMode===k)return;shopMode=k;try{localStorage.setItem("campusPlate.shopMode.v1",k)}catch{}fill()});mode.append(b)});wrap.append(mode)}
+  function fill(){
+    ul.replaceChildren();let use$=0,pack$=0;
+    if(det){det.forEach(x=>{const qp=String(x.quantity||"").split(" · "),use=qp[0],pk=qp.slice(1).join(" · "),pv=shopMode==="pack"&&pk&&x.pack_price_twd,p1=Number(x.price_twd)||0;use$+=p1;pack$+=x.pack_price_twd?Number(x.pack_price_twd):p1;
+      const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);
+      lb.append(cb,el("span","box"),el("i","",pv?x.item+" · "+pk:x.item+" · "+use),el("u","","NT$"+(pv?x.pack_price_twd:p1)));li.append(lb);
+      if(pk&&x.pack_price_twd)li.append(el("small","shop-pack",pv?tr("You use")+" "+use+" ≈ NT$"+p1:pk+" = NT$"+x.pack_price_twd+" "+tr("at the shop")));ul.append(li)})}
+    else(items||[]).forEach(x=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);lb.append(cb,el("span","box"),el("i","",x));li.append(lb);ul.append(li)});
+    mode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===shopMode)));
+    tot.hidden=!hasPack||!(use$>0);if(hasPack)tot.textContent=shopMode==="pack"?packText(pack$):tr("Estimated total")+": NT$"+use$+" · "+tr("rough estimates");
+    upd();
+  }
   function upd(){const b=[...ul.querySelectorAll("input")];prog.textContent=b.length?b.filter(x=>x.checked).length+" / "+b.length:""}
-  upd();wrap.append(ul);
+  fill();wrap.append(ul);if(hasPack)wrap.append(tot);
   if(!(items||[]).length){wrap.append(el("p","bn-small",tr("You already have everything you need.")))}
   const tools=el("div","shop-tools");
   const copy=el("button","btn sm",tr("Copy list"));copy.type="button";copy.addEventListener("click",async()=>{const o=copy.textContent;try{await navigator.clipboard.writeText([...ul.querySelectorAll("li")].map(li=>(li.querySelector("input").checked?"[x] ":"[ ] ")+li.querySelector("i").textContent).join("\n"));copy.textContent="✓"}catch{copy.textContent="✗"}setTimeout(()=>copy.textContent=o,1400)});
@@ -1396,9 +1411,10 @@ function toolActions(plan,withPrint){
   if(withPrint){const pr=el("button","btn alt sm",tr("Print or save as PDF"));pr.type="button";pr.addEventListener("click",()=>{document.querySelectorAll(".day-meal").forEach(d=>{d.open=true});document.body.classList.add("print-week");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("print-week"),600)},400)});row.append(pr)}
   return row;
 }
-function renderTools(out,plan,mode,budget,noScroll){
+function renderTools(out,plan,mode,budget,noScroll,savedId){
   out.replaceChildren();
   const days=plan.days||[];
+  out.append(saveBar(plan,mode,budget,savedId));
   if(plan.intro)out.append(el("p","tool-intro",plan.intro));
   let low=0,high=0,ok=true;const perDay=[];
   days.forEach(d=>{let l=0,h=0;(d.meals||[]).forEach(m=>{const r=costRange(m.approx_cost_twd);if(r){l+=r[0];h+=r[1]}else ok=false});perDay.push([l,h]);low+=l;high+=h});
@@ -1421,12 +1437,44 @@ function renderTools(out,plan,mode,budget,noScroll){
   });
   out.append(grid);
   if(mode==="fridge"){const first=out.querySelector(".day-meal");if(first)first.open=true}
-  const side=el("div","tool-side");side.append(makeNote(plan.shopping,tr(mode==="fridge"?"Still need to buy":"Shopping list")));
+  const side=el("div","tool-side");side.append(makeNote(plan.shopping,tr(mode==="fridge"?"Still need to buy":"Shopping list"),plan.shopping_items));
   if((plan.tips||[]).length){const t=el("div","card tool-tips");t.append(el("h3","",tr("Smart tips")));const ul=el("ul");plan.tips.slice(0,3).forEach(x=>ul.append(el("li","",x)));t.append(ul);side.append(t)}
   out.append(side,toolActions(plan,true));
   out.append(el("p","note",tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));
   if(!noScroll)out.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+/* ---- save weekly plans and fridge ideas (kept on this device) ---- */
+const SAVED_TOOLS_KEY="campusPlate.savedTools.v1";
+function readSavedTools(){try{const d=JSON.parse(localStorage.getItem(SAVED_TOOLS_KEY)||"[]");return Array.isArray(d)?d.filter(x=>x&&x.id&&x.plan):[]}catch{return[]}}
+function writeSavedTools(list){try{localStorage.setItem(SAVED_TOOLS_KEY,JSON.stringify(list.slice(0,30)));return true}catch{return false}}
+function saveBar(plan,mode,budget,savedId){
+  const bar=el("div","tool-save"),b=el("button","btn sm","");b.type="button";let id=savedId||null;
+  const paint=()=>{b.textContent=id?"★ "+tr("Saved"):"☆ "+tr("Save this plan");b.setAttribute("aria-pressed",String(!!id))};paint();
+  b.addEventListener("click",()=>{
+    const list=readSavedTools();
+    if(id){writeSavedTools(list.filter(x=>x.id!==id));id=null}
+    else{const label=new Date().toLocaleDateString(undefined,{day:"numeric",month:"short"});
+      const e={id:"tool-"+Date.now()+"-"+Math.random().toString(16).slice(2),mode,name:tr(mode==="fridge"?"Fridge ideas":"Weekly plan")+" · "+label,createdAt:Date.now(),budget:budget||0,plan:JSON.parse(JSON.stringify(plan))};
+      if(!writeSavedTools([e,...list])){b.textContent=tr("Could not save on this device");return}id=e.id}
+    paint();renderSavedTools();
+  });
+  bar.append(b,el("span","tool-save-note",tr("Saved on this device only.")));return bar;
+}
+function renderSavedTools(){
+  [["week","weekSaved","weekOut","Saved weekly plans"],["fridge","fridgeSaved","fridgeOut","Saved fridge ideas"]].forEach(([mode,boxId,outId,title])=>{
+    const box=$(boxId);if(!box)return;box.replaceChildren();
+    const items=readSavedTools().filter(x=>x.mode===mode);if(!items.length)return;
+    const d=el("details","card saved-tools");d.append(el("summary","",tr(title)+" ("+items.length+")"));
+    const ul=el("ul","saved-tools-list");
+    items.forEach(it=>{const li=el("li"),nm=el("span","",it.name),open=el("button","btn sm",tr("Open")),del=el("button","btn sm",tr("Delete"));open.type=del.type="button";
+      open.addEventListener("click",()=>renderTools($(outId),it.plan,mode,it.budget,false,it.id));
+      del.addEventListener("click",()=>{writeSavedTools(readSavedTools().filter(x=>x.id!==it.id));renderSavedTools()});
+      li.append(nm,open,del);ul.append(li)});
+    d.append(ul);box.append(d);
+  });
+}
+renderSavedTools();
 function selectedMeals(form){return new FormData(form).getAll("meals").join(", ")}
 function prefillTools(){
   if(typeof applyShared==="function")applyShared();

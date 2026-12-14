@@ -137,7 +137,7 @@ export function enrichWeek(plan,{region=null,minPortions=false}={}){
   const f=region?.factor||1,lists=[];let ok=false;
   plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f,minPortions)){ok=true;lists.push(m.items);}}));
   if(!ok)return plan;
-  const sh=shoppingFrom(lists,f);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);
+  const sh=shoppingFrom(lists,f);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
