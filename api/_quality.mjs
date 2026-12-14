@@ -1,0 +1,20 @@
+// Shared meal-quality rules for the AI prompts (plan.mjs and week.mjs).
+export const MEAL_RULES=`MEAL QUALITY RULES (these override any pressure to cut cost):
+1. Every lunch and dinner is a COMPLETE, realistic Taiwan home-style meal: a protein, at least two different vegetables and a staple (rice, noodles, potato, sweet potato or bread). Never a single-ingredient dish such as only tofu soup or only a salad. A soup may be an extra side.
+2. Breakfast is a real breakfast: a staple plus a protein plus fruit, a vegetable or soy milk/milk. Examples: egg and toast with soy milk, oatmeal with milk and banana, a vegetable egg wrap, congee with egg and greens, sweet potato with yogurt and fruit.
+3. Variety: rotate the main protein (chicken, pork, fish, shrimp, sometimes beef, eggs, tofu or other soy). Tofu or eggs may be the main protein at most once per day, and the same main protein must not appear in two meals in a row or on two days in a row. Use at least five different vegetables across a week and include a fruit most days. Vary the staple (rice, noodles, potato, sweet potato, bread, oats). Never repeat a dish.
+4. Use real, recognisable Taiwanese or student-friendly dishes and methods, for example tomato egg stir-fry, three-cup chicken, braised pork rice, garlic stir-fried greens, mapo tofu with minced pork, steamed fish with ginger, corn and pork rib soup, scallion egg pancake, sweet potato congee, pan-fried chicken thigh with vegetables, shrimp fried rice, beef and onion stir-fry.
+5. Real portions per serving: protein 100-150 g raw meat or fish (or 150-200 g tofu, or 2 eggs), vegetables 150-250 g in total for lunch and dinner and 80-120 g for breakfast, dry rice 70-90 g or dry noodles 80-100 g, fruit 100-150 g. Never use token amounts. A lunch or dinner totals at least 350 g of raw food and a breakfast at least 200 g.
+6. The budget guides which ingredients you choose; it never justifies shrinking portions or dropping the protein, vegetables or staple. At current shelf prices a balanced day of three home-cooked meals usually costs about NT$150-250. If the requested budget is below what a balanced day needs, still build normal meals and say so honestly in budget_note.`;
+export const GOALS={
+  healthy:'The student wants healthy and light eating: vegetables at every meal, more fish, beans, tofu and lean meat, whole grains or sweet potato often, fruit daily, and steaming, boiling or light stir-frying with little oil. Avoid deep-fried food. This is general guidance, not medical advice and never a calorie target.',
+  filling:'The student wants meals that keep them full and energised for study: hearty portions of rice, noodles or potato (upper end of the portion ranges), a generous protein, soups and one-bowl dishes, still with vegetables.',
+  cheap:'The student wants the lowest cost that still makes proper meals: lean on cabbage, eggs, tofu, seasonal vegetables, chicken thigh, pork mince, rice and potatoes, and reuse ingredients across days, while keeping the quality rules above.',
+  quick:'The student wants quick and easy meals: every meal ready in 15 minutes or less, using one pan, a rice cooker or a microwave, with minimal chopping.'
+};
+export const WEEK_FOCUS=[
+  'Week focus: rice-based Taiwanese home dishes and bento-style meals.',
+  'Week focus: noodles, soups and one-pot dishes.',
+  'Week focus: fish, seafood, tofu and vegetable-forward dishes.',
+  'Week focus: mixed favourites, sweet potato and potato dishes, and simple batch cooking.'
+];

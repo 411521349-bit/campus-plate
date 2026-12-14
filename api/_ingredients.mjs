@@ -82,9 +82,12 @@ const price=(it,f)=>{const c=BY.get(it.id);return (c?c.unit_price:it.price_per_k
 const kind=it=>{const c=BY.get(it.id);return c?(KIND[c.cat]||'other'):'other';};
 const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 // Compute cost fields of one meal from its items. Returns true when items were usable.
-function priceMeal(meal,f){
+// Raw food a proper meal needs at minimum (g). Guards against token portions when the model shrinks a meal to hit a budget.
+const MIN_G={breakfast:200,lunch:350,dinner:350};
+function priceMeal(meal,f,minPortions){
   const items=cleanItems(meal.items);
   if(!items.length)return false;
+  if(minPortions){const gt=items.reduce((a,i)=>a+i.g,0),min=MIN_G[String(meal.meal||'').toLowerCase()]||300;if(gt<min){const k=Math.min(2,min/gt);items.forEach(i=>{i.g=Math.round(i.g*k)})}}
   const parts={protein:0,vegetables:0,staple:0,other:0};
   items.forEach(it=>{parts[kind(it)]+=price(it,f);});
   const total=Math.round(parts.protein+parts.vegetables+parts.staple+parts.other+PANTRY);
@@ -114,9 +117,9 @@ function basis(lists,region,packTotal){
   return {region:region?.id||'',region_en:region?.en||'Taiwan',store:'PX Mart / Carrefour',checked:PRICE_DATE,pack_total:packTotal,verified:ver,estimated:est,other:off,nearby:region?.nearby||[]};
 }
 // plan.mjs: {meals:[...], shopping:[...]}. keepItems: items of meals that stay (replace flow).
-export function enrichPlan(plan,{region=null,keepItems=[]}={}){
+export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false}={}){
   const f=region?.factor||1,lists=[];let ok=false;
-  plan.meals.forEach(m=>{if(priceMeal(m,f)){ok=true;lists.push(m.items);}});
+  plan.meals.forEach(m=>{if(priceMeal(m,f,minPortions)){ok=true;lists.push(m.items);}});
   if(!ok)return plan;
   cleanItems(keepItems).length&&lists.push(cleanItems(keepItems));
   const sh=shoppingFrom(lists,f);plan.shopping=sh.list;
@@ -124,9 +127,9 @@ export function enrichPlan(plan,{region=null,keepItems=[]}={}){
   return plan;
 }
 // week.mjs: {days:[{meals:[...]}], shopping:[strings]}
-export function enrichWeek(plan,{region=null}={}){
+export function enrichWeek(plan,{region=null,minPortions=false}={}){
   const f=region?.factor||1,lists=[];let ok=false;
-  plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f)){ok=true;lists.push(m.items);}}));
+  plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f,minPortions)){ok=true;lists.push(m.items);}}));
   if(!ok)return plan;
   const sh=shoppingFrom(lists,f);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);
   plan.price_basis=basis(lists,region,sh.packTotal);
