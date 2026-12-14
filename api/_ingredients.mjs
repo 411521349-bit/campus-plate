@@ -83,10 +83,16 @@ const kind=it=>{const c=BY.get(it.id);return c?(KIND[c.cat]||'other'):'other';};
 const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 // Compute cost fields of one meal from its items. Returns true when items were usable.
 // Raw food a proper meal needs at minimum (g). Guards against token portions when the model shrinks a meal to hit a budget.
+const FLOOR={breakfast:40,lunch:70,dinner:70};
 const MIN_G={breakfast:200,lunch:350,dinner:350};
 function priceMeal(meal,f,minPortions){
   const items=cleanItems(meal.items);
-  if(!items.length)return false;
+  if(!items.length){
+    // The model gave no usable ingredient list, so its own price is unchecked. Never show a price below what the ingredients of a real meal cost.
+    const floor=FLOOR[String(meal.meal||'').toLowerCase()]||60,nums=String(meal.approx_cost_twd||'').match(/\d+(?:\.\d+)?/g)||[];
+    if(!nums.length||Math.max(...nums.map(Number))<floor)meal.approx_cost_twd=floor+'-'+(floor+25);
+    return false;
+  }
   if(minPortions){const gt=items.reduce((a,i)=>a+i.g,0),min=MIN_G[String(meal.meal||'').toLowerCase()]||300;if(gt<min){const k=Math.min(2,min/gt);items.forEach(i=>{i.g=Math.round(i.g*k)})}}
   const parts={protein:0,vegetables:0,staple:0,other:0};
   items.forEach(it=>{parts[kind(it)]+=price(it,f);});
