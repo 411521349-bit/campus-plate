@@ -565,7 +565,7 @@ button.cue.open .cue-hint{background:#4fae6b}
 @keyframes dots{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 .b .chat-p{margin:0 0 6px;white-space:normal}.b .chat-p:last-child{margin:0}
 .b .chat-list{margin:2px 0 8px;padding-left:20px;white-space:normal;display:grid;gap:3px}
-@media print{body.print-week *{visibility:hidden}body.print-week #weekOut,body.print-week #weekOut *,body.print-week #fridgeOut,body.print-week #fridgeOut *{visibility:visible}body.print-week #weekOut,body.print-week #fridgeOut{position:absolute;left:0;top:0;width:100%}body.print-week .tool-actions,body.print-week .shop-tools{display:none}body.print-week .tool-note{transform:none}}
+@media print{body.print-week *{visibility:hidden}body.print-week #weekOut,body.print-week #weekOut *,body.print-week #fridgeOut,body.print-week #fridgeOut *,body.print-week #monthOut,body.print-week #monthOut *{visibility:visible}body.print-week #weekOut,body.print-week #fridgeOut,body.print-week #monthOut{position:absolute;left:0;top:0;width:100%}body.print-week .tool-actions,body.print-week .shop-tools{display:none}body.print-week .tool-note{transform:none}}
 @media(max-width:560px){.tool-card{padding:16px}.tool-tabs [role=tab]{padding:10px 14px;font-size:14px}.day-bar{grid-template-columns:56px 1fr 56px}.tool-days{grid-template-columns:1fr}.tool-form .grid{grid-template-columns:1fr}}
 
 .dm-body .meal-visual{height:170px;border-radius:14px;overflow:hidden;display:grid;place-items:center;border:2px solid #17332a;background:#fff8e6;width:100%}
@@ -650,7 +650,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 @media(max-width:560px){.meal .meal-visual.fallback{height:130px!important}}
 .tutorial.steps:before{display:none}.tutorial .step:nth-child(4) .step-art{background:#fff4cf}.tutorial .step:nth-child(5) .step-art{background:#e4f6eb}.tutorial .step:nth-child(6) .step-art{background:#ffebe4}
 .price-ref{margin-top:10px;font-size:13px}
-.bn-basis{margin:10px 0 0;font-size:13px;color:#53675e}#shopTotal small{display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
+.budget-slider{display:block;width:100%;margin-top:8px;accent-color:#17332a;min-height:28px;cursor:pointer}.budget-edit .budget-slider{width:min(260px,100%);margin:0}.bn-read{min-width:72px}.goal-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:6px}.goal{position:relative;display:block;cursor:pointer}.goal input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.goal span{display:flex;flex-direction:column;gap:2px;height:100%;padding:12px 14px;border:2px solid rgba(23,51,42,.55);border-radius:16px;background:#fff}.goal b{font-size:15px}.goal small{font-size:12.5px;opacity:.75;font-weight:600}.goal input:checked+span{background:#dff3e4;border-color:#17332a;box-shadow:3px 3px 0 #17332a}.goal input:focus-visible+span{outline:3px solid #2f7d55;outline-offset:2px}.more-opts{margin:10px 0;border:1.5px solid rgba(23,51,42,.25);border-radius:14px;padding:10px 14px;background:rgba(255,255,255,.6)}.more-opts summary{cursor:pointer;font-weight:700}.month-weeks{display:grid;gap:12px;margin-top:14px}.month-week{padding:0}.month-week>summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;font-weight:800;font-size:17px}.month-week>summary b{font-size:14px}.month-body{padding:0 14px 14px}.tool-error{padding:16px;text-align:center}.bn-basis{margin:10px 0 0;font-size:13px;color:#53675e}#shopTotal small{display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
 .price-ref summary{cursor:pointer;font-weight:700;color:#17332a}
 .price-ref-body ul{margin:8px 0 0;padding-left:18px;display:grid;gap:6px}
 .price-ref-body p{margin:8px 0 0;color:#53675e}
@@ -804,6 +804,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
     <div class="tool-tabs" role="tablist" aria-label="Kitchen tools">
       <button type="button" role="tab" id="tabFridge" aria-selected="true" aria-controls="panelFridge" data-tool="fridge"><span aria-hidden="true">🧊</span> Fridge chef</button>
       <button type="button" role="tab" id="tabWeek" aria-selected="false" aria-controls="panelWeek" data-tool="week"><span aria-hidden="true">📅</span> Weekly plan</button>
+      <button type="button" role="tab" id="tabMonth" aria-selected="false" aria-controls="panelMonth" data-tool="month"><span aria-hidden="true">🗓</span> Monthly plan</button>
       <button type="button" role="tab" id="tabFavs" aria-selected="false" aria-controls="panelFavs" data-tool="favs"><span aria-hidden="true">♥</span> My favorites <span id="favCount" class="tool-count" hidden></span></button>
     </div>
 
@@ -854,6 +855,43 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
         </form>
       </div>
       <div id="weekOut" aria-live="polite"></div>
+    </div>
+
+    <div class="tool-panel" id="panelMonth" role="tabpanel" aria-labelledby="tabMonth" hidden>
+      <div class="card tool-card">
+        <h3>Plan your whole month</h3>
+        <p class="help">Pick what matters most. We do the rest: four weeks of meals with a shopping list for each week.</p>
+        <form id="monthForm" class="tool-form">
+          <fieldset class="full goal-pick"><legend>What matters most?</legend><div class="goal-chips">
+            <label class="goal"><input type="radio" name="goal" value="balanced" checked><span><b>Balanced</b><small>A bit of everything</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="healthy"><span><b>Healthy and light</b><small>More vegetables, less oil</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="filling"><span><b>Filling</b><small>Hearty meals that keep you full</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="cheap"><span><b>Cheapest</b><small>The lowest cost that still feels like a meal</small></span></label>
+            <label class="goal"><input type="radio" name="goal" value="quick"><span><b>Quick and easy</b><small>15 minutes or less</small></span></label>
+          </div></fieldset>
+          <div class="grid">
+            <label>Daily food budget <span>drag to set, in TWD</span><input name="budget" type="number" min="0" inputmode="numeric" placeholder="e.g. 250"></label>
+            <label>Where do you live?<select name="region"><option value="">Taiwan average</option><option value="keelung">Keelung City · 基隆市</option><option value="taipei">Taipei City · 臺北市</option><option value="new_taipei">New Taipei City · 新北市</option><option value="taoyuan">Taoyuan City · 桃園市</option><option value="hsinchu_city">Hsinchu City · 新竹市</option><option value="hsinchu_county">Hsinchu County · 新竹縣</option><option value="miaoli">Miaoli County · 苗栗縣</option><option value="taichung">Taichung City · 臺中市</option><option value="changhua">Changhua County · 彰化縣</option><option value="nantou">Nantou County · 南投縣</option><option value="yunlin">Yunlin County · 雲林縣</option><option value="chiayi_city">Chiayi City · 嘉義市</option><option value="chiayi_county">Chiayi County · 嘉義縣</option><option value="tainan">Tainan City · 臺南市</option><option value="kaohsiung">Kaohsiung City · 高雄市</option><option value="pingtung">Pingtung County · 屏東縣</option><option value="yilan">Yilan County · 宜蘭縣</option><option value="hualien">Hualien County · 花蓮縣</option><option value="taitung">Taitung County · 臺東縣</option><option value="penghu">Penghu County · 澎湖縣</option><option value="kinmen">Kinmen County · 金門縣</option><option value="lienchiang">Lienchiang County (Matsu) · 連江縣</option></select></label>
+          </div>
+          <label class="full">Anything else we should know? <span>optional</span><input name="notes" maxlength="300" placeholder="e.g. gym three days a week, I get bored of rice"></label>
+          <details class="more-opts"><summary>More options (filled in from your planner)</summary>
+            <fieldset class="full"><legend>Which meals?</legend><div class="checks"><label><input type="checkbox" name="meals" value="breakfast" checked>Breakfast</label><label><input type="checkbox" name="meals" value="lunch" checked>Lunch</label><label><input type="checkbox" name="meals" value="dinner" checked>Dinner</label></div></fieldset>
+            <div class="grid">
+              <label>Time to prepare<select name="time"><option value="Up to 15 minutes">Up to 15 minutes</option><option value="Up to 30 minutes" selected>Up to 30 minutes</option><option value="Flexible">Flexible</option></select></label>
+              <label>What can you cook with?<input name="appliances" maxlength="300" placeholder="e.g. rice cooker, microwave"></label>
+              <label>Food allergies<input name="allergies" maxlength="300" placeholder="e.g. peanuts, shellfish"></label>
+              <label>Foods you'd rather skip<input name="dislikes" maxlength="300" placeholder="e.g. cilantro, beef"></label>
+              <label class="full">Ingredients you already have <span>optional</span><input name="pantry" maxlength="400" placeholder="e.g. rice, eggs, soy sauce"></label>
+            </div>
+          </details>
+          <label class="inline-check"><input type="checkbox" name="use_favs" checked>Lean towards my favorite dishes</label>
+          <div class="tool-actions"><button class="btn" type="submit" id="monthGo">Build my month</button></div>
+          <p class="note">Builds four weeks at once and can take about a minute. Prices are rough estimates, not live quotes.</p>
+          <p class="note">AI can make mistakes and can't promise a meal is allergen-free. Always read labels and ask shops about cross-contact.</p>
+          <div class="err" id="monthErr" role="alert" hidden></div>
+        </form>
+      </div>
+      <div id="monthOut" aria-live="polite"></div>
     </div>
 
     <div class="tool-panel" id="panelFavs" role="tabpanel" aria-labelledby="tabFavs" hidden>
@@ -1012,6 +1050,14 @@ Object.assign(TEXT["Tiếng Việt"],{"Your budget": "Ngân sách của bạn", 
 Object.assign(TEXT["中文（繁體）"],{"Your budget": "你的預算", "Change budget": "修改預算", "Set a budget": "設定預算", "Not set": "未設定", "Within your budget": "在預算內"});
 Object.assign(TEXT.Français,{"Your budget": "Votre budget", "Change budget": "Modifier le budget", "Set a budget": "Définir un budget", "Not set": "Non défini", "Within your budget": "Dans votre budget"});
 Object.assign(TEXT.Español,{"Your budget": "Tu presupuesto", "Change budget": "Cambiar presupuesto", "Set a budget": "Fijar presupuesto", "Not set": "Sin definir", "Within your budget": "Dentro de tu presupuesto"});
+Object.assign(TEXT["Tiếng Việt"],{"Monthly plan": "Kế hoạch cả tháng", "Plan your whole month": "Lên thực đơn cả tháng", "Pick what matters most. We do the rest: four weeks of meals with a shopping list for each week.": "Chọn điều bạn quan tâm nhất, phần còn lại để chúng tôi lo: bốn tuần thực đơn, mỗi tuần có danh sách mua sắm riêng.", "What matters most?": "Bạn quan tâm điều gì nhất?", "Balanced": "Cân bằng", "A bit of everything": "Một chút của mọi thứ", "Healthy and light": "Lành mạnh, nhẹ bụng", "More vegetables, less oil": "Nhiều rau, ít dầu", "Filling": "Ăn no", "Hearty meals that keep you full": "Bữa đầy đặn, no lâu", "Cheapest": "Rẻ nhất", "The lowest cost that still feels like a meal": "Chi phí thấp nhất mà vẫn là một bữa ăn đúng nghĩa", "Quick and easy": "Nhanh và dễ", "15 minutes or less": "Tối đa 15 phút", "drag to set, in TWD": "kéo để chọn, bằng Đài tệ", "Anything else we should know?": "Còn điều gì bạn muốn nói thêm?", "e.g. gym three days a week, I get bored of rice": "ví dụ: tập gym 3 buổi/tuần, tôi chán ăn cơm", "More options (filled in from your planner)": "Tùy chọn thêm (lấy sẵn từ phần lên thực đơn)", "Build my month": "Tạo thực đơn cả tháng", "Builds four weeks at once and can take about a minute. Prices are rough estimates, not live quotes.": "Tạo bốn tuần cùng lúc, có thể mất khoảng một phút. Giá chỉ là ước tính, không phải báo giá trực tiếp.", "Week {n}": "Tuần {n}", "Building this week…": "Đang tạo tuần này…", "This week could not be built.": "Chưa tạo được tuần này.", "Try again": "Thử lại", "Estimated total for the month": "Tổng chi phí ước tính cả tháng", "Average per day": "Trung bình mỗi ngày", "Open each week to see its days and its own shopping list.": "Mở từng tuần để xem các ngày và danh sách mua sắm riêng.", "Drag to set your budget": "Kéo để chọn ngân sách"});
+Object.assign(TEXT["中文（繁體）"],{"Monthly plan": "整月計畫", "Plan your whole month": "規劃整個月的餐點", "Pick what matters most. We do the rest: four weeks of meals with a shopping list for each week.": "選出你最在意的重點，其餘交給我們：四週的餐點，每週附上購物清單。", "What matters most?": "你最在意什麼？", "Balanced": "均衡", "A bit of everything": "什麼都吃一點", "Healthy and light": "健康清爽", "More vegetables, less oil": "多蔬菜、少油", "Filling": "吃得飽", "Hearty meals that keep you full": "份量足、不容易餓", "Cheapest": "最省錢", "The lowest cost that still feels like a meal": "最低花費，但仍是像樣的一餐", "Quick and easy": "快速簡單", "15 minutes or less": "15 分鐘內完成", "drag to set, in TWD": "拖曳設定，單位為新台幣", "Anything else we should know?": "還有什麼想告訴我們的嗎？", "e.g. gym three days a week, I get bored of rice": "例如：每週健身三天、吃膩白飯", "More options (filled in from your planner)": "更多選項（已從規劃表帶入）", "Build my month": "建立整月計畫", "Builds four weeks at once and can take about a minute. Prices are rough estimates, not live quotes.": "一次建立四週，可能需要約一分鐘。價格僅為粗略估計，並非即時報價。", "Week {n}": "第 {n} 週", "Building this week…": "正在建立這一週…", "This week could not be built.": "這一週無法建立。", "Try again": "再試一次", "Estimated total for the month": "整月估計總花費", "Average per day": "平均每天", "Open each week to see its days and its own shopping list.": "展開每一週即可查看每天的餐點與該週的購物清單。", "Drag to set your budget": "拖曳設定預算"});
+Object.assign(TEXT.Français,{"Monthly plan": "Plan du mois", "Plan your whole month": "Planifiez tout votre mois", "Pick what matters most. We do the rest: four weeks of meals with a shopping list for each week.": "Choisissez ce qui compte le plus, on s'occupe du reste : quatre semaines de repas avec une liste de courses par semaine.", "What matters most?": "Qu'est-ce qui compte le plus ?", "Balanced": "Équilibré", "A bit of everything": "Un peu de tout", "Healthy and light": "Sain et léger", "More vegetables, less oil": "Plus de légumes, moins d'huile", "Filling": "Rassasiant", "Hearty meals that keep you full": "Des repas copieux qui calent", "Cheapest": "Le moins cher", "The lowest cost that still feels like a meal": "Le coût le plus bas pour un vrai repas", "Quick and easy": "Rapide et facile", "15 minutes or less": "15 minutes maximum", "drag to set, in TWD": "faites glisser, en TWD", "Anything else we should know?": "Autre chose à nous dire ?", "e.g. gym three days a week, I get bored of rice": "ex. : sport trois fois par semaine, je me lasse du riz", "More options (filled in from your planner)": "Plus d'options (reprises de votre planificateur)", "Build my month": "Créer mon mois", "Builds four weeks at once and can take about a minute. Prices are rough estimates, not live quotes.": "Crée quatre semaines d'un coup, environ une minute. Les prix sont des estimations, pas des devis en direct.", "Week {n}": "Semaine {n}", "Building this week…": "Création de cette semaine…", "This week could not be built.": "Cette semaine n'a pas pu être créée.", "Try again": "Réessayer", "Estimated total for the month": "Total estimé pour le mois", "Average per day": "Moyenne par jour", "Open each week to see its days and its own shopping list.": "Ouvrez chaque semaine pour voir ses jours et sa liste de courses.", "Drag to set your budget": "Faites glisser pour fixer votre budget"});
+Object.assign(TEXT.Español,{"Monthly plan": "Plan del mes", "Plan your whole month": "Planifica todo tu mes", "Pick what matters most. We do the rest: four weeks of meals with a shopping list for each week.": "Elige lo que más te importa y nosotros hacemos el resto: cuatro semanas de comidas con una lista de compras por semana.", "What matters most?": "¿Qué es lo más importante?", "Balanced": "Equilibrado", "A bit of everything": "Un poco de todo", "Healthy and light": "Sano y ligero", "More vegetables, less oil": "Más verduras, menos aceite", "Filling": "Que sacie", "Hearty meals that keep you full": "Comidas abundantes que sacian", "Cheapest": "Lo más barato", "The lowest cost that still feels like a meal": "El menor costo que siga siendo una comida de verdad", "Quick and easy": "Rápido y fácil", "15 minutes or less": "15 minutos o menos", "drag to set, in TWD": "arrastra para fijar, en TWD", "Anything else we should know?": "¿Algo más que debamos saber?", "e.g. gym three days a week, I get bored of rice": "p. ej., gimnasio tres días a la semana, me aburre el arroz", "More options (filled in from your planner)": "Más opciones (tomadas de tu planificador)", "Build my month": "Crear mi mes", "Builds four weeks at once and can take about a minute. Prices are rough estimates, not live quotes.": "Crea cuatro semanas a la vez y puede tardar un minuto. Los precios son estimaciones, no cotizaciones en vivo.", "Week {n}": "Semana {n}", "Building this week…": "Creando esta semana…", "This week could not be built.": "No se pudo crear esta semana.", "Try again": "Reintentar", "Estimated total for the month": "Total estimado del mes", "Average per day": "Promedio por día", "Open each week to see its days and its own shopping list.": "Abre cada semana para ver sus días y su lista de compras.", "Drag to set your budget": "Arrastra para fijar tu presupuesto"});
+Object.assign(TEXT["Tiếng Việt"],{"Week 1": "Tuần 1", "Week 2": "Tuần 2", "Week 3": "Tuần 3", "Week 4": "Tuần 4"});
+Object.assign(TEXT["中文（繁體）"],{"Week 1": "第 1 週", "Week 2": "第 2 週", "Week 3": "第 3 週", "Week 4": "第 4 週"});
+Object.assign(TEXT.Français,{"Week 1": "Semaine 1", "Week 2": "Semaine 2", "Week 3": "Semaine 3", "Week 4": "Semaine 4"});
+Object.assign(TEXT.Español,{"Week 1": "Semana 1", "Week 2": "Semana 2", "Week 3": "Semana 3", "Week 4": "Semana 4"});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1151,7 +1197,9 @@ document.addEventListener("change",e=>{if(e.target.id!=="siteLanguage")return;se
 function applyBudget(n,type){profile.budget=n>0?String(n):"";profile.budget_type=type;if(plan)plan.budget_note="";try{const fm=$("form"),bi=fm.querySelector('[name="budget"]');if(bi)bi.value=profile.budget;const r=fm.querySelector('[name="budget_type"][value="'+type+'"]');if(r)r.checked=true}catch{}try{if(currentPlanSavedId){const ms=readSavedMenus(),sv=ms.find(x=>x.id===currentPlanSavedId);if(sv){sv.profile=Object.assign({},sv.profile||{},{budget:profile.budget,budget_type:type});sv.plan.budget_note="";writeSavedMenus(ms)}}}catch{}render(plan)}
 function budgetRow(){const row=el("div","bn-budget"),lim=Number(profile.budget)>0?Number(profile.budget):0,per=profile.budget_type==="per meal"?"per meal":"per day";
   const show=()=>{row.replaceChildren(el("span","bn-label",tr("Your budget")),el("strong","",lim?"NT$"+lim:tr("Not set")));if(lim)row.append(el("span","bn-per",tr(per==="per meal"?"Per meal":"Per day")));const b=el("button","edit-budget",tr(lim?"Change budget":"Set a budget"));b.type="button";b.onclick=edit;row.append(b)};
-  const edit=()=>{const f=el("form","budget-edit"),inp=document.createElement("input");inp.type="number";inp.min="0";inp.max="99999";inp.step="1";inp.inputMode="numeric";inp.value=lim||"";inp.placeholder="250";inp.setAttribute("aria-label",tr("Food budget"));const sel=document.createElement("select");sel.setAttribute("aria-label",tr("That budget is"));[["per day","Per day"],["per meal","Per meal"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=tr(l);sel.append(o)});sel.value=per;const ok=el("button","btn sm",tr("Save")),no=el("button","btn sm",tr("Cancel"));ok.type="submit";no.type="button";f.append(el("span","","NT$"),inp,sel,ok,no);f.onsubmit=e=>{e.preventDefault();const n=Math.round(Number(inp.value));if(inp.value!==""&&!(n>=0&&n<=99999))return;applyBudget(n>0?n:0,sel.value)};no.onclick=show;row.replaceChildren(f);inp.focus()};
+  const edit=()=>{const f=el("form","budget-edit"),inp=document.createElement("input"),sel=document.createElement("select"),rd=el("strong","bn-read","");inp.type="range";inp.min="0";inp.className="budget-slider";inp.setAttribute("aria-label",tr("Drag to set your budget"));sel.setAttribute("aria-label",tr("That budget is"));[["per day","Per day"],["per meal","Per meal"]].forEach(([v,l])=>{const o=document.createElement("option");o.value=v;o.textContent=tr(l);sel.append(o)});sel.value=per;
+    const fit=()=>{const pm=sel.value==="per meal";inp.max=pm?250:600;inp.step=pm?5:10;inp.value=Math.min(Number(inp.value)||0,Number(inp.max));rd.textContent=Number(inp.value)>0?"NT$"+inp.value:tr("Not set")};inp.value=lim;fit();inp.oninput=fit;sel.onchange=fit;
+    const ok=el("button","btn sm",tr("Save")),no=el("button","btn sm",tr("Cancel"));ok.type="submit";no.type="button";f.append(rd,inp,sel,ok,no);f.onsubmit=e=>{e.preventDefault();const n=Math.round(Number(inp.value));applyBudget(n>0?n:0,sel.value)};no.onclick=show;row.replaceChildren(f);inp.focus()};
   show();return row}
 function parseCostRange(value){const nums=String(value||"").match(/\d+/g)?.map(Number)||[];if(!nums.length)return null;return nums.length===1?[nums[0],nums[0]]:[Math.min(...nums),Math.max(...nums)];}
 
@@ -1380,7 +1428,7 @@ function toolActions(plan,withPrint){
   if(withPrint){const pr=el("button","btn alt sm",tr("Print or save as PDF"));pr.type="button";pr.addEventListener("click",()=>{document.querySelectorAll(".day-meal").forEach(d=>{d.open=true});document.body.classList.add("print-week");setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove("print-week"),600)},400)});row.append(pr)}
   return row;
 }
-function renderTools(out,plan,mode,budget){
+function renderTools(out,plan,mode,budget,noScroll){
   out.replaceChildren();
   const days=plan.days||[];
   if(plan.intro)out.append(el("p","tool-intro",plan.intro));
@@ -1409,12 +1457,12 @@ function renderTools(out,plan,mode,budget){
   if((plan.tips||[]).length){const t=el("div","card tool-tips");t.append(el("h3","",tr("Smart tips")));const ul=el("ul");plan.tips.slice(0,3).forEach(x=>ul.append(el("li","",x)));t.append(ul);side.append(t)}
   out.append(side,toolActions(plan,true));
   out.append(el("p","note",tr("All prices are rough retail estimates, not live quotes. Check the local shop.")));
-  out.scrollIntoView({behavior:"smooth",block:"start"});
+  if(!noScroll)out.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function selectedMeals(form){return new FormData(form).getAll("meals").join(", ")}
 function prefillTools(){
   if(typeof applyShared==="function")applyShared();
-  [["#fridgeForm","#weekForm"]].flat().forEach(sel=>{
+  [["#fridgeForm","#weekForm","#monthForm"]].flat().forEach(sel=>{
     const f=document.querySelector(sel);if(!f||typeof profile!=="object")return;
     ["allergies","dislikes","appliances"].forEach(k=>{const i=f.elements[k];if(i&&!i.value&&profile[k])i.value=profile[k]});
   });
@@ -1422,7 +1470,7 @@ function prefillTools(){
 /* shared data: allergies, dislikes, pantry, budget, time and appliances are entered once and follow you between the planner and the kitchen tools */
 const SHARED_KEY="campusPlate.shared.v1",SHARED_NAMES=["allergies","dislikes","pantry","budget","time","region"];let shared={};
 try{shared=JSON.parse(localStorage.getItem(SHARED_KEY)||"{}")||{}}catch{}
-const sharedForms=()=>["#form","#fridgeForm","#weekForm"].map(x=>document.querySelector(x)).filter(Boolean);
+const sharedForms=()=>["#form","#fridgeForm","#weekForm","#monthForm"].map(x=>document.querySelector(x)).filter(Boolean);
 function saveShared(){try{localStorage.setItem(SHARED_KEY,JSON.stringify(shared))}catch{}}
 function applyShared(except){sharedForms().forEach(f=>{if(f===except)return;SHARED_NAMES.forEach(k=>{const i=f.elements[k];if(!i||shared[k]===undefined||i.value===shared[k])return;if(i.tagName==="SELECT"&&![...i.options].some(o=>o.value===shared[k]))return;i.value=shared[k]});if(shared.appliances===undefined)return;if(f.id==="form"){const list=shared.appliances.split(",").map(x=>x.trim().toLowerCase());document.querySelectorAll('#form [name="appliances"]').forEach(c=>{c.checked=list.includes(c.value.toLowerCase())})}else if(f.elements.appliances)f.elements.appliances.value=shared.appliances})}
 function pullMain(){const f=$("form");SHARED_NAMES.forEach(k=>{if(f.elements[k])shared[k]=f.elements[k].value});shared.appliances=[...f.querySelectorAll('[name="appliances"]:checked')].map(c=>c.value).join(", ");saveShared();applyShared(f)}
@@ -1445,9 +1493,41 @@ async function runTool(form,mode,goBtn,errBox,out,extra){
 }
 $("fridgeForm").addEventListener("submit",e=>{e.preventDefault();runTool(e.target,"fridge",$("fridgeGo"),$("fridgeErr"),$("fridgeOut"))});
 $("weekForm").addEventListener("submit",e=>{e.preventDefault();runTool(e.target,"week",$("weekGo"),$("weekErr"),$("weekOut"),fd=>({favorites:fd.get("use_favs")?readFavs().slice(0,10).map(f=>f.name).join(", "):""}))});
+
+/* ---- monthly plan: four weekly requests, shown as they arrive ---- */
+function weekTotals(plan,budget){let lo=0,hi=0,over=false,ok=true;(plan.days||[]).forEach(d=>{let dl=0,dh=0;(d.meals||[]).forEach(m=>{const r=costRange(m.approx_cost_twd);if(r){dl+=r[0];dh+=r[1]}else ok=false});lo+=dl;hi+=dh;if(budget>0&&dh>budget)over=true});return {lo,hi,over,ok:ok&&hi>0,days:(plan.days||[]).length}}
+async function runMonth(form){
+  const goBtn=$("monthGo"),errBox=$("monthErr"),out=$("monthOut");errBox.hidden=true;
+  const fd=new FormData(form),base=Object.fromEntries(fd);base.meals=selectedMeals(form);base.lang=toolLang();base.mode="week";base.days=7;base.weeks=4;
+  if(!base.meals){errBox.textContent=tr("Choose at least one meal to get ideas for.");errBox.hidden=false;return}
+  base.favorites=fd.get("use_favs")?readFavs().slice(0,10).map(f=>f.name).join(", "):"";
+  const budget=Number(base.budget)||0;goBtn.disabled=true;const old=goBtn.textContent;goBtn.textContent=tr("Cooking up ideas…");
+  out.replaceChildren();const sum=el("div","card tool-summary month-summary"),wrap=el("div","month-weeks");out.append(sum,wrap);
+  const results=[null,null,null,null],rows=[1,2,3,4].map(n=>{const d=el("details","card month-week"),s=el("summary","",""),body=el("div","month-body");d.open=n===1;d.append(s,body);wrap.append(d);return {d,s,body}});
+  const head=(n,extra)=>{const h=rows[n-1].s;h.replaceChildren(el("span","",tr("Week "+n)));if(extra)h.append(el("b","",extra))};
+  const refresh=()=>{const done=results.filter(Boolean);sum.replaceChildren();if(!done.length){sum.append(el("p","bn-small",tr("Building your plan. This can take up to a minute…")));return}
+    let lo=0,hi=0,days=0,over=false,ok=true;done.forEach(p=>{const t=weekTotals(p,budget);if(!t.ok)ok=false;lo+=t.lo;hi+=t.hi;days+=t.days;over=over||t.over});
+    if(ok){const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for the month")+(done.length<4?" ("+done.length+"/4)":"")),el("strong","bn-amount","NT$"+lo+"–"+hi));sum.append(st);
+      if(days){const row=el("div","bn-row");row.append(el("span","",tr("Average per day")),el("b","","NT$"+Math.round(lo/days)+"–"+Math.round(hi/days)));sum.append(row)}
+      if(budget>0)sum.append(el("p","bn-small",over?"⚠ "+tr("Some days may go over your daily budget."):"✓ "+tr("Every day fits your daily budget (upper estimate).")))}
+    sum.append(el("p","bn-small",tr("Open each week to see its days and its own shopping list.")))};
+  const one=async n=>{const r=rows[n-1];head(n);r.body.replaceChildren(el("div","tool-loading",tr("Building this week…")));
+    try{const plan=(await api("/api/week",Object.assign({},base,{week_no:n}))).plan;results[n-1]=plan;renderTools(r.body,plan,"week",budget,true);const t=weekTotals(plan,budget);head(n,t.ok?"NT$"+t.lo+"–"+t.hi:"")}
+    catch(x){const box=el("div","card tool-error");box.append(el("p","",tr("This week could not be built.")+" "+(x&&x.message?x.message:"")));const b=el("button","btn sm",tr("Try again"));b.type="button";b.onclick=async()=>{await one(n);refresh()};box.append(b);r.body.replaceChildren(box);r.d.open=true}
+    refresh()};
+  refresh();await Promise.all([1,2,3,4].map(one));goBtn.disabled=false;goBtn.textContent=old;
+  out.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("monthForm").addEventListener("submit",e=>{e.preventDefault();runMonth(e.target)});
+
+/* ---- budget sliders: drag to set; the number box stays for exact amounts ---- */
+function enhanceBudget(){document.querySelectorAll('input[name="budget"]').forEach(inp=>{if(inp.dataset.slider)return;inp.dataset.slider="1";const sl=document.createElement("input");sl.type="range";sl.className="budget-slider";sl.min="0";sl.max="600";sl.step="10";sl.value=Number(inp.value)||0;sl.setAttribute("aria-label",tr("Drag to set your budget"));sl.addEventListener("input",()=>{inp.value=Number(sl.value)>0?sl.value:"";inp.dispatchEvent(new Event("input",{bubbles:true}))});inp.after(sl)})}
+function syncSliders(){document.querySelectorAll("input.budget-slider").forEach(sl=>{const inp=sl.previousElementSibling;if(!inp||inp.name!=="budget")return;const fm=inp.form,per=!!(fm&&fm.querySelector('[name="budget_type"]:checked')&&fm.querySelector('[name="budget_type"]:checked').value==="per meal"),max=per?250:600;if(Number(sl.max)!==max){sl.max=max;sl.step=per?5:10}const v=Math.min(Number(inp.value)||0,max);if(Number(sl.value)!==v)sl.value=v})}
+enhanceBudget();syncSliders();
+["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
 function showTool(name){
   document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{const on=t.dataset.tool===name;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
-  ["fridge","week","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});
+  ["fridge","week","month","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});
   if(name!=="favs")prefillTools();else renderFavs();
 }
 document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{t.addEventListener("click",()=>showTool(t.dataset.tool));t.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const tabs=[...document.querySelectorAll(".tool-tabs [role=tab]")],i=tabs.indexOf(t),n=tabs[(i+(e.key==="ArrowRight"?1:tabs.length-1))%tabs.length];n.focus();showTool(n.dataset.tool)})});
