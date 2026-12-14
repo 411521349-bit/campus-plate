@@ -651,7 +651,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px soli
 .meal .meal-visual.fallback .meal-ingredients-art{font-size:clamp(36px,4.2vw,50px);gap:8px}
 @media(max-width:560px){.meal .meal-visual.fallback{height:130px!important}}
 .tutorial.steps:before{display:none}.tutorial .step:nth-child(4) .step-art{background:#fff4cf}.tutorial .step:nth-child(5) .step-art{background:#e4f6eb}.tutorial .step:nth-child(6) .step-art{background:#ffebe4}
-.shop-pack{display:block;margin:-4px 0 6px 38px;font-size:12px;opacity:.7}
+.shop li:has(.shop-pack){height:auto;flex-direction:column;align-items:stretch;justify-content:center;padding:7px 0 8px}.shop-pack{display:block;margin:3px 0 0 34px;font-size:12px;line-height:1.3;font-weight:500;color:#5a5320}
 .price-ref{margin-top:10px;font-size:13px}
 .budget-slider{display:block;width:100%;margin-top:8px;accent-color:#17332a;min-height:28px;cursor:pointer}.budget-edit .budget-slider{width:min(260px,100%);margin:0}.bn-read{min-width:72px}.bn-basis{margin:10px 0 0;font-size:13px;color:#53675e}#shopTotal small{display:block;margin-top:4px;font-size:12px;font-weight:600;opacity:.8}
 .price-ref summary{cursor:pointer;font-weight:700;color:#17332a}
@@ -1222,7 +1222,7 @@ function render(p) {
   });
   const ul = $("shop"); ul.replaceChildren();
   {const items=shopItems(p),grouped=items.some(x=>x.category);let lo=0,hi=0,priced=0,packSum=0;
-  const addItem=(x)=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",updateShopProgress);const qp=String(x.quantity||"").split(" · "),use=qp[0],packTxt=qp.slice(1).join(" · ");const packView=shopMode==="pack"&&packTxt&&x.pack;lb.append(cb,el("span","box"),el("i","",packView?x.item+" · "+packTxt:(use&&packTxt?x.item+" · "+use:(x.quantity?x.item+" · "+x.quantity:x.item))));const r=parseCostRange(x.price);if(r){priced++;lo+=r[0];hi+=r[1];packSum+=x.pack?Number(x.pack):r[1];lb.append(el("u","",packView?"NT$"+x.pack:"NT$"+(r[0]===r[1]?r[0]:r[0]+"–"+r[1])))}li.append(lb);if(packTxt&&x.pack)li.append(el("small","shop-pack",packView?tr("You use")+" "+use+" ≈ NT$"+(r?(r[0]===r[1]?r[0]:r[0]+"–"+r[1]):"?"):packTxt+" = NT$"+x.pack+" "+tr("at the shop")));ul.append(li)};
+  const addItem=(x)=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",updateShopProgress);const qp=String(x.quantity||"").split(" · "),use=qp[0],packTxt=qp.slice(1).join(" · ");const packView=shopMode==="pack"&&packTxt&&x.pack;lb.append(cb,el("span","box"),el("i","",packView?x.item+" · "+packTxt:(use&&packTxt?x.item+" · "+use:(x.quantity?x.item+" · "+x.quantity:x.item))));const r=parseCostRange(x.price);if(r){priced++;lo+=r[0];hi+=r[1];packSum+=x.pack?Number(x.pack):r[1];lb.append(el("u","",packView?"NT$"+x.pack:"NT$"+(r[0]===r[1]?r[0]:r[0]+"–"+r[1])))}li.append(lb);if(packTxt&&x.pack)li.append(el("small","shop-pack",packView?tr("You use")+" "+use+" ≈ NT$"+(r?(r[0]===r[1]?r[0]:r[0]+"–"+r[1]):"?"):packTxt+" · NT$"+x.pack));ul.append(li)};
   if(grouped){SHOP_CATS.forEach(([key,label])=>{const g=items.filter(x=>(x.category||"other")===key||(key==="other"&&!SHOP_CATS.some(c=>c[0]===x.category)));if(!g.length)return;ul.append(el("li","cat",tr(label)));g.forEach(addItem)})}else items.forEach(addItem);
   if(!items.length){ul.append(el("li","empty",tr("Nothing to buy. Your pantry covers it, or create a new menu.")))}
   const hasPack=items.some(x=>x.pack),sm=$("shopMode");sm.hidden=!hasPack;sm.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===(hasPack?shopMode:"use"))));const tot=$("shopTotal");tot.hidden=!priced;if(priced&&hasPack&&shopMode==="pack")tot.textContent=packText(packSum);else if(priced)tot.textContent=tr("Estimated total")+": NT$"+(lo===hi?lo:lo+"–"+hi)+" · "+tr("rough estimates");const pk=p.price_basis&&p.price_basis.pack_total;if(priced&&pk&&pk>hi)tot.append(el("small","",packText(pk)))}
@@ -1372,7 +1372,7 @@ function makeNote(items,title,detail){
     if(det){det.forEach(x=>{const qp=String(x.quantity||"").split(" · "),use=qp[0],pk=qp.slice(1).join(" · "),pv=shopMode==="pack"&&pk&&x.pack_price_twd,p1=Number(x.price_twd)||0;use$+=p1;pack$+=x.pack_price_twd?Number(x.pack_price_twd):p1;
       const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);
       lb.append(cb,el("span","box"),el("i","",pv?x.item+" · "+pk:x.item+" · "+use),el("u","","NT$"+(pv?x.pack_price_twd:p1)));li.append(lb);
-      if(pk&&x.pack_price_twd)li.append(el("small","shop-pack",pv?tr("You use")+" "+use+" ≈ NT$"+p1:pk+" = NT$"+x.pack_price_twd+" "+tr("at the shop")));ul.append(li)})}
+      if(pk&&x.pack_price_twd)li.append(el("small","shop-pack",pv?tr("You use")+" "+use+" ≈ NT$"+p1:pk+" · NT$"+x.pack_price_twd));ul.append(li)})}
     else(items||[]).forEach(x=>{const li=el("li"),lb=el("label"),cb=el("input");cb.type="checkbox";cb.addEventListener("change",upd);lb.append(cb,el("span","box"),el("i","",x));li.append(lb);ul.append(li)});
     mode.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===shopMode)));
     tot.hidden=!hasPack||!(use$>0);if(hasPack)tot.textContent=shopMode==="pack"?packText(pack$):tr("Estimated total")+": NT$"+use$+" · "+tr("rough estimates");
