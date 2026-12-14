@@ -33,8 +33,8 @@ export const INGREDIENTS=[
   {"id":"banana","en":"Banana","zh":"香蕉","cat":"Fruits","pack":1000,"liq":false,"pack_price":79,"unit_price":79.0,"status":"verified","store":"PX Mart","date":"2026-10","product":"香蕉(產銷履歷) 1000g"},
   {"id":"apple","en":"Apple","zh":"蘋果","cat":"Fruits","pack":135,"liq":false,"pack_price":15,"unit_price":111.1,"status":"verified","store":"PX Mart","date":"2026-09","product":"紐西蘭PINK LADY蘋果 約135g/粒 (單粒15)"},
   {"id":"white_rice","en":"White rice","zh":"白米","cat":"Staples","pack":2200,"liq":false,"pack_price":299,"unit_price":135.9,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"天生好米履歷鷺巡一等白米2.2kg"},
-  {"id":"brown_rice","en":"Brown rice","zh":"糙米","cat":"Staples","pack":2000.0,"liq":false,"pack_price":140,"unit_price":70,"status":"estimate","store":"PX Mart","date":null,"product":"台灣糙米 2kg"},
-  {"id":"pasta","en":"Pasta","zh":"義大利麵","cat":"Staples","pack":500.0,"liq":false,"pack_price":35,"unit_price":70,"status":"estimate","store":"Carrefour","date":null,"product":"百味來直麵 500g"},
+  {"id":"brown_rice","en":"Brown rice","zh":"糙米","cat":"Staples","pack":2000,"liq":false,"pack_price":199,"unit_price":99.5,"status":"verified","store":"PX Mart","date":"2026","product":"皇家穀堡花東鮮切胚芽糙米 2kg (原價199)"},
+  {"id":"pasta","en":"Pasta","zh":"義大利麵","cat":"Staples","pack":500,"liq":false,"pack_price":108,"unit_price":216.0,"status":"verified","store":"PX Mart","date":"2026","product":"百味來義大利直麵N.5 500g"},
   {"id":"oats","en":"Oats","zh":"燕麥","cat":"Staples","pack":800,"liq":false,"pack_price":149,"unit_price":186.2,"status":"verified","store":"PX Mart","date":"2026-11","product":"桂格原味大燕麥片 800g (原價149)"},
   {"id":"bread","en":"Bread","zh":"吐司","cat":"Staples","pack":850,"liq":false,"pack_price":45,"unit_price":52.9,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"白吐司（條） 850g"},
   {"id":"milk","en":"Milk","zh":"牛奶","cat":"Dairy & Eggs","pack":936,"liq":true,"pack_price":89,"unit_price":95.1,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"萬丹酪農戶限定鮮乳936ml"},
@@ -42,8 +42,8 @@ export const INGREDIENTS=[
   {"id":"cooking_oil","en":"Cooking oil","zh":"食用油","cat":"Other","pack":1000,"liq":true,"pack_price":135,"unit_price":135.0,"status":"verified","store":"PX Mart","date":"2026-12","product":"得意的一天100%純葵花油 1L"},
   {"id":"olive_oil","en":"Olive oil","zh":"橄欖油","cat":"Other","pack":500,"liq":true,"pack_price":339,"unit_price":678.0,"status":"verified","store":"PX Mart","date":"2026","product":"得意的一天頂級初榨橄欖油 500ml (原價339)"},
   {"id":"soy_sauce","en":"Soy sauce","zh":"醬油","cat":"Other","pack":1500,"liq":true,"pack_price":99,"unit_price":66.0,"promo":true,"status":"verified","store":"PX Mart","date":"2026","product":"金蘭自然甘甜醬油 1500ml"},
-  {"id":"garlic","en":"Garlic","zh":"大蒜","cat":"Other","pack":300.0,"liq":false,"pack_price":60,"unit_price":200,"status":"estimate","store":"PX Mart","date":null,"product":"雲林蒜頭 300g"},
-  {"id":"ginger","en":"Ginger","zh":"薑","cat":"Other","pack":250.0,"liq":false,"pack_price":40,"unit_price":160,"status":"estimate","store":"PX Mart","date":null,"product":"老薑/嫩薑 250g"},
+  {"id":"garlic","en":"Garlic","zh":"大蒜","cat":"Other","pack":300,"liq":false,"pack_price":99,"unit_price":330.0,"status":"verified","store":"PX Mart","date":"2026","product":"蒜球(產銷履歷) 約300g"},
+  {"id":"ginger","en":"Ginger","zh":"薑","cat":"Other","pack":300,"liq":false,"pack_price":59,"unit_price":196.7,"status":"verified","store":"Carrefour","date":"2025","product":"履歷老薑 約300g"},
   {"id":"eggs","en":"Eggs","zh":"雞蛋","cat":"Dairy & Eggs","pack":630,"liq":false,"pack_price":104,"unit_price":165.1,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"味全木崗高品質雞蛋 10入"}
 ];
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
