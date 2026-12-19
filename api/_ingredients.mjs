@@ -141,3 +141,11 @@ export function enrichWeek(plan,{region=null,minPortions=false}={}){
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
+
+// Re-price the shopping list of a plan whose meals already carry items (after one meal of a weekly plan is replaced). No AI call.
+export function repriceLists(rawLists,{region=null}={}){
+  const f=region?.factor||1,lists=(Array.isArray(rawLists)?rawLists:[]).slice(0,21).map(cleanItems).filter(l=>l.length);
+  if(!lists.length)return null;
+  const sh=shoppingFrom(lists,f);
+  return {shopping:sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd),shopping_items:sh.list,price_basis:basis(lists,region,sh.packTotal)};
+}
