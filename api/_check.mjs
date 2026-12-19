@@ -1,0 +1,88 @@
+// Server-side meal check. The AI is told the rules; this code checks the answer against them
+// (complete meals, real portions, no repeats, allergies and dislikes) so a bad answer can be retried or flagged.
+import {INGREDIENTS,cleanItems} from './_ingredients.mjs';
+const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
+const MIN_G={breakfast:200,lunch:350,dinner:350};
+const CJK=/[\u3400-\u9fff]/;
+const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// A keyword matches as a whole word in Latin scripts (Vietnamese diacritics included) and as a substring in Chinese.
+const wordRe=kw=>CJK.test(kw)?new RegExp(esc(kw),'giu'):new RegExp('(?<![\\p{L}\\p{N}])'+esc(kw)+'(?![\\p{L}\\p{N}])','giu');
+// "egg-free", "no peanuts", "without milk", "không trứng", "無蛋", "sin huevo" do not count as containing it.
+const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*free)|(?:(?:無|不含|免|不加|去)'+k+')','giu')};
+
+const ALLERGENS={
+ egg:{words:['egg','eggs','omelet','omelette','蛋','trứng','œuf','œufs','oeuf','oeufs','huevo','huevos'],ids:['eggs','eggs_premium','noodles_egg'],skip:['蛋白質','eggplant','eggplants']},
+ milk:{words:['milk','dairy','cheese','butter','cream','yogurt','yoghurt','whey','lactose','奶','乳','起司','優格','優酪','sữa','phô mai','lait','fromage','beurre','crème','yaourt','leche','queso','mantequilla','nata','yogur','lácteos'],ids:['milk','greek_yogurt'],
+  skip:['soy milk','soya milk','almond milk','oat milk','coconut milk','rice milk','coconut cream','peanut butter','lait de soja','lait de coco','leche de soja','leche de coco','sữa đậu nành','sữa hạt','sữa dừa','豆漿','豆奶','豆乳','椰奶','乳酸']},
+ soy:{words:['soy','soya','soybean','soybeans','tofu','edamame','miso','tempeh','soy sauce','黃豆','大豆','豆腐','豆漿','豆干','醬油','味噌','毛豆','豆皮','đậu nành','đậu phụ','đậu hũ','nước tương','xì dầu','tàu hũ','soja'],ids:['tofu','soy_milk','soy_sauce'],skip:[]},
+ wheat:{words:['wheat','gluten','flour','bread','toast','noodle','noodles','pasta','spaghetti','udon','ramen','dumpling','dumplings','bun','buns','soy sauce','seitan','couscous','barley','小麥','麩質','麵','吐司','饅頭','包子','醬油','餃子','lúa mì','bột mì','mì','bánh mì','nước tương','blé','farine','pain','pâtes','nouilles','trigo','harina','pan','fideos'],ids:['bread','pasta','noodles_egg','noodles_thin','soy_sauce'],
+  skip:['rice noodle','rice noodles','rice vermicelli','米粉','bún','pan-fried','pan fried','pan-seared','pan seared','pan-fry','pan fry']},
+ peanut:{words:['peanut','peanuts','groundnut','groundnuts','satay','花生','đậu phộng','cacahuète','cacahuètes','arachide','arachides','cacahuete','cacahuetes','maní'],ids:[],skip:[]},
+ tree_nut:{words:['nut','nuts','tree nut','tree nuts','almond','almonds','walnut','walnuts','cashew','cashews','pistachio','pistachios','hazelnut','hazelnuts','pecan','pecans','macadamia','堅果','杏仁','核桃','腰果','開心果','榛果','hạt điều','óc chó','hạnh nhân','hạt dẻ','noix','amande','amandes','noisette','noisettes','cajou','pistache','nuez','nueces','almendra','almendras','anacardo','anacardos','avellana','avellanas','pistacho','pistachos'],ids:[],skip:['noix de coco','coconut','nutmeg']},
+ fish:{words:['fish','salmon','tuna','cod','tilapia','mackerel','sardine','sardines','anchovy','anchovies','fish sauce','魚','鮭','鮪','鯛','鯖','cá','nước mắm','poisson','saumon','thon','cabillaud','pescado','salmón','atún','bacalao'],ids:['salmon','fish_fillet'],skip:['cá nhân','cá tính','魷魚','章魚','鱿鱼']},
+ shellfish:{words:['shellfish','shrimp','shrimps','prawn','prawns','crab','lobster','clam','clams','oyster','oysters','mussel','mussels','scallop','scallops','squid','octopus','蝦','蟹','貝','蛤','蚵','牡蠣','魷','章魚','tôm','cua','ghẹ','sò','hến','nghêu','hàu','mực','bạch tuộc','crevette','crevettes','crabe','homard','moule','moules','huître','huîtres','calmar','camarón','camarones','gamba','gambas','langostino','langostinos','cangrejo','mejillón','mejillones','almeja','almejas','ostra','ostras','calamar','calamares'],ids:['shrimp'],skip:[]},
+ sesame:{words:['sesame','tahini','芝麻','麻油','麻醬','mè','vừng','sésame','sésamo','ajonjolí'],ids:[],skip:[]}
+};
+// Words people use for a whole group in the allergies box.
+const GROUP_WORDS={fish:['seafood','海鮮','hải sản','fruits de mer','marisco','mariscos'],shellfish:['seafood','海鮮','hải sản','fruits de mer','marisco','mariscos','甲殼'],tree_nut:['hạt'],milk:['lactose']};
+const COMPILED=Object.fromEntries(Object.entries(ALLERGENS).map(([k,a])=>[k,{...a,re:a.words.map(w=>[wordRe(w),negRe(w)])}]));
+const has=(text,re)=>{re.lastIndex=0;return re.test(text)};
+function strip(text,a){let t=' '+text.toLowerCase()+' ';a.skip.forEach(s=>{t=t.split(s.toLowerCase()).join(' ')});a.re.forEach(([,neg])=>{t=t.replace(neg,' ')});return t}
+const terms=s=>String(s||'').toLowerCase().split(/[,，、;；/\n]|\s+(?:and|và|et|y|和)\s+/).map(x=>x.trim().replace(/^(?:no|avoid|không ăn|không|tránh|不吃|不要)\s+/,'')).filter(x=>x.length>=2&&x.length<=30);
+
+// Which allergens (and extra raw words) the student listed.
+export function parseAllergies(text){
+  const low=' '+String(text||'').toLowerCase()+' ',keys=new Set(),known=[];
+  for(const [k,a] of Object.entries(COMPILED)){if(a.re.some(([re])=>has(low,re))||(GROUP_WORDS[k]||[]).some(w=>has(low,wordRe(w))))keys.add(k)}
+  Object.values(GROUP_WORDS).flat().forEach(w=>known.push(w));Object.values(ALLERGENS).forEach(a=>a.words.forEach(w=>known.push(w)));
+  const custom=terms(text).filter(t=>!known.some(w=>t===w||has(' '+t+' ',wordRe(w))));
+  return {keys:[...keys],custom};
+}
+function mealText(m){
+  const items=(Array.isArray(m.items)?m.items:[]).map(i=>{const c=BY.get(i?.id);return c?c.en+' '+c.zh:String(i?.name||'')});
+  return [m.name,m.description,m.protein,m.vegetables,m.staple,m.preparation,m.how,...(Array.isArray(m.ingredients)?m.ingredients:[]),...(Array.isArray(m.steps)?m.steps:[]),...items].filter(Boolean).join(' \n ');
+}
+function allergyHits(m,parsed){
+  const text=mealText(m),ids=new Set((Array.isArray(m.items)?m.items:[]).map(i=>i?.id)),hits=[];
+  parsed.keys.forEach(k=>{const a=COMPILED[k];if(a.ids.some(id=>ids.has(id))){hits.push(k);return}const t=strip(text,a);if(a.re.some(([re])=>has(t,re)))hits.push(k)});
+  parsed.custom.forEach(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});if(has(t,wordRe(w)))hits.push(w)});
+  return hits;
+}
+function wordHits(m,list){const text=mealText(m);return list.filter(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});return has(t,wordRe(w))})}
+
+// What a named (non-catalog) item is, from its name.
+const KINDS={
+ protein:/chicken|pork|beef|lamb|mutton|duck|fish|salmon|tuna|cod|mackerel|tilapia|shrimp|prawn|squid|clam|oyster|crab|egg|tofu|tempeh|bean curd|edamame|beans?\b|lentil|chickpea|ham\b|bacon|sausage|meatball|雞|豬|牛|羊|鴨|魚|鮭|鮪|蝦|魷|蛤|蚵|蟹|蛋|豆腐|豆干|毛豆|香腸|火腿|thịt|gà|heo|lợn|bò|cá|tôm|mực|trứng|đậu phụ|đậu hũ|poulet|porc|bœuf|boeuf|poisson|crevette|œuf|oeuf|pollo|cerdo|ternera|pescado|camarón|gamba|huevo/i,
+ vegetables:/cabbage|bok choy|choy|greens|lettuce|spinach|kale|broccoli|cauliflower|carrot|tomato|cucumber|onion|scallion|leek|pepper|eggplant|zucchini|squash|pumpkin|mushroom|sprout|corn|peas\b|okra|celery|radish|daikon|bamboo|seaweed|kelp|asparagus|green bean|water spinach|菜|花椰|蘿蔔|番茄|黃瓜|洋蔥|蔥|椒|茄子|瓜|菇|豆芽|玉米|芹|筍|海帶|rau|cải|cà chua|cà rốt|dưa|hành|nấm|giá đỗ|légume|chou|épinard|tomate|carotte|champignon|verdura|espinaca|zanahoria|cebolla|seta/i,
+ staple:/rice|noodle|bread|toast|\bbuns?\b|pasta|spaghetti|udon|ramen|vermicelli|potato|oat|tortilla|wrap\b|dumpling|congee|porridge|bagel|飯|米|麵|粉|饅頭|包子|吐司|地瓜|馬鈴薯|燕麥|粥|cơm|gạo|mì|bún|phở|bánh mì|khoai|cháo|riz|pâtes|pain|nouilles|arroz|fideos|patata/i
+};
+function kinds(it){
+  const c=BY.get(it.id),out=new Set();
+  if(c){const k={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Staples:'staple'}[c.cat];if(k)out.add(k);if(c.id==='potato'||c.id==='sweet_potato')out.add('staple');return out}
+  for(const [k,re] of Object.entries(KINDS))if(re.test(String(it.name||'')))out.add(k);
+  return out;
+}
+const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+// Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
+export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid=''}={}){
+  const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
+  meals.forEach((m,i)=>{
+    const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items);
+    if(!items.length)codes.push('no_items');
+    else if(strict){
+      const k=new Set();items.forEach(it=>kinds(it).forEach(x=>k.add(x)));
+      if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('vegetables'))codes.push('no_vegetables');if(!k.has('staple'))codes.push('no_staple')}
+      else if(slot==='breakfast'&&(!k.has('protein')||items.length<2))codes.push('no_protein');
+      const g=items.reduce((a,x)=>a+x.g,0);if(g<0.6*(MIN_G[slot]||300))codes.push('too_small');
+    }
+    const n=norm(m?.name);if(n&&seen.has(n))codes.push('repeat');if(n)seen.add(n);
+    const ah=allergyHits(m||{},parsed),dh=wordHits(m||{},dis);if(ah.length)codes.push('allergy');if(dh.length)codes.push('dislike');
+    if(codes.length)out.push({index:i,codes,allergy:ah,dislike:dh});
+  });
+  return out;
+}
+const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',dislike:'contains something the student dislikes'};
+export function describe(meals,issues){return issues.map(x=>{const m=meals[x.index]||{};return `${m.meal||'meal'} "${m.name||''}" ${x.codes.map(c=>SAY[c]+(c==='allergy'?' ('+x.allergy.join(', ')+')':c==='dislike'?' ('+x.dislike.join(', ')+')':'')).join('; ')}`}).join(' | ')}
+export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?10:0)+x.codes.length,0);
+// Put the result on the meals so the page can show it.
+export function markMeals(meals,issues){meals.forEach(m=>{if(m){delete m.check;delete m.allergy_hits;delete m.dislike_hits}});issues.forEach(x=>{const m=meals[x.index];if(!m)return;m.check=x.codes;if(x.allergy.length)m.allergy_hits=x.allergy;if(x.dislike.length)m.dislike_hits=x.dislike});}

@@ -65,7 +65,13 @@ export const REGIONS=[
 ];
 export const regionById=id=>REGIONS.find(r=>r.id===String(id||'').toLowerCase().replace(/[^a-z_]/g,''))||null;
 const unitLabel=i=>i.liq?'L':'kg';
-export function catalogText(){return INGREDIENTS.map(i=>`${i.id}=${i.en} NT$${i.unit_price}/${unitLabel(i)}`).join('; ');}
+const packLabel=i=>i.pack>=1000?(i.pack/1000)+(i.liq?' L':' kg'):i.pack+(i.liq?' ml':' g');
+export function catalogText(){return INGREDIENTS.map(i=>`${i.id}=${i.en} NT$${i.unit_price}/${unitLabel(i)} (pack ${packLabel(i)})`).join('; ');}
+// Food the student already has from earlier shopping: [{id,g}] with catalog ids only.
+export function cleanHave(list){const m=new Map();(Array.isArray(list)?list:[]).slice(0,40).forEach(x=>{const c=BY.get(String(x?.id||''));const g=num(x?.g,1,5000);if(c&&g)m.set(c.id,Math.round((m.get(c.id)||0)+g))});return m;}
+export const haveText=m=>[...m].map(([id,g])=>BY.get(id).en+' '+g+(BY.get(id).liq?' ml':' g')).join(', ');
+const FRESH=new Set(['Meat','Seafood','Vegetables','Fruits']),FRESH_IDS=new Set(['tofu','milk','soy_milk','greek_yogurt','bread']);
+const isFresh=c=>FRESH.has(c.cat)||FRESH_IDS.has(c.id);
 const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};
 // Normalise a list of items from the model: [{id,g}] or [{name,g,price_per_kg}]
 export function cleanItems(list){
@@ -104,48 +110,69 @@ function priceMeal(meal,f,minPortions){
 }
 // Shopping list: add up the grams for every item. price_twd is the cost of the portion you use (so it matches the meal costs);
 // packTotal is what the whole packs cost at the shelf.
-function shoppingFrom(itemLists,f){
+function shoppingFrom(itemLists,f,have=new Map()){
   const tot=new Map();
   itemLists.flat().forEach(it=>{const k=it.id||('x:'+it.name.toLowerCase());const o=tot.get(k)||{it,g:0};o.g+=it.g;tot.set(k,o);});
-  let packTotal=0;
+  let packTotal=0;const left=[];
   const list=[...tot.values()].map(({it,g})=>{
     const c=BY.get(it.id),u=c?.liq?'ml':'g',used=Math.round(g);
     if(!c){const p=Math.max(1,Math.round(it.price_per_kg*f*g/1000));packTotal+=p;return {item:it.name,quantity:used+' g',category:'other',price_twd:String(p)};}
-    const packs=Math.max(1,Math.ceil(g/c.pack-0.05)),size=c.pack>=1000?(c.pack/1000)+(c.liq?' L':' kg'):c.pack+' '+u;
+    const h=Math.min(have.get(c.id)||0,g),need=g-h,packs=need>0.5?Math.max(1,Math.ceil(need/c.pack-0.05)):0,size=packLabel(c);
     packTotal+=Math.round(c.pack_price*f*packs);
-    return {id:c.id,item:c.en+' ('+c.zh+')',quantity:used+' '+u+' · '+(packs>1?packs+' × ':'')+'pack '+size,category:SHOP[KIND[c.cat]||'other'],price_twd:String(Math.max(1,Math.round(c.unit_price*f*g/1000))),pack_price_twd:String(Math.round(c.pack_price*f*packs))};
+    const rest=(have.get(c.id)||0)+packs*c.pack-g;if(rest>=1)left.push({id:c.id,g:Math.round(rest),fresh:isFresh(c),value:Math.round(rest*c.unit_price*f/1000)});
+    const row={id:c.id,item:c.en+' ('+c.zh+')',quantity:used+' '+u+(packs?' · '+(packs>1?packs+' × ':'')+'pack '+size:''),category:SHOP[KIND[c.cat]||'other'],price_twd:String(Math.max(1,Math.round(c.unit_price*f*g/1000))),pack_price_twd:String(Math.round(c.pack_price*f*packs))};
+    if(h>=1)row.have_g=Math.round(h);
+    return row;
   });
-  return {list,packTotal};
+  have.forEach((g,id)=>{if(!tot.has(id)){const c=BY.get(id);left.push({id,g,fresh:isFresh(c),value:Math.round(g*c.unit_price*f/1000)})}});
+  left.sort((a,b)=>(b.fresh-a.fresh)||(b.value-a.value));
+  return {list,packTotal,leftovers:left};
+}
+// Small leftovers of fresh vegetables and fruit go into the meals that already use them (up to 1.5 times the portion, at most 100 g more),
+// so a pack bought is used up instead of left to spoil. Returns what was added.
+function absorb(meals,f,have,extraItems=[]){
+  const tot=new Map();[...meals.map(m=>m.items),extraItems].flat().forEach(it=>{if(it&&it.id)tot.set(it.id,(tot.get(it.id)||0)+it.g)});
+  const added=[];
+  tot.forEach((g,id)=>{const c=BY.get(id);if(!c||!(c.cat==='Vegetables'||c.cat==='Fruits')||have.has(id))return;
+    const packs=Math.max(1,Math.ceil(g/c.pack-0.05)),rest=packs*c.pack-g;if(rest<20||rest>0.5*c.pack)return;
+    let put=0;meals.forEach(m=>m.items.forEach(it=>{if(it.id!==id)return;const add=Math.min(Math.round(rest*it.g/g),Math.round(it.g*0.5),100);if(add>0){it.g+=add;put+=add}}));
+    if(put>0)added.push({id,g:put});});
+  if(added.length)meals.forEach(m=>priceMeal(m,f,false));
+  return added;
 }
 function basis(lists,region,packTotal){
   const ids=new Set(lists.flat().map(i=>i.id||'x'));let ver=0,est=0,off=0;
   lists.flat().forEach(()=>{});ids.forEach(id=>{const c=BY.get(id);if(!c)off++;else if(c.status==='verified')ver++;else est++;});
   return {region:region?.id||'',region_en:region?.en||'Taiwan',store:'PX Mart / Carrefour',checked:PRICE_DATE,pack_total:packTotal,verified:ver,estimated:est,other:off,nearby:region?.nearby||[]};
 }
-// plan.mjs: {meals:[...], shopping:[...]}. keepItems: items of meals that stay (replace flow).
-export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false}={}){
-  const f=region?.factor||1,lists=[];let ok=false;
-  plan.meals.forEach(m=>{if(priceMeal(m,f,minPortions)){ok=true;lists.push(m.items);}});
+// plan.mjs: {meals:[...], shopping:[...]}. keepItems: items of meals that stay (replace flow). have: Map of food already at home.
+export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have=new Map()}={}){
+  const f=region?.factor||1;let ok=false;
+  plan.meals.forEach(m=>{if(priceMeal(m,f,minPortions))ok=true;});
   if(!ok)return plan;
-  cleanItems(keepItems).length&&lists.push(cleanItems(keepItems));
-  const sh=shoppingFrom(lists,f);plan.shopping=sh.list;
+  const priced=plan.meals.filter(m=>m.component_costs&&Array.isArray(m.items)),keep=cleanItems(keepItems);
+  const ab=absorb(priced,f,have,keep);
+  const lists=priced.map(m=>m.items);keep.length&&lists.push(keep);
+  const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
 // week.mjs: {days:[{meals:[...]}], shopping:[strings]}
-export function enrichWeek(plan,{region=null,minPortions=false}={}){
-  const f=region?.factor||1,lists=[];let ok=false;
-  plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f,minPortions)){ok=true;lists.push(m.items);}}));
+export function enrichWeek(plan,{region=null,minPortions=false,have=new Map()}={}){
+  const f=region?.factor||1;let ok=false;
+  plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f,minPortions))ok=true;}));
   if(!ok)return plan;
-  const sh=shoppingFrom(lists,f);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;
+  const priced=plan.days.flatMap(d=>d.meals).filter(m=>m.component_costs&&Array.isArray(m.items));
+  const ab=absorb(priced,f,have);
+  const lists=priced.map(m=>m.items);
+  const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
-
 // Re-price the shopping list of a plan whose meals already carry items (after one meal of a weekly plan is replaced). No AI call.
-export function repriceLists(rawLists,{region=null}={}){
+export function repriceLists(rawLists,{region=null,have=new Map()}={}){
   const f=region?.factor||1,lists=(Array.isArray(rawLists)?rawLists:[]).slice(0,21).map(cleanItems).filter(l=>l.length);
   if(!lists.length)return null;
-  const sh=shoppingFrom(lists,f);
-  return {shopping:sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd),shopping_items:sh.list,price_basis:basis(lists,region,sh.packTotal)};
+  const sh=shoppingFrom(lists,f,have);
+  return {shopping:sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd),shopping_items:sh.list,leftovers:sh.leftovers,price_basis:basis(lists,region,sh.packTotal)};
 }

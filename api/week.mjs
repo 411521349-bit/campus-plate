@@ -1,5 +1,6 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
-import {catalogText,regionById,enrichWeek} from './_ingredients.mjs';
+import {catalogText,regionById,enrichWeek,cleanHave,haveText} from './_ingredients.mjs';
+import {checkMeals,markMeals} from './_check.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
 export const maxDuration = 60;
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
@@ -11,7 +12,7 @@ export default {
     const apiKey = process.env.OPENAI_API_KEY || process.env.CampusPlate;
     if (!apiKey) return json({ error: 'AI is not connected yet.' }, 503);
     if (Number(request.headers.get('content-length') || 0) > 12000) return json({ error: 'Input is too long.' }, 413);
-    let input;
+    let input,have=new Map();
     try {
       const text = await request.text();
       if (text.length > 12000) return json({ error: 'Input is too long.' }, 413);
@@ -22,6 +23,7 @@ export default {
       input.weeks = Math.min(4, Math.max(1, Math.round(Number(form?.weeks)) || 1)); input.week_no = Math.min(input.weeks, Math.max(1, Math.round(Number(form?.week_no)) || 1));
       if (!GOALS[input.goal]) input.goal = '';
       input.days = input.mode === 'fridge' ? 1 : Math.min(7, Math.max(2, Math.round(Number(form?.days)) || 5));
+      have = input.mode === 'fridge' ? new Map() : cleanHave(form?.have); if (have.size) input.leftovers = haveText(have);
     } catch { return json({ error: 'Invalid request.' }, 400); }
     if (input.mode === 'fridge' && input.pantry.trim().length < 2) return json({ error: 'Tell us what ingredients you have.' }, 400);
     const region = regionById(input.region);
@@ -48,7 +50,11 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       const plan = JSON.parse((output || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
       if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d.meals))) throw Error('Invalid response');
       if (!Array.isArray(plan.shopping)) plan.shopping = [];
-      return json({ plan: enrichWeek(plan, { region, minPortions: !input.pantry.trim() }) });
+      const strict = !input.pantry.trim() && input.mode !== 'fridge';
+      const out = enrichWeek(plan, { region, minPortions: strict, have });
+      const meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, { allergies: input.allergies, dislikes: input.dislikes, strict });
+      markMeals(meals, issues); out.checked = { retried: false, flagged: issues.length };
+      return json({ plan: out });
     } catch { return json({ error: 'Could not generate a plan in time. Try fewer days or meals and try again.' }, 502); }
   }
 };
