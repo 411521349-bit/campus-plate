@@ -113,7 +113,7 @@ function shoppingFrom(itemLists,f){
     if(!c){const p=Math.max(1,Math.round(it.price_per_kg*f*g/1000));packTotal+=p;return {item:it.name,quantity:used+' g',category:'other',price_twd:String(p)};}
     const packs=Math.max(1,Math.ceil(g/c.pack-0.05)),size=c.pack>=1000?(c.pack/1000)+(c.liq?' L':' kg'):c.pack+' '+u;
     packTotal+=Math.round(c.pack_price*f*packs);
-    return {item:c.en+' ('+c.zh+')',quantity:used+' '+u+' · '+(packs>1?packs+' × ':'')+'pack '+size,category:SHOP[KIND[c.cat]||'other'],price_twd:String(Math.max(1,Math.round(c.unit_price*f*g/1000))),pack_price_twd:String(Math.round(c.pack_price*f*packs))};
+    return {id:c.id,item:c.en+' ('+c.zh+')',quantity:used+' '+u+' · '+(packs>1?packs+' × ':'')+'pack '+size,category:SHOP[KIND[c.cat]||'other'],price_twd:String(Math.max(1,Math.round(c.unit_price*f*g/1000))),pack_price_twd:String(Math.round(c.pack_price*f*packs))};
   });
   return {list,packTotal};
 }

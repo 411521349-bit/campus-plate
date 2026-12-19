@@ -1,0 +1,8 @@
+import {INGREDIENTS,PRICE_DATE} from './_ingredients.mjs';
+// Read-only list of the ingredient prices the server uses, so students can see where every price comes from.
+export default {async fetch(request){
+  const head={'content-type':'application/json; charset=utf-8','x-content-type-options':'nosniff'};
+  if(request.method!=='GET')return new Response(JSON.stringify({error:'Method not allowed.'}),{status:405,headers:head});
+  const items=INGREDIENTS.map(({id,en,zh,cat,pack,liq,pack_price,unit_price,status,store,date,product,promo})=>({id,en,zh,cat,pack,liq:!!liq,pack_price,unit_price,status,store,date,product,promo:!!promo}));
+  return new Response(JSON.stringify({checked:PRICE_DATE,items}),{status:200,headers:{...head,'cache-control':'public, max-age=3600'}});
+}};
