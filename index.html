@@ -385,7 +385,7 @@ section.blk{padding:44px 0 8px}
 #chat .row input{padding:9px 12px;border-width:1px;border-radius:999px;font-size:13px}
 #chat .row .btn{padding:8px 13px;font-size:13px;box-shadow:none}
 .chat-empty{align-self:center;max-width:280px;margin:auto;padding:18px;text-align:center;color:#73857a;font-size:13px}
-@media(max-width:560px){#chat.advisor-window{right:66px;bottom:10px;width:calc(100vw - 78px);height:min(68dvh,560px);max-height:calc(100dvh - 20px);border-radius:18px}.advisor-head{padding:11px 13px}.floating-dock{right:10px;bottom:10px;gap:8px}.floating-dock a,.floating-dock button{width:46px;height:46px;min-height:46px}}
+@media(max-width:560px){#chat.advisor-window{right:10px;bottom:64px;width:calc(100vw - 20px);height:min(68dvh,560px);max-height:calc(100dvh - 76px);border-radius:18px}.advisor-head{padding:11px 13px}.floating-dock{right:10px;bottom:10px;gap:8px;flex-direction:row}.floating-dock>a[href="#top"]{display:none}.floating-dock a,.floating-dock button{width:44px;height:44px;min-height:44px}}
 dialog.menu-dialog{width:min(560px,calc(100% - 28px));max-height:min(82vh,720px);padding:0;border:1px solid #dce8df;border-radius:20px;background:#fbfdfb;color:var(--ink);box-shadow:0 20px 70px rgba(10,35,25,.28)}
 dialog.menu-dialog::backdrop{background:rgba(12,32,24,.48);backdrop-filter:blur(3px)}
 .dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 22px 15px;border-bottom:1px solid var(--line)}
@@ -1085,6 +1085,7 @@ let initialLanguage="Tiếng Việt";try{const storedLanguage=localStorage.getIt
 applyLanguage(initialLanguage);
 const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
 
+function rng(a,b){return a===b?String(a):a+"–"+b}
 async function api(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));
@@ -1119,7 +1120,7 @@ function shopText(){const lines=[...$("shop").querySelectorAll("li")].map(li=>li
 function mealIllustration(meal){
   const text=[meal.name,meal.staple,meal.protein,meal.vegetables,...(meal.ingredients||[])].filter(Boolean).join(" ").toLowerCase();
   const matches=[
-    [/bread|toast|sandwich|baguette|pain|pan tostado|\bpan\b|bánh mì|麵包|吐司|三明治/,"🍞"],
+    [/bread|toast|sandwich|baguette|pain|pan tostado|\bpan\b(?![\s-]*(?:fried|fry|seared|sear|roasted))|bánh mì|麵包|吐司|三明治/,"🍞"],
     [/fried egg|omelet|omelette|egg|œuf|oeuf|huevo|trứng|蛋/,"🍳"],
     [/beef|steak|bœuf|boeuf|ternera|res|thịt bò|牛肉/,"🥩"],
     [/chicken|poultry|poulet|pollo|gà|雞肉|鸡肉/,"🍗"],
@@ -1188,8 +1189,8 @@ function render(p) {
     if (m.description) c.append(el("p", "", m.description));
     const cues = el("div", "cues");
     [["p", "Protein", m.protein], ["v", "Veg or fruit", m.vegetables], ["s", "Staple", m.staple]].forEach(([cl, lb, v]) => {
-      if (!v) return; const sp = el("button", "cue " + cl); sp.type="button"; sp.setAttribute("aria-expanded","false"); sp.append(el("b", "", tr(lb)), el("span","cue-val",String(v)), el("em","cue-hint","NT$"));
-      const key={p:"protein",v:"vegetables",s:"staple"}[cl],raw=String((m.component_costs||{})[key]||"").replace(/[^0-9\-–~ ]/g,"").trim();
+      if (!v) return; const sp = el("button", "cue " + cl); sp.type="button"; sp.setAttribute("aria-expanded","false"); const key={p:"protein",v:"vegetables",s:"staple"}[cl],raw=String((m.component_costs||{})[key]||"").replace(/[^0-9\-–~ ]/g,"").trim();
+      sp.append(el("b", "", tr(lb)), el("span","cue-val",String(v)));if(raw)sp.append(el("em","cue-hint","NT$"+raw));
       const pr=el("div","cue-price "+cl);pr.hidden=true;pr.textContent=raw?"≈ NT$"+raw+" · "+tr("rough estimate for one serving, varies by shop"):tr("No price estimate for this item. Create a new plan to see one.");
       sp.addEventListener("click",()=>{const open=pr.hidden;pr.hidden=!open;sp.setAttribute("aria-expanded",String(open));sp.classList.toggle("open",open)});
       cues.append(sp,pr);
@@ -1229,7 +1230,7 @@ function render(p) {
   updateShopProgress();
   const note=$("bnote");note.replaceChildren();
   const meals=p.meals||[],ranges=meals.map(m=>parseCostRange(m.approx_cost_twd));if(meals.length)note.append(budgetRow());
-  if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);{const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for selected meals")),el("strong","bn-amount","NT$"+low+"–"+high));note.append(st);}const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("div","budget-alert",tr("Estimate is over the entered budget")));else if(limit>0)note.append(el("div","budget-ok",tr("Within your budget")));}
+  if(ranges.length&&ranges.every(Boolean)){const low=ranges.reduce((sum,r)=>sum+r[0],0),high=ranges.reduce((sum,r)=>sum+r[1],0);{const st=el("div","bn-total");st.append(el("span","bn-label",tr("Estimated total for selected meals")),el("strong","bn-amount","NT$"+rng(low,high)));note.append(st);}const limit=Number(profile.budget);if(limit>0&&(profile.budget_type==="per meal"?ranges.some(r=>r[1]>limit):high>limit))note.append(el("div","budget-alert",tr("Estimate is over the entered budget")));else if(limit>0)note.append(el("div","budget-ok",tr("Within your budget")));}
   if(meals.length&&ranges.every(Boolean)){const rows=el("div","bn-rows");meals.forEach((m,i)=>{let k=["breakfast","lunch","dinner"].indexOf(String(m.meal||"").toLowerCase());if(k<0)k=i%3;const r=ranges[i];rows.append(el("div","bn-row",""));const row=rows.lastChild;row.append(el("span","",tr(LABEL[k])),el("b","","NT$"+(r[0]===r[1]?r[0]:r[0]+"–"+r[1])))});const limit=Number(profile.budget);if(limit>0&&profile.budget_type!=="per meal"){const hi=ranges.reduce((a,r)=>a+r[1],0),lo=ranges.reduce((a,r)=>a+r[0],0);if(limit-hi>=0){const row=el("div","bn-row left");row.append(el("span","",tr("Left from your budget")),el("b","","NT$"+(limit-hi)+(limit-lo!==limit-hi?"–"+(limit-lo):"")));rows.append(row)}}note.append(rows)}
   {const tot=["calories","protein_g","carbs_g","fat_g"].map(key=>meals.reduce((a,m)=>a+(Number(m.nutrition&&m.nutrition[key])||0),0));if(meals.length&&tot[0]>0&&meals.every(m=>m.nutrition&&Number(m.nutrition.calories)>0)){const nb=el("div","bn-nut");nb.append(el("b","",tr("Day total (rough estimate)")),el("span","","≈ "+Math.round(tot[0])+" kcal · P "+Math.round(tot[1])+" g · C "+Math.round(tot[2])+" g · F "+Math.round(tot[3])+" g"),el("small","",tr("Reference only, not a health target or medical advice.")));note.append(nb)}}
   {const pb=p.price_basis;if(pb){note.append(el("p","bn-basis",basisText(pb)));if(Array.isArray(pb.nearby)&&pb.nearby.length){const d=el("details","price-ref");d.append(el("summary","",tr("Stores near you")));const ul=el("ul");pb.nearby.forEach(x=>ul.append(el("li","",x)));d.append(ul);note.append(d)}}}
@@ -1420,10 +1421,10 @@ function renderTools(out,plan,mode,budget,noScroll,savedId){
   days.forEach(d=>{let l=0,h=0;(d.meals||[]).forEach(m=>{const r=costRange(m.approx_cost_twd);if(r){l+=r[0];h+=r[1]}else ok=false});perDay.push([l,h]);low+=l;high+=h});
   if(ok&&high>0){
     const box=el("div","card tool-summary");
-    const st=el("div","bn-total");st.append(el("span","bn-label",tr(mode==="fridge"?"Estimated cost of these meals":"Estimated total for the plan")),el("strong","bn-amount","NT$"+low+"–"+high));box.append(st);
+    const st=el("div","bn-total");st.append(el("span","bn-label",tr(mode==="fridge"?"Estimated cost of these meals":"Estimated total for the plan")),el("strong","bn-amount","NT$"+rng(low,high)));box.append(st);
     if(days.length>1){
       const max=Math.max(...perDay.map(x=>x[1]),1),bars=el("div","day-bars");
-      perDay.forEach((x,i)=>{const r=el("div","day-bar");r.append(el("span","",days[i].label||"Day "+(i+1)));const tr_=el("div","bar-track");const f=el("i");f.style.width=Math.max(6,Math.round(x[1]/max*100))+"%";if(budget>0&&x[1]>budget)f.classList.add("over");tr_.append(f);r.append(tr_,el("span","",x[0]+"–"+x[1]));bars.append(r)});
+      perDay.forEach((x,i)=>{const r=el("div","day-bar");r.append(el("span","",days[i].label||"Day "+(i+1)));const tr_=el("div","bar-track");const f=el("i");f.style.width=Math.max(6,Math.round(x[1]/max*100))+"%";if(budget>0&&x[1]>budget)f.classList.add("over");tr_.append(f);r.append(tr_,el("span","",rng(x[0],x[1])));bars.append(r)});
       box.append(bars);
       if(budget>0){box.append(el("p","bn-small",perDay.some(x=>x[1]>budget)?"⚠ "+tr("Some days may go over your daily budget."):"✓ "+tr("Every day fits your daily budget (upper estimate).")))}
     }
