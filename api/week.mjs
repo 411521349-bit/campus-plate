@@ -160,10 +160,12 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (issues.some(x => x.codes.some(c => c !== 'over_budget')) && Date.now() - t0 < 44000) {
           send && send({ type: 'status', stage: 'retrying' });
           try {
-            const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
+            // Only the meals with real problems are rewritten (fewer meals = a fast repair); budget is judged after.
+            const real = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
+            const fixed = await repair(raw, meals, real(issues), Math.min(16000, 54000 - (Date.now() - t0)));
             if (fixed) {
               const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
-              if (score(issues2) < score(issues)) { out = out2; meals = meals2; issues = issues2; retried = true; }
+              if (score(real(issues2)) < score(real(issues))) { out = out2; meals = meals2; issues = issues2; retried = true; }
             }
           } catch { }
         }
