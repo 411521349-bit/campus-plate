@@ -43,7 +43,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
     const t0 = Date.now();
     // Replace only the meals the server check flagged, in one small AI call. Returns a new raw plan or null.
     const repair = async (raw, meals, issues, ms) => {
-      if (ms < 6000) return null;
+      if (ms < 8000) return null;
       const where = [], at = [];
       raw.days.forEach((d, di) => d.meals.forEach((m, mi) => at.push([di, mi])));
       const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 6);
@@ -97,7 +97,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         let out = enrichWeek(plan, { region, minPortions: strict, have });
         let meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, chk), retried = false;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
-        if (issues.length && Date.now() - t0 < 36000) {
+        if (issues.length && Date.now() - t0 < 44000) {
           send && send({ type: 'status', stage: 'retrying' });
           try {
             const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
