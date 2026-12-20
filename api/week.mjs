@@ -69,7 +69,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (!Array.isArray(plan.shopping)) plan.shopping = [];
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
         const out = enrichWeek(plan, { region, minPortions: strict, have });
-        const meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, { allergies: input.allergies, dislikes: input.dislikes, strict });
+        const meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances });
         markMeals(meals, issues); out.checked = { retried: false, flagged: issues.length };
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }

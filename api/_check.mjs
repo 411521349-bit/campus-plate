@@ -65,7 +65,11 @@ function kinds(it){
 }
 const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 // Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
-export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid=''}={}){
+// Stove cooking words, and appliances that allow them.
+const STOVE=/fry|fried|stir|saut[eé]|\bpan\b|pan-|wok|sear|炒|煎|炸|chiên|xào|rán|áp chảo|poêl|frit|freír|frito|salte|plancha/i;
+const STOVE_OK=/induction|stove|skillet|hot ?plate|\bgas\b|\bwok\b|\bpan\b|air fryer|電磁爐|瓦斯|爐|bếp|plaque|cuisinière|cocina|fogón|freidora|friteuse/i;
+export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',appliances=''}={}){
+  const noStove=String(appliances||'').trim().length>0&&!STOVE_OK.test(appliances);
   const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
   meals.forEach((m,i)=>{
     const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items);
@@ -77,12 +81,13 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid=''}
       const g=items.reduce((a,x)=>a+x.g,0);if(g<0.6*(MIN_G[slot]||300))codes.push('too_small');
     }
     const n=norm(m?.name);if(n&&seen.has(n))codes.push('repeat');if(n)seen.add(n);
+    if(noStove&&STOVE.test(mealText(m||{})))codes.push('needs_stove');
     const ah=allergyHits(m||{},parsed),dh=wordHits(m||{},dis);if(ah.length)codes.push('allergy');if(dh.length)codes.push('dislike');
     if(codes.length)out.push({index:i,codes,allergy:ah,dislike:dh});
   });
   return out;
 }
-const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',dislike:'contains something the student dislikes'};
+const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',needs_stove:'needs a stove or pan, but the student has only the listed appliances',dislike:'contains something the student dislikes'};
 export function describe(meals,issues){return issues.map(x=>{const m=meals[x.index]||{};return `${m.meal||'meal'} "${m.name||''}" ${x.codes.map(c=>SAY[c]+(c==='allergy'?' ('+x.allergy.join(', ')+')':c==='dislike'?' ('+x.dislike.join(', ')+')':'')).join('; ')}`}).join(' | ')}
 export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?10:0)+x.codes.length,0);
 // Put the result on the meals so the page can show it.
