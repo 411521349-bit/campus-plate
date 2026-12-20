@@ -16,7 +16,7 @@ const ALLERGENS={
  egg:{words:['egg','eggs','omelet','omelette','蛋','trứng','œuf','œufs','oeuf','oeufs','huevo','huevos'],ids:['eggs','eggs_premium','noodles_egg','tofu'],skip:['蛋白質','eggplant','eggplants']},
  milk:{words:['milk','dairy','cheese','butter','cream','yogurt','yoghurt','whey','lactose','奶','乳','起司','優格','優酪','sữa','phô mai','lait','fromage','beurre','crème','yaourt','leche','queso','mantequilla','nata','yogur','lácteos'],ids:['milk','greek_yogurt'],
   skip:['soy milk','soya milk','almond milk','oat milk','coconut milk','rice milk','coconut cream','peanut butter','lait de soja','lait de coco','leche de soja','leche de coco','sữa đậu nành','sữa hạt','sữa dừa','豆漿','豆奶','豆乳','椰奶','乳酸']},
- soy:{words:['soy','soya','soybean','soybeans','tofu','edamame','miso','tempeh','soy sauce','黃豆','大豆','豆腐','豆漿','豆干','醬油','味噌','毛豆','豆皮','đậu nành','đậu phụ','đậu hũ','nước tương','xì dầu','tàu hũ','soja'],ids:['tofu','soy_milk','soy_sauce'],skip:[]},
+ soy:{words:['soy','soya','soybean','soybeans','tofu','edamame','miso','tempeh','soy sauce','黃豆','大豆','豆腐','豆漿','豆干','醬油','味噌','毛豆','豆皮','đậu nành','đậu phụ','đậu hũ','nước tương','xì dầu','tàu hũ','soja'],ids:['tofu','firm_tofu','soy_milk','soy_sauce'],skip:[]},
  wheat:{words:['wheat','gluten','flour','bread','toast','noodle','noodles','pasta','spaghetti','udon','ramen','dumpling','dumplings','bun','buns','soy sauce','seitan','couscous','barley','小麥','麩質','麵','吐司','饅頭','包子','醬油','餃子','lúa mì','bột mì','mì','bánh mì','nước tương','blé','farine','pain','pâtes','nouilles','trigo','harina','pan','fideos'],ids:['bread','pasta','noodles_egg','noodles_thin','soy_sauce'],
   skip:['rice noodle','rice noodles','rice vermicelli','米粉','bún','pan-fried','pan fried','pan-seared','pan seared','pan-fry','pan fry']},
  peanut:{words:['peanut','peanuts','groundnut','groundnuts','satay','花生','đậu phộng','cacahuète','cacahuètes','arachide','arachides','cacahuete','cacahuetes','maní'],ids:[],skip:[]},
@@ -111,7 +111,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
   meals.forEach((m,i)=>{
     const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items),buy=(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id));
-    if(buy.length){const k=new Set(buy.flatMap(b=>READY_BY.get(b.id).kinds));if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('staple'))codes.push('no_staple')}else if(slot==='breakfast'&&!k.has('protein'))codes.push('no_protein')}
+    if(buy.length){const k=new Set(buy.flatMap(b=>READY_BY.get(b.id).kinds));items.forEach(it=>kinds(it).forEach(x=>k.add(x)));if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('staple'))codes.push('no_staple')}else if(slot==='breakfast'&&!k.has('protein'))codes.push('no_protein')}
     else if(!items.length)codes.push('no_items');
     else if(strict){
       const k=new Set();items.forEach(it=>kinds(it).forEach(x=>k.add(x)));

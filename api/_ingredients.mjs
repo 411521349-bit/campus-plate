@@ -8,7 +8,8 @@ export const INGREDIENTS=[
   {"id":"chicken_breast","en":"Chicken breast","zh":"雞胸肉","cat":"Meat","pack":300.0,"liq":false,"pack_price":90.0,"unit_price":300.0,"status":"verified","store":"Carrefour","date":"2026-12-14","product":"產銷履歷全氣冷雞冷藏雞胸肉 (貼體)"},
   {"id":"cabbage","en":"Cabbage","zh":"高麗菜","cat":"Vegetables","pack":1000.0,"liq":false,"pack_price":55.0,"unit_price":55.0,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"甘藍 (高麗菜)"},
   {"id":"soy_milk","en":"Soy milk","zh":"豆漿","cat":"Dairy & Eggs","pack":1857.0,"liq":true,"pack_price":62.0,"unit_price":33.4,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"大醇豆無加糖豆漿"},
-  {"id":"tofu","en":"Tofu","zh":"豆腐","cat":"Dairy & Eggs","pack":300.0,"liq":false,"pack_price":34.0,"unit_price":113.3,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"中華雞蛋豆腐"},
+  {"id":"tofu","en":"Egg tofu","zh":"雞蛋豆腐","cat":"Dairy & Eggs","pack":300.0,"liq":false,"pack_price":34.0,"unit_price":113.3,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"中華雞蛋豆腐"},
+  {"id":"firm_tofu","en":"Firm tofu","zh":"板豆腐","cat":"Dairy & Eggs","pack":300.0,"liq":false,"pack_price":21.0,"unit_price":70.0,"status":"estimate","store":"Carrefour","date":"2026-12-20","product":"義美板豆腐 (no egg; price from a shopper report, pack size assumed 300 g)"},
   {"id":"noodles_egg","en":"Noodles","zh":"麵條","cat":"Staples","pack":300.0,"liq":false,"pack_price":34.0,"unit_price":113.3,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"好勁道月見雞蛋麵"},
   {"id":"noodles_thin","en":"Noodles","zh":"麵條","cat":"Staples","pack":1200.0,"liq":false,"pack_price":125.0,"unit_price":104.2,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"譽方媽媽 關廟細麵"},
   {"id":"eggs_premium","en":"Eggs","zh":"雞蛋","cat":"Dairy & Eggs","pack":320.0,"liq":false,"pack_price":75.0,"unit_price":234.4,"status":"verified","store":"Carrefour","date":"2026-12-14","product":"非籠飼動福蛋 (紅殼雞蛋)"},
@@ -71,7 +72,7 @@ export function catalogText(){return INGREDIENTS.map(i=>`${i.id}=${i.en} NT$${i.
 // Food the student already has from earlier shopping: [{id,g}] with catalog ids only.
 export function cleanHave(list){const m=new Map();(Array.isArray(list)?list:[]).slice(0,40).forEach(x=>{const c=BY.get(String(x?.id||''));const g=num(x?.g,1,5000);if(c&&g)m.set(c.id,Math.round((m.get(c.id)||0)+g))});return m;}
 export const haveText=m=>[...m].map(([id,g])=>BY.get(id).en+' '+g+(BY.get(id).liq?' ml':' g')).join(', ');
-const FRESH=new Set(['Meat','Seafood','Vegetables','Fruits']),FRESH_IDS=new Set(['tofu','milk','soy_milk','greek_yogurt','bread']);
+const FRESH=new Set(['Meat','Seafood','Vegetables','Fruits']),FRESH_IDS=new Set(['tofu','firm_tofu','milk','soy_milk','greek_yogurt','bread']);
 const isFresh=c=>FRESH.has(c.cat)||FRESH_IDS.has(c.id);
 const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};
 // Normalise a list of items from the model: [{id,g}] or [{name,g,price_per_kg}]
@@ -98,7 +99,7 @@ const MIN_G={breakfast:200,lunch:350,dinner:350};
 const EXCHANGE={grain:[2,0,15,70],veg:[1,0,5,25],fruit:[0,0,15,60],oil:[0,5,0,45],lean:[7,3,0,55],medium:[7,5,0,75],high:[7,10,0,120],milk_whole:[8,8,12,150],milk_low:[8,4,12,120],none:[0,0,0,0]};
 const NUTR={white_rice:['grain',20],brown_rice:['grain',20],oats:['grain',20],pasta:['grain',20],noodles_thin:['grain',20],noodles_egg:['grain',20],bread:['grain',25],potato:['grain',90],sweet_potato:['grain',55],
  chicken_breast:['lean',30],chicken_thigh:['lean',35],pork_loin:['lean',35],fish_fillet:['lean',35],shrimp:['lean',50],soy_milk:['lean',260],
- chicken_wings:['medium',40],beef:['medium',35],salmon:['medium',35],eggs:['medium',55],eggs_premium:['medium',55],tofu:['medium',80],
+ chicken_wings:['medium',40],beef:['medium',35],salmon:['medium',35],eggs:['medium',55],eggs_premium:['medium',55],tofu:['medium',80],firm_tofu:['medium',80],
  pork_belly:['high',35],ground_pork:['high',35],ground_beef:['high',35],
  milk:['milk_whole',240],greek_yogurt:['milk_low',210],banana:['fruit',95],apple:['fruit',130],cooking_oil:['oil',5],olive_oil:['oil',5],soy_sauce:['none',100]};
 const NAMED_GROUP=[[/cabbage|bok choy|choy|greens|lettuce|spinach|kale|broccoli|carrot|tomato|cucumber|onion|scallion|leek|pepper|eggplant|zucchini|mushroom|sprout|celery|radish|bamboo|seaweed|kelp|green bean|basil|cilantro|garlic|ginger|菜|蔥|菇|筍|瓜|椒|rau|cải|nấm|hành/i,'veg',100],[/rice|noodle|vermicelli|oat|flour|飯|米|麵|粉|gạo|bún|mì/i,'grain',20],[/chicken|pork|beef|fish|shrimp|squid|egg|tofu|雞|豬|牛|魚|蝦|蛋|豆腐|thịt|gà|cá|tôm|trứng/i,'medium',40],[/oil|油/i,'oil',5],[/fruit|orange|guava|papaya|grape|kiwi|水果|芭樂|橘|trái cây|quả/i,'fruit',130]];
