@@ -27,14 +27,20 @@ export function weekSchedule(input, allow) {
   const egg = ['r_tea_egg', 'r_peeled_egg'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
   const rname = id => { const r = READY_BY.get(id); return r.en + ' (' + id + ')' + (!r.kinds.includes('protein') && side ? ' plus ' + side : ''); }, rok = l => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(rname);
   const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings']);
+  // Half cook, half buy: one meal a day is bought (lunch when asked, as students are on campus then), the others are cooked.
+  const mix = input.meal_source === 'mix', mixSlot = want('lunch') ? 'lunch' : want('breakfast') ? 'breakfast' : 'dinner', bought = k => buyAll || (mix && k === mixSlot);
   const day = d => { const i = d - 1, bits = [];
-    if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
-    if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1] + (styles.length ? ', cooked ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
-    if (buyAll && rb.length >= 2 && want('breakfast')) bits.push('breakfast buy ' + rb[(i + off) % rb.length]);
-    if (buyAll && rm.length >= 3) { let j = i * 2 + off; ['lunch', 'dinner'].forEach(k => { if (want(k)) { bits.push(k + ' buy ' + rm[j % rm.length]); j++; } }); }
+    if (want('breakfast')) {
+      if (bought('breakfast')) bits.push(rb.length >= 2 ? 'breakfast buy ' + rb[(i + off) % rb.length] : 'breakfast bought ready-made');
+      else if (bst.length) bits.push('breakfast cooked with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
+    }
+    ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off;
+      if (bought(k)) { bits.push(rm.length >= 3 ? k + ' buy ' + rm[slot % rm.length] : k + ' bought ready-made'); return; }
+      if (!fams.length) return; const f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length];
+      bits.push(k + ' cooked, main protein ' + v[1] + (styles.length ? ', ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
   return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
-    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') + (buyAll ? '' : ' Every cooked lunch and dinner still has its staple (rice, noodles, bread, potato or sweet potato) in items, soups and stews too; beans, lentils or edamame go in items by name with grams and price_per_kg.') : '') + (buyAll ? '\nThe item named for each meal is its main ready-made item; you may add a small side or fruit from the list.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
+    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied; a meal marked buy or bought is a ready-made meal with a buy array, the others are cooked): ' + lines.join(' ') + (buyAll ? '' : ' Every cooked lunch and dinner still has its staple (rice, noodles, bread, potato or sweet potato) in items, soups and stews too; beans, lentils or edamame go in items by name with grams and price_per_kg.') : '') + (buyAll || mix ? '\nThe item named for a bought meal is its main ready-made item; you may add a small side or fruit from the list.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
 }
 export function partRule(a, b, total, k, sched) {
   const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
@@ -97,7 +103,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (!res.ok) throw new Error('http ' + res.status);
         const body = await res.json();
         const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
-        const o = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+        const a = text.indexOf('{'), z = text.lastIndexOf('}'), o = JSON.parse(a >= 0 && z > a ? text.slice(a, z + 1) : text);
         const fromDays = Array.isArray(o?.days) ? (o.days.flatMap(d => Array.isArray(d?.meals) ? d.meals : []).find(m => normSlot(m?.meal) === normSlot(slot)) || null) : null;
         const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (Array.isArray(o.meals) ? o.meals[0] : null) || fromDays || (o.name ? o : null));
         if (!fx || !fx.name) return null;
