@@ -76,13 +76,21 @@ const FRESH=new Set(['Meat','Seafood','Vegetables','Fruits']),FRESH_IDS=new Set(
 const isFresh=c=>FRESH.has(c.cat)||FRESH_IDS.has(c.id);
 const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Math.max(lo,n)):null;};
 // Normalise a list of items from the model: [{id,g}] or [{name,g,price_per_kg}]
+// A named item that is really a catalog item ("soy sauce", "carrots", "醬油") gets the catalog id and price.
+const nameKey=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim().replace(/(?<=[a-z]{3})(es|s)$/,'');
+let NAME_ID=null;
+function idForName(n){
+  if(!NAME_ID){NAME_ID=new Map();INGREDIENTS.forEach(c=>[c.en,c.zh,c.id==='tofu'?'':c.id.replace(/_/g,' ')].forEach(x=>{const k=nameKey(x);if(k&&!NAME_ID.has(k))NAME_ID.set(k,c.id)}));[['oil','cooking_oil'],['vegetable oil','cooking_oil'],['salad oil','cooking_oil'],['沙拉油','cooking_oil'],['油','cooking_oil'],['rice','white_rice'],['白飯','white_rice'],['米飯','white_rice'],['egg','eggs'],['蛋','eggs'],['雞蛋','eggs'],['tofu','firm_tofu'],['豆腐','firm_tofu']].forEach(([a,b])=>NAME_ID.set(nameKey(a),b))}
+  return NAME_ID.get(nameKey(n));
+}
 export function cleanItems(list){
   if(!Array.isArray(list))return [];
   return list.slice(0,14).map(x=>{
     const g=num(x?.g,1,1500);if(!g)return null;
-    const cat=BY.get(String(x?.id||''));
+    const cat=BY.get(String(x?.id||''))||BY.get(idForName(x?.name));
     if(cat)return {id:cat.id,g:Math.round(g)};
-    const p=num(x?.price_per_kg,1,3000),name=String(x?.name||'').slice(0,40).trim();
+    // Prices the AI guesses for other items are capped: nothing a student buys costs more than about NT$1000 a kg.
+    const name=String(x?.name||'').slice(0,40).trim(),nk=(NAME_KIND.find(([,re])=>re.test(name))||[])[0],p=num(x?.price_per_kg,1,nk==='vegetables'?250:nk==='staple'?250:1000);
     return name&&p?{name,g:Math.round(g),price_per_kg:Math.round(p)}:null;
   }).filter(Boolean);
 }
