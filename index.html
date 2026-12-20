@@ -48,6 +48,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .lead{font-size:19px;max-width:44ch;margin:18px 0 26px}
 .pills{list-style:none;display:flex;flex-wrap:wrap;gap:10px;padding:0;margin:26px 0 0}
 .pills li{background:var(--paper);border:2.5px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:500;font-size:14px}
+.pills a{color:inherit;text-decoration:none}.pills a:hover{text-decoration:underline}.budget-hint{margin:4px 0 0;font-size:12.5px;color:var(--muted,#555)}.budget-hint.low{color:#9a3412;font-weight:600}.lang-hint{margin:6px 0 0}
 .pills li:nth-child(1){background:var(--butter)}.pills li:nth-child(2){background:var(--mint)}.pills li:nth-child(3){background:var(--sky)}
 .art{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
 .art .sunburst{position:absolute;inset:6%;border-radius:50%;background:var(--sun);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink)}
@@ -711,7 +712,7 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
       <h1 data-i18n="heroTitle">Good food for real student life.</h1>
       <p class="lead" data-i18n="heroLead">Tell us your budget, your schedule and what you like. Get breakfast, lunch and dinner ideas that fit a Taiwan student day, then ask for changes until it feels right.</p>
       <p><a class="btn" href="#plan" data-i18n="heroPlan">Make my plan</a> <a class="btn alt" href="#how" data-i18n="heroHow">See how it works</a></p>
-      <ul class="pills"><li data-i18n="pillBudget">Fits your budget</li><li data-i18n="pillDorm">Dorm-kitchen friendly</li><li data-i18n="pillAsk">Ask follow-up questions</li></ul>
+      <ul class="pills"><li><a href="#plan" data-pill="budget" data-i18n="pillBudget">Fits your budget</a></li><li><a href="#plan" data-pill="kitchen" data-i18n="pillDorm">Dorm-kitchen friendly</a></li><li><a href="#plan" data-pill="ask" data-i18n="pillAsk">Ask follow-up questions</a></li></ul>
     </div>
     <div class="hero-side">
       <div class="art" aria-hidden="true">
@@ -1105,6 +1106,10 @@ Object.assign(TEXT["中文（繁體）"],{"check:not_vegetarian": "含肉或魚�
 Object.assign(TEXT["Français"],{"check:not_vegetarian": "Contient de la viande ou du poisson, pas végétarien", "check:not_vegan": "Contient viande, poisson, œufs ou produits laitiers, pas végane", "check:needs_tool": "Demande un appareil que vous n’avez pas", "check:needs_cooking": "Demande de cuisiner, alors que vous avez choisi sans cuisson", "check:too_slow": "Plus long que votre temps disponible", "About NT${n} over your budget.": "Environ NT${n} au-dessus de votre budget.", "Buying every meal ready-made costs more. Try “Half cook, half buy” or a higher budget.": "Tout acheter tout prêt coûte plus cher. Essayez « Moitié cuisiné, moitié acheté » ou un budget plus élevé.", "Try “Replace this meal” for cheaper dishes, fewer meals, or a higher budget.": "Essayez « Remplacer ce repas » pour des plats moins chers, moins de repas, ou un budget plus élevé.", "🛒 Shopping list": "🛒 Liste de courses"});
 Object.assign(TEXT["Español"],{"check:not_vegetarian": "Tiene carne o pescado, no es vegetariano", "check:not_vegan": "Tiene carne, pescado, huevo o lácteos, no es vegano", "check:needs_tool": "Necesita un aparato que no tienes", "check:needs_cooking": "Hay que cocinar, y elegiste no cocinar", "check:too_slow": "Tarda más que tu tiempo disponible", "About NT${n} over your budget.": "Unos NT${n} por encima de tu presupuesto.", "Buying every meal ready-made costs more. Try “Half cook, half buy” or a higher budget.": "Comprar todo hecho cuesta más. Prueba “Mitad cocinado, mitad comprado” o un presupuesto mayor.", "Try “Replace this meal” for cheaper dishes, fewer meals, or a higher budget.": "Prueba “Reemplazar esta comida” para platos más baratos, menos comidas o un presupuesto mayor.", "🛒 Shopping list": "🛒 Lista de compras"});
 Object.assign(TEXT["English"],{"check:not_vegetarian": "Has meat or fish, not vegetarian", "check:not_vegan": "Has meat, fish, eggs or dairy, not vegan", "check:needs_tool": "Needs an appliance you don't have", "check:needs_cooking": "Needs cooking, but you chose no cooking", "check:too_slow": "Takes longer than your time limit"});
+Object.assign(TEXT["中文（繁體）"],{"incl. NT${n} oil & seasoning": "含油與調味料 NT${n}", "Dish names and tips stay in the language they were made in. Create a new menu to get them in this language.": "菜名和說明會保留建立時的語言。想要用這個語言，請建立新菜單。", "Over your daily budget of NT${b}:": "超過每日預算 NT${b}：", "Try “Replace this meal” on the most expensive meal of those days.": "可以在那幾天最貴的一餐按「替換這一餐」。", "No budget limit.": "沒有預算上限。", "About NT${n} a meal.": "約每餐 NT${n}。", "About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.": "約每餐 NT${n}。均衡的一餐通常比這貴，菜單很可能會超出預算，我們會顯示超出多少。"});
+Object.assign(TEXT["Tiếng Việt"],{"incl. NT${n} oil & seasoning": "gồm NT${n} dầu ăn và gia vị", "Dish names and tips stay in the language they were made in. Create a new menu to get them in this language.": "Tên món và hướng dẫn vẫn giữ ngôn ngữ lúc tạo. Tạo thực đơn mới để có bản bằng ngôn ngữ này.", "Over your daily budget of NT${b}:": "Vượt ngân sách mỗi ngày NT${b}:", "Try “Replace this meal” on the most expensive meal of those days.": "Thử bấm “Thay món này” ở bữa đắt nhất của những ngày đó.", "No budget limit.": "Không giới hạn ngân sách.", "About NT${n} a meal.": "Khoảng NT${n} mỗi bữa.", "About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.": "Khoảng NT${n} mỗi bữa. Bữa ăn cân bằng thường đắt hơn, nên thực đơn có thể sẽ vượt. Bọn mình sẽ cho biết vượt bao nhiêu."});
+Object.assign(TEXT["Français"],{"incl. NT${n} oil & seasoning": "dont NT${n} d’huile et d’assaisonnement", "Dish names and tips stay in the language they were made in. Create a new menu to get them in this language.": "Les noms des plats et les conseils restent dans la langue d’origine. Créez un nouveau menu pour les avoir dans cette langue.", "Over your daily budget of NT${b}:": "Au-dessus de votre budget quotidien de NT${b} :", "Try “Replace this meal” on the most expensive meal of those days.": "Essayez « Remplacer ce repas » sur le repas le plus cher de ces jours.", "No budget limit.": "Pas de limite de budget.", "About NT${n} a meal.": "Environ NT${n} par repas.", "About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.": "Environ NT${n} par repas. Un repas équilibré coûte en général plus, donc le menu risque de dépasser. Nous indiquerons de combien."});
+Object.assign(TEXT["Español"],{"incl. NT${n} oil & seasoning": "incl. NT${n} de aceite y condimentos", "Dish names and tips stay in the language they were made in. Create a new menu to get them in this language.": "Los nombres de los platos y los consejos siguen en el idioma en que se crearon. Crea un menú nuevo para tenerlos en este idioma.", "Over your daily budget of NT${b}:": "Por encima de tu presupuesto diario de NT${b}:", "Try “Replace this meal” on the most expensive meal of those days.": "Prueba “Reemplazar esta comida” en la comida más cara de esos días.", "No budget limit.": "Sin límite de presupuesto.", "About NT${n} a meal.": "Unos NT${n} por comida.", "About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.": "Unos NT${n} por comida. Una comida equilibrada suele costar más, así que el plan probablemente se pase. Te mostraremos cuánto."});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1113,7 +1118,10 @@ function updateBook(){$("bookCount").textContent=(bookIndex+1)+" / "+bookPages.l
 function flipBook(direction){if(bookTurning)return;const nextIndex=bookIndex+direction;if(nextIndex<0||nextIndex>=bookPages.length)return;bookTurning=true;const from=bookPages[bookIndex],to=bookPages[nextIndex];to.hidden=false;to.classList.add("under");const turnClass=direction>0?"turn-next":"turn-prev";from.classList.add(turnClass);let finished=false;const finish=()=>{if(finished)return;finished=true;from.removeEventListener("animationend",finish);from.classList.remove(turnClass,"current");from.hidden=true;to.classList.remove("under");to.classList.add("current");bookIndex=nextIndex;bookTurning=false;updateBook();};from.addEventListener("animationend",finish,{once:true});window.setTimeout(finish,700);}
 $('bookPrev').addEventListener("click",()=>flipBook(-1));$('bookNext').addEventListener("click",()=>flipBook(1));
 document.querySelectorAll("[data-page-label]").forEach(n=>{const lang=TEXT["Tiếng Việt"];n.setAttribute("aria-label",lang[n.dataset.pageLabel])});updateBook();
-$("siteLanguage").addEventListener("change",e=>{try{document.querySelector('#form [name="lang"]').value=e.target.value}catch{};applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
+$("siteLanguage").addEventListener("change",e=>{try{document.querySelector('#form [name="lang"]').value=e.target.value}catch{};applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI();
+  // Results on screen are drawn again so their labels, prices and ingredient names follow the new language.
+  const y=window.scrollY;try{if(plan&&$("meals")?.childElementCount)render(plan)}catch{}document.querySelectorAll("#weekOut,#fridgeOut").forEach(o=>{const l=o._last;if(l&&o.childElementCount)try{renderTools(o,l.plan,l.mode,l.budget,true,l.savedId)}catch{}});window.scrollTo(0,y)});
+function langHint(p){const now=$("siteLanguage")?.value;if(!p||!p.made_lang||!now||p.made_lang===now)return null;return el("p","bn-small lang-hint","ⓘ "+tr("Dish names and tips stay in the language they were made in. Create a new menu to get them in this language."))}
 document.querySelector('[name="lang"]').addEventListener("change",e=>{applyLanguage(e.target.value);setPlannerStep(plannerIndex);updateSavedMenuUI()});
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
@@ -1497,7 +1505,7 @@ function budgetRow(){const row=el("div","bn-budget"),lim=Number(profile.budget)>
 function parseCostRange(value){const nums=String(value||"").match(/\d+/g)?.map(Number)||[];if(!nums.length)return null;return nums.length===1?[nums[0],nums[0]]:[Math.min(...nums),Math.max(...nums)];}
 
 function render(p) {
-  $("intro").textContent = p.intro || "";
+  $("intro").textContent = p.intro || "";$("langHint")?.remove();{const h=langHint(p);if(h){h.id="langHint";$("intro").after(h)}}
   $("checkLine")?.remove();{const bad=(p.meals||[]).map((m,i)=>m&&Array.isArray(m.check)&&m.check.length?i:-1).filter(i=>i>=0);let fix=null;if(bad.length){fix=el("button","btn sm",bad.length===1?tr("Fix this meal"):tr("Fix {n} meals").replace("{n}",bad.length));fix.type="button";fix.addEventListener("click",()=>fixMainMeals(bad,fix))}
    const cs=checkSummary(p.meals||[],p.checked,fix,i=>{const c=document.querySelectorAll("#meals .meal")[i];c?.scrollIntoView({behavior:"smooth",block:"center"})});if(cs){cs.id="checkLine";$("intro").after(cs)}}
   renderMealSchedule(p.meal_schedule);
@@ -1513,7 +1521,9 @@ function render(p) {
     // A bought meal shows only what is really bought (its title) and the optional extras, not the AI's own text about it.
     if (m.description && !m.bought) c.append(el("p", "", m.description));
     const cues = el("div", "cues");
-    (m.bought?[]:[["p", "Protein", m.protein], ["v", "Veg or fruit", m.vegetables], ["s", "Staple", m.staple]]).forEach(([cl, lb, v]) => {
+    // When the server priced the meal, each cue names the ingredients it really priced for that part (in the page language), so the name matches the price.
+    const ci=m.component_items&&typeof m.component_items==="object"?m.component_items:null,cueText=(key,ai)=>{if(!ci)return ai;const l=(Array.isArray(ci[key])?ci[key]:[]).map(x=>ingName(String(x),String(x),false)).filter(Boolean);return l.length?l.join($("siteLanguage")?.value==="中文（繁體）"?"、":", "):""};
+    (m.bought?[]:[["p", "Protein", cueText("protein",m.protein)], ["v", "Veg or fruit", cueText("vegetables",m.vegetables)], ["s", "Staple", cueText("staple",m.staple)]]).forEach(([cl, lb, v]) => {
       if (!v) return; const sp = el("button", "cue " + cl); sp.type="button"; sp.setAttribute("aria-expanded","false"); const key={p:"protein",v:"vegetables",s:"staple"}[cl],raw=String((m.component_costs||{})[key]||"").replace(/[^0-9\-–~ ]/g,"").trim();
       sp.append(el("b", "", tr(lb)), el("span","cue-val",String(v)));if(raw)sp.append(el("em","cue-hint","NT$"+raw));
       const pr=el("div","cue-price "+cl);pr.hidden=true;pr.textContent=raw?"≈ NT$"+raw+" · "+tr("rough estimate for one serving, varies by shop"):tr("No price estimate for this item. Create a new plan to see one.");
@@ -1523,7 +1533,7 @@ function render(p) {
     if (cues.childNodes.length) c.append(cues);
     const cost = String(m.approx_cost_twd || "").replace(/[^0-9\-–~ ]/g, "").trim();
     const facts=el("div","meal-facts");
-    if(cost){const price=el("span");price.textContent="NT$"+cost+" · "+tr("estimated");facts.append(price)}
+    if(cost){const price=el("span"),oth=Number((m.component_costs||{}).other)||0;price.textContent="NT$"+cost+" · "+tr("estimated")+(ci&&oth>0?" · "+tr("incl. NT${n} oil & seasoning").replace("{n}",oth):"");facts.append(price)}
     const minutes=Number(m.prep_minutes);if(Number.isFinite(minutes)&&minutes>0&&minutes<=180){const time=el("span");time.textContent="⏱ "+minutes+" "+tr("min");facts.append(time)}
     let macro="";const nu=m.nutrition&&typeof m.nutrition==="object"?m.nutrition:null,nv=k=>{const n=Number(nu&&nu[k]);return Number.isFinite(n)&&n>0&&n<3000?Math.round(n):null};
     if(nu){const kc=nv("calories");if(kc){const sp=el("span","nut",("🔥 ≈ "+kc+" kcal"));sp.title=(m.nutrition_basis==="exchange"?tr("from the grams, Taiwan food exchange table (HPA)")+". ":"")+tr("Rough nutrition estimate for one serving. Not a health target.");facts.append(sp)}macro=[["protein_g","Protein"],["carbs_g","Carbs"],["fat_g","Fat"]].map(([key,nm])=>{const v=nv(key);return v?tr(nm)+" "+v+" g":""}).filter(Boolean).join(" · ")}
@@ -1618,7 +1628,7 @@ $("form").addEventListener("submit", async (e) => {
     const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal")dr.add(draftMealCard(ev.meal));else if(ev.type==="status")dr.stage(ev.stage)})).plan;
     dr.done();
     if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
-    plan=nextPlan;addRecent(plan,f);
+    nextPlan.made_lang=$("siteLanguage")?.value||"";plan=nextPlan;addRecent(plan,f);
     try{localStorage.removeItem("campusPlate.savedPlan.v1")}catch{}
     history = []; $("log").replaceChildren();
     render(plan);
@@ -1746,7 +1756,7 @@ function toolActions(plan,withPrint){
   return row;
 }
 function renderTools(out,plan,mode,budget,noScroll,savedId){
-  out.replaceChildren();
+  out.replaceChildren();out._last={plan,mode,budget,savedId:savedId||plan._sid};
   const days=plan.days||[];
   if(savedId)plan._sid=savedId;
   out.append(saveBar(plan,mode,budget,plan._sid));
@@ -1760,7 +1770,7 @@ function renderTools(out,plan,mode,budget,noScroll,savedId){
       const max=Math.max(...perDay.map(x=>x[1]),1),bars=el("div","day-bars");
       perDay.forEach((x,i)=>{const r=el("div","day-bar");r.append(el("span","",dayLabel(days[i],i)));const tr_=el("div","bar-track");const f=el("i");f.style.width=Math.max(6,Math.round(x[1]/max*100))+"%";if(budget>0&&x[1]>budget)f.classList.add("over");tr_.append(f);r.append(tr_,el("span","",rng(x[0],x[1])));bars.append(r)});
       box.append(bars);
-      if(budget>0){box.append(el("p","bn-small",perDay.some(x=>x[1]>budget)?"⚠ "+tr("Some days may go over your daily budget."):"✓ "+tr("Every day fits your daily budget (upper estimate).")))}
+      if(budget>0){const over=perDay.map((x,i)=>[i,x[0]-budget]).filter(x=>x[1]>Math.max(5,budget*0.05));box.append(el("p","bn-small",over.length?"⚠ "+tr("Over your daily budget of NT${b}:").replace("{b}",budget)+" "+over.map(([i,d])=>dayLabel(days[i],i)+" +NT$"+Math.round(d)).join(", ")+". "+tr("Try “Replace this meal” on the most expensive meal of those days."):perDay.some(x=>x[1]>budget)?"⚠ "+tr("Some days may go over your daily budget."):"✓ "+tr("Every day fits your daily budget (upper estimate).")))}
     }
     out.append(box);
   }
@@ -1871,7 +1881,7 @@ async function runTool(form,mode,goBtn,errBox,out,extra){
     if(!body.meals)throw new Error(tr("Choose at least one meal to get ideas for."));
     Object.assign(body,extra?extra(fd):{});
     const plan=(await apiStream("/api/week",body,ev=>{if(ev.type==="day")dr.add(draftDayCard(ev.day,ev.index));else if(ev.type==="status")dr.stage(ev.stage)})).plan;
-    renderTools(out,plan,mode,Number(body.budget)||0);
+    plan.made_lang=$("siteLanguage")?.value||"";renderTools(out,plan,mode,Number(body.budget)||0);
   }catch(x){out.replaceChildren();errBox.textContent=x.message;errBox.hidden=false}
   goBtn.disabled=false;goBtn.textContent=old;
 }
@@ -1898,12 +1908,17 @@ $("fridgePhoto").addEventListener("change",async e=>{
 });
 /* ---- budget sliders: drag to set; the number box stays for exact amounts ---- */
 function enhanceBudget(){document.querySelectorAll('input[name="budget"]').forEach(inp=>{if(inp.dataset.slider)return;inp.dataset.slider="1";const sl=document.createElement("input");sl.type="range";sl.className="budget-slider";sl.min="0";sl.max="2000";sl.step="50";sl.value=Number(inp.value)||0;sl.setAttribute("aria-label",tr("Drag to set your budget"));sl.addEventListener("input",()=>{inp.value=Number(sl.value)>0?sl.value:"";inp.dispatchEvent(new Event("input",{bubbles:true}))});inp.after(sl)})}
-function syncSliders(){document.querySelectorAll("input.budget-slider").forEach(sl=>{const inp=sl.previousElementSibling;if(!inp||inp.name!=="budget")return;const fm=inp.form,per=!!(fm&&fm.querySelector('[name="budget_type"]:checked')&&fm.querySelector('[name="budget_type"]:checked').value==="per meal"),max=per?700:2000;if(Number(sl.max)!==max){sl.max=max;sl.step=per?10:50}const v=Math.min(Number(inp.value)||0,max);if(Number(sl.value)!==v)sl.value=v})}
+// A short line under each budget field: no limit, the amount per meal, or a warning when it is too low for balanced meals.
+function budgetHint(sl){const inp=sl.previousElementSibling,fm=inp&&inp.form;if(!fm)return;let h=sl.nextElementSibling;if(!h||!h.classList.contains("budget-hint")){h=el("p","budget-hint");h.setAttribute("aria-live","polite");sl.after(h)}const v=Number(inp.value)||0,bt=fm.querySelector('[name="budget_type"]:checked'),per=!!(bt&&bt.value==="per meal"),n=Math.max(1,new FormData(fm).getAll("meals").length||3),each=per?v:Math.round(v/n);
+  const t=!v?tr("No budget limit."):each<40?"⚠ "+tr("About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.").replace("{n}",each):(per?"":tr("About NT${n} a meal.").replace("{n}",each));h.textContent=t;h.hidden=!t;h.classList.toggle("low",!!v&&each<40)}
+function syncSliders(){document.querySelectorAll("input.budget-slider").forEach(sl=>{budgetHint(sl);const inp=sl.previousElementSibling;if(!inp||inp.name!=="budget")return;const fm=inp.form,per=!!(fm&&fm.querySelector('[name="budget_type"]:checked')&&fm.querySelector('[name="budget_type"]:checked').value==="per meal"),max=per?700:2000;if(Number(sl.max)!==max){sl.max=max;sl.step=per?10:50}const v=Math.min(Number(inp.value)||0,max);if(Number(sl.value)!==v)sl.value=v})}
 enhanceBudget();syncSliders();
+// The three hero tags lead to the part of the planner they describe.
+document.querySelectorAll("[data-pill]").forEach(a=>a.addEventListener("click",e=>{const k=a.dataset.pill;if(k==="ask"&&plan){e.preventDefault();openAdvisorChat();return}setTimeout(()=>{const t=k==="budget"?$("form").querySelector('[name="budget"]'):k==="kitchen"?document.querySelector("[data-preset]"):null;if(t&&t.offsetParent){t.focus({preventScroll:true});t.scrollIntoView({behavior:"smooth",block:"center"})}},350)}));
 $("priceSearch").addEventListener("input",drawPriceTable);
 document.addEventListener("change",e=>{if(e.target.id==="siteLanguage"&&$("priceDialog").open)setTimeout(drawPriceTable,30)});
 $("shopMode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b||b.dataset.m===shopMode)return;shopMode=b.dataset.m;try{localStorage.setItem("campusPlate.shopMode.v1",shopMode)}catch{}if(redrawMainShop)redrawMainShop();else if(plan)render(plan)});
-["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
+["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type"||n==="meals")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
 function showTool(name){
   document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{const on=t.dataset.tool===name;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
   ["fridge","week","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});

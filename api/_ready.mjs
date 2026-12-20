@@ -56,7 +56,23 @@ export function fixBuy(m){
 // and the steps that name them.
 export function dropUnsafeBuys(m,allow){
   if(!m||!Array.isArray(m.buy)||m.buy.length<2)return;
-  const bad=m.buy.filter(b=>READY_BY.has(b?.id)&&!allow('ready',b.id)),good=m.buy.filter(b=>!bad.includes(b));
+  removeBuys(m,m.buy.filter(b=>READY_BY.has(b?.id)&&!allow('ready',b.id)));
+}
+// When the day is over budget, small sides bought next to a full meal (a tea egg next to a bento) go first,
+// as long as the meal stays filling. Returns how many NT$ were saved.
+export function trimSides(meals,overBy){
+  let left=overBy,saved=0;const fillOf=b=>(READY_BY.get(b.id)?.fill||0)*(Number(b.qty)||1);
+  for(const m of meals){
+    if(left<=0)break;if(!m||!Array.isArray(m.buy)||m.buy.length<2)continue;
+    const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;let f=m.buy.reduce((a,b)=>a+fillOf(b),0);
+    const sides=m.buy.filter(b=>READY_BY.has(b?.id)&&READY_BY.get(b.id).fill<=0.5).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
+    for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
+    removeBuys(m,bad);
+  }
+  return saved;
+}
+function removeBuys(m,bad){
+  const good=m.buy.filter(b=>!bad.includes(b));
   if(!bad.length||!good.length)return;
   const names=bad.flatMap(b=>{const r=READY_BY.get(b.id);return [r.en,r.zh,...r.names].map(x=>String(x).toLowerCase()).filter(x=>x.length>=2)});
   const keep=t=>!names.some(n=>String(t).toLowerCase().includes(n));

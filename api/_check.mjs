@@ -62,7 +62,7 @@ const KINDS={
 };
 function kinds(it){
   const c=BY.get(it.id),out=new Set();
-  if(c){const k={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Staples:'staple'}[c.cat];if(k)out.add(k);if(c.id==='potato'||c.id==='sweet_potato')out.add('staple');return out}
+  if(c){if(c.id==='potato'||c.id==='sweet_potato'){out.add('staple');return out}const k={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Staples:'staple'}[c.cat];if(k)out.add(k);return out}
   for(const [k,re] of Object.entries(KINDS))if(re.test(String(it.name||'')))out.add(k);
   return out;
 }
@@ -140,7 +140,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   }
   return out;
 }
-const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',needs_stove:'needs a stove or pan, but the student has only the listed appliances',needs_tool:'uses an appliance the student does not have (only the listed appliances may be used)',needs_cooking:'needs cooking, but the student chose no cooking: use ready-to-eat food or bought meals',too_slow:'takes longer than the student\'s time limit',not_vegetarian:'contains meat or fish, but the student is vegetarian',not_vegan:'contains meat, fish, eggs or dairy, but the student is vegan',over_budget:'is the most expensive meal of a day that costs more than the student\'s daily budget',not_bought:'must be a bought ready-made meal: give it "buy":[{"id":"<ready-made id>","qty":1}] using ids from the ready-made list, and "items":[]',dislike:'contains something the student dislikes'};
+const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item (potato and sweet potato count as the staple, not as vegetables)',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',needs_stove:'needs a stove or pan, but the student has only the listed appliances',needs_tool:'uses an appliance the student does not have (only the listed appliances may be used)',needs_cooking:'needs cooking, but the student chose no cooking: use ready-to-eat food or bought meals',too_slow:'takes longer than the student\'s time limit',not_vegetarian:'contains meat or fish, but the student is vegetarian',not_vegan:'contains meat, fish, eggs or dairy, but the student is vegan',over_budget:'is the most expensive meal of a day that costs more than the student\'s daily budget',not_bought:'must be a bought ready-made meal: give it "buy":[{"id":"<ready-made id>","qty":1}] using ids from the ready-made list, and "items":[]',dislike:'contains something the student dislikes'};
 export function describe(meals,issues){return issues.map(x=>{const m=meals[x.index]||{};return `${m.meal||'meal'} "${m.name||''}" ${x.codes.map(c=>SAY[c]+(c==='allergy'?' ('+x.allergy.join(', ')+')':c==='dislike'?' ('+x.dislike.join(', ')+')':'')).join('; ')}`}).join(' | ')}
 export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?10:0)+x.codes.length,0);
 // Put the result on the meals so the page can show it.
@@ -161,4 +161,18 @@ export function applianceRule(appliances){
 export function timeRule(time){
   if(!/no cooking/i.test(String(time||'')))return '';
   return '\nNO COOKING: the student will not cook at all. Every meal that is not bought ready-made must be ready to eat without any cooking: for example bread, banana, apple, yogurt, milk, soy milk, cucumber, tomato and oats soaked in milk. Never use raw meat, fish, eggs, rice, noodles, pasta or potatoes in items. Prefer ready-made meals from the list when one is given.';
+}
+
+// The AI does not see the server's prices, so its own sentences about what the plan costs or whether it fits the budget can be wrong.
+// Sentences that state a cost are removed (advice to raise the budget stays), and claims that the plan fits are removed when the server says it does not.
+const AMOUNT=/(NT\$|NTD|TWD|新台幣|台幣)\s?\d|\d\s?(元|塊|TWD|NTD|đồng|dollars?)(?![a-z])/i;
+const RAISE=/increas|rais|higher|at least|more flexib|提高|增加|調高|至少|tăng|ít nhất|augment|au moins|aument|al menos|subir/i;
+const FITS=/(within|fits?|fitting|under|inside|suitable for|meets?|matches|stays? (within|under))\b[^.!?。]{0,40}budget|budget[^.!?。]{0,30}\b(is|was|seems)\s+(enough|suitable|sufficient|fine|ok|adequate|reasonable)|符合[^。！？]{0,8}預算|預算[^。！？]{0,10}(內|足夠|夠用|符合|合適|適合|範圍)|在預算|trong (phạm vi )?ngân sách|phù hợp[^.!?]{0,25}ngân sách|ngân sách[^.!?]{0,25}(đủ|phù hợp|hợp lý)|dans (le|votre) budget|respecte[^.!?]{0,20}budget|budget[^.!?]{0,25}(suffit|suffisant|adapté|convient)|dentro del presupuesto|presupuesto[^.!?]{0,25}(suficiente|adecuado|alcanza)|se ajusta[^.!?]{0,25}presupuesto/i;
+export function scrubBudget(text,over,budgets=[]){
+  if(typeof text!=='string'||!text.trim())return text;
+  const parts=text.split(/(?<=[.!?。！？])\s*/),own=new Set(budgets.filter(Boolean).map(Math.round));
+  // A sentence that only repeats the student's own budget is fine ("NT$10 a day is very low").
+  const onlyBudget=t=>{const n=(t.match(/\d[\d,]*/g)||[]).map(x=>Number(x.replace(/,/g,'')));return n.length>0&&n.every(x=>own.has(x))};
+  const kept=parts.filter(t=>!(AMOUNT.test(t)&&!RAISE.test(t)&&!onlyBudget(t))&&!(over&&FITS.test(t)));
+  return kept.join(text.includes('。')?'':' ').trim();
 }

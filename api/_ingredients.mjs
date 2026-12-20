@@ -87,7 +87,11 @@ export function cleanItems(list){
   }).filter(Boolean);
 }
 const price=(it,f)=>{const c=BY.get(it.id);return (c?c.unit_price:it.price_per_kg)*f*it.g/1000;};
-const kind=it=>{const c=BY.get(it.id);return c?(KIND[c.cat]||'other'):'other';};
+// Potato and sweet potato are a staple in Taiwan's food guide (全穀雜糧), so their cost is shown with the staple, not the vegetables.
+const STAPLE_IDS=new Set(['potato','sweet_potato']);
+// Items the AI named itself (no catalog id) are sorted by their name.
+const NAME_KIND=[['protein',/chicken|pork|beef|lamb|duck|fish|salmon|tuna|shrimp|squid|clam|crab|egg|tofu|bean curd|edamame|lentil|chickpea|ham\b|sausage|雞|豬|牛|羊|鴨|魚|蝦|魷|蛤|蟹|蛋|豆腐|豆干|毛豆/i],['staple',/rice|noodle|bread|toast|bun|pasta|udon|ramen|vermicelli|potato|oat|tortilla|dumpling|taro|飯|米|麵|饅頭|吐司|地瓜|馬鈴薯|芋頭|燕麥/i],['vegetables',/cabbage|choy|greens|lettuce|spinach|kale|broccoli|cauliflower|carrot|tomato|cucumber|onion|scallion|pepper|eggplant|zucchini|squash|pumpkin|mushroom|sprout|corn|peas\b|okra|celery|radish|bamboo|seaweed|kelp|asparagus|bean|fruit|apple|banana|orange|guava|melon|菜|花椰|蘿蔔|番茄|瓜|菇|豆芽|玉米|筍|海帶|蘋果|香蕉|橘|芭樂/i]];
+const kind=it=>{const c=BY.get(it.id);if(c)return STAPLE_IDS.has(c.id)?'staple':(KIND[c.cat]||'other');const n=String(it.name||'');const k=NAME_KIND.find(([,re])=>re.test(n));return k?k[0]:'other';};
 const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 // Compute cost fields of one meal from its items. Returns true when items were usable.
 // Raw food a proper meal needs at minimum (g). Guards against token portions when the model shrinks a meal to hit a budget.
@@ -113,7 +117,7 @@ const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
 function priceMeal(meal,f,minPortions){
   // A bought meal: priced from the ready-made list, no groceries.
   const buy=cleanBuy(meal.buy);
-  if(buy.length){const c=readyCost(buy),add=cleanItems(meal.items).filter(i=>ADDON_IDS.has(i.id)).slice(0,3).map(i=>({id:i.id,g:Math.min(i.g,300)})),ac=add.map(i=>Math.round(price(i,f)));meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=add;if(add.length)meal.addons=add.map((i,k)=>({id:i.id,g:i.g,price_twd:String(ac[k])}));else delete meal.addons;const a=ac.reduce((x,y)=>x+y,0);delete meal.component_costs;delete meal.nutrition;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo+a):(c.lo+a)+'-'+(c.hi+a);return true}
+  if(buy.length){const c=readyCost(buy),add=cleanItems(meal.items).filter(i=>ADDON_IDS.has(i.id)).slice(0,3).map(i=>({id:i.id,g:Math.min(i.g,300)})),ac=add.map(i=>Math.round(price(i,f)));meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=add;if(add.length)meal.addons=add.map((i,k)=>({id:i.id,g:i.g,price_twd:String(ac[k])}));else delete meal.addons;const a=ac.reduce((x,y)=>x+y,0);delete meal.component_costs;delete meal.component_items;delete meal.nutrition;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo+a):(c.lo+a)+'-'+(c.hi+a);return true}
   delete meal.buy;delete meal.bought;delete meal.buy_list;delete meal.addons;
   const items=cleanItems(meal.items);
   if(!items.length){
@@ -123,13 +127,15 @@ function priceMeal(meal,f,minPortions){
     return false;
   }
   if(minPortions){const gt=items.reduce((a,i)=>a+i.g,0),min=MIN_G[String(meal.meal||'').toLowerCase()]||300;if(gt<min){const k=Math.min(2,min/gt);items.forEach(i=>{i.g=Math.round(i.g*k)})}}
-  const parts={protein:0,vegetables:0,staple:0,other:0};
-  items.forEach(it=>{parts[kind(it)]+=price(it,f);});
+  const parts={protein:0,vegetables:0,staple:0,other:0},which={protein:[],vegetables:[],staple:[]};
+  items.forEach(it=>{const k=kind(it);parts[k]+=price(it,f);if(which[k]&&which[k].length<3)which[k].push(it.id||String(it.name||'').slice(0,40));});
   const total=Math.round(parts.protein+parts.vegetables+parts.staple+parts.other+PANTRY);
   meal.items=items;
   const nu=nutritionOf(items);if(nu){meal.nutrition=nu;meal.nutrition_basis='exchange'}
   meal.approx_cost_twd=String(total);
-  meal.component_costs={protein:String(Math.round(parts.protein)),vegetables:String(Math.round(parts.vegetables)),staple:String(Math.round(parts.staple+parts.other+PANTRY))};
+  // Each part shows only its own ingredients; oil, seasoning and other small basics are their own line, so the parts add up to the meal total.
+  meal.component_costs={protein:String(Math.round(parts.protein)),vegetables:String(Math.round(parts.vegetables)),staple:String(Math.round(parts.staple)),other:String(total-Math.round(parts.protein)-Math.round(parts.vegetables)-Math.round(parts.staple))};
+  meal.component_items=which;
   return true;
 }
 // Shopping list: add up the grams for every item. price_twd is the cost of the portion you use (so it matches the meal costs);

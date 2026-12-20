@@ -1,9 +1,9 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
 import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds} from './_ingredients.mjs';
-import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow} from './_check.mjs';
+import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
-import {readyRules,fixBuy,dropUnsafeBuys} from './_ready.mjs';
+import {readyRules,fixBuy,dropUnsafeBuys,trimSides} from './_ready.mjs';
 export const maxDuration = 60;
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
@@ -97,11 +97,14 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source, diet: input.diet, time: input.time };
         const allow = makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes });
         plan.days.forEach(d => d.meals.forEach(m => dropUnsafeBuys(m, allow)));
+        const budgetDay = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0;
+        // Days over budget with bought meals: drop small bought sides first.
+        if (budgetDay) { try { const c = enrichWeek(JSON.parse(JSON.stringify(plan)), { region, minPortions: strict, have, lang: input.lang }); c.days.forEach((d, i) => { const t = d.meals.reduce((a, m) => { const n = String(m.approx_cost_twd || '').match(/\d+/); return a + (n ? Number(n[0]) : 0); }, 0); if (t > budgetDay * 1.05 && plan.days[i]) trimSides(plan.days[i].meals, t - budgetDay); }); } catch { } }
         const raw = JSON.parse(JSON.stringify(plan));
         let out = enrichWeek(plan, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet });
         // Days over the daily budget (server prices): the most expensive meal of the day goes to the repair pass.
         const WB = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, firstN = v => { const n = String(v || '').match(/\d+/); return n ? Number(n[0]) : 0; };
-        const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); if (costs.reduce((a, b) => a + b, 0) > WB * 1.05) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
+        const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); const dt = costs.reduce((a, b) => a + b, 0); if (dt > WB * 1.05 && WB >= costs.length * 40 && dt <= WB * 2) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
         let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
         if (issues.length && Date.now() - t0 < 44000) {
@@ -116,6 +119,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
         markMeals(meals, issues); out.checked = { retried, flagged: issues.length };
+        if (WB) { const over = out.days.some(d => d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0) > WB * 1.05); ['budget_note', 'intro'].forEach(k => { out[k] = scrubBudget(out[k], over, [WB]); }); }
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }
     };

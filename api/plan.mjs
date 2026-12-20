@@ -1,9 +1,9 @@
 import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds} from './_ingredients.mjs';
-import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow} from './_check.mjs';
+import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 export const maxDuration = 60;
 import {MEAL_RULES} from './_quality.mjs';
-import {readyRules,cleanBuy,fixBuy,dropUnsafeBuys} from './_ready.mjs';
+import {readyRules,cleanBuy,fixBuy,dropUnsafeBuys,trimSides} from './_ready.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 // NT$ for the whole day (or for the meals asked for), or 0 when no budget was given.
 const dayBudget=inp=>{const a=Number(String(inp.budget||'').replace(/[^0-9.]/g,''))||0;if(!a)return 0;const n=String(inp.meals||'').split(',').map(x=>x.trim()).filter(Boolean).length||3;return /meal/i.test(String(inp.budget_type||''))?a*n:a};
@@ -31,7 +31,7 @@ export default {async fetch(request){
     const emit=send?(m,i)=>send({type:'meal',index:i,meal:{meal:String(m?.meal||''),name:String(m?.name||''),description:String(m?.description||''),prep_minutes:m?.prep_minutes}}):null;
     // Budget check with the server's own prices: if the day costs more than the budget (+5%), the most expensive meal is flagged for the retry.
     const B=input.replace_meal?0:dayBudget(input);let dayTotal=0;
-    const allIssues=p=>{const out=checkMeals(p.meals,chk);if(!B)return out;try{const c=enrichPlan(JSON.parse(JSON.stringify(p)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const costs=c.meals.map(m=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return n?Number(n[0]):0});dayTotal=costs.reduce((a,b)=>a+b,0);if(dayTotal>B*1.05){const i=costs.indexOf(Math.max(...costs)),o=out.find(x=>x.index===i);if(o)o.codes.push('over_budget');else out.push({index:i,codes:['over_budget'],allergy:[],dislike:[]})}}catch{}return out};
+    const allIssues=p=>{const out=checkMeals(p.meals,chk);if(!B)return out;try{const c=enrichPlan(JSON.parse(JSON.stringify(p)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const costs=c.meals.map(m=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return n?Number(n[0]):0});dayTotal=costs.reduce((a,b)=>a+b,0);if(dayTotal>B*1.05&&B>=costs.length*40&&dayTotal<=B*2){const i=costs.indexOf(Math.max(...costs)),o=out.find(x=>x.index===i);if(o)o.codes.push('over_budget');else out.push({index:i,codes:['over_budget'],allergy:[],dislike:[]})}}catch{}return out};
     // An answer that is not valid JSON (rare) gets one more try without streaming.
     let plan;try{plan=await ask(instructions,45000,emit)}catch(e){if(e.msg||Date.now()-t0>30000)throw e;plan=await ask(instructions,Math.min(25000,55000-(Date.now()-t0)),null)}
     let issues=allIssues(plan),retried=false;
@@ -39,9 +39,11 @@ export default {async fetch(request){
     // One retry when the server check finds a problem and there is time left.
     if(issues.length&&Date.now()-t0<25000){send&&send({type:'status',stage:'retrying'});try{const p2=await ask(instructions+`\nSERVER CHECK: your previous answer was rejected because ${describe(plan.meals,issues)}.${issues.some(x=>x.codes.includes('over_budget'))?` By the server's prices the day costs about NT$${dayTotal}, but the budget is NT$${B}; use cheaper ingredients or cheaper ready-made items so the day fits, without making meals too small.`:''} Return the whole answer again in the same JSON shape, fix every problem, and keep what was fine.`,Math.min(30000,55000-(Date.now()-t0)));retried=true;const t1=dayTotal,i2=allIssues(p2),t2=dayTotal;if(score(i2)<score(issues)||(score(i2)===score(issues)&&(!B||t2<=t1))){plan=p2;issues=i2}}catch{}}
     const allow=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});plan.meals.forEach(m=>dropUnsafeBuys(m,allow));
+    // Over budget with bought meals: drop small bought sides first (they can come back as optional extras).
+    if(B){try{const c=enrichPlan(JSON.parse(JSON.stringify(plan)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const t=c.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0);if(t>B*1.05)trimSides(plan.meals,t-B)}catch{}}
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input),allow,pantry:pantrySet});
     // The server's own verdict on the budget (the AI is told not to claim it).
-    if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05}}
+    if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05};const raw=Number(String(input.budget||'').replace(/[^0-9.]/g,''))||0,n=String(input.meals||'').split(',').filter(x=>x.trim()).length||3;['budget_note','intro'].forEach(k=>{plan[k]=scrubBudget(plan[k],plan.budget_check.over,[B,raw,Math.round(B/n)])})}
     const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length};
     return {type:'plan',plan};
   };
