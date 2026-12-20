@@ -1104,7 +1104,9 @@ function restoreSavedPlan(){const menus=readSavedMenus(),saved=menus.slice().sor
 function readLegacyMenu(){try{const saved=JSON.parse(localStorage.getItem("campusPlate.savedPlan.v1")||"null");return saved?.version===1&&saved.plan&&Array.isArray(saved.plan.meals)?saved:null}catch{return null}}
 function loadSavedMenu(id){const saved=readSavedMenus().find(m=>m.id===id);if(!saved)return;plan=saved.plan;profile=saved.profile&&typeof saved.profile==="object"?saved.profile:{};currentPlanSavedId=saved.id;history=[];$("log").replaceChildren();if(TEXT[profile.lang])applyLanguage(profile.lang);render(plan);$("results").hidden=false;updateSavedMenuUI();setChatChips();$("savedMenusDialog").close();$("results").scrollIntoView({behavior:"smooth"})}
 function openSavedMenu(event){event?.preventDefault();showSavedMenus()}
-let initialLanguage="Tiếng Việt";try{const storedLanguage=localStorage.getItem(LANGUAGE_KEY);if(TEXT[storedLanguage])initialLanguage=storedLanguage}catch{}
+// First visit: follow the browser's language (Chinese, Vietnamese, French, Spanish, English); anything else gets English. A choice made on the page is kept.
+function browserLanguage(){const list=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||""]).map(x=>String(x).toLowerCase());for(const l of list){if(l.startsWith("zh"))return "中文（繁體）";if(l.startsWith("vi"))return "Tiếng Việt";if(l.startsWith("fr"))return "Français";if(l.startsWith("es"))return "Español";if(l.startsWith("en"))return "English"}return "English"}
+let initialLanguage=browserLanguage();try{const storedLanguage=localStorage.getItem(LANGUAGE_KEY);if(storedLanguage&&TEXT[storedLanguage])initialLanguage=storedLanguage}catch{}
 applyLanguage(initialLanguage);
 const LABEL = ["Breakfast", "Lunch", "Dinner"], ICON = ["i-egg", "i-bowl", "i-moon"];
 
