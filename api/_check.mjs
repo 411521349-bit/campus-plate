@@ -67,6 +67,10 @@ function kinds(it){
   return out;
 }
 const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+// The same dish written two ways ("Stir-fried chicken with broccoli and rice" / "Stir-fried Chicken, Broccoli and Rice") counts as a repeat:
+// the signature is the sorted set of words without small words. Short names (under 3 words left) are compared by name only.
+const SMALL=new Set(['with','and','or','in','on','of','the','a','an','over','served','side','plus','style','simple','easy','quick','homemade','home','taiwanese','classic','fresh','steamed','rice','white','brown','bowl','set','meal','和','配','佐','加','與','及','飯','白飯','套餐','de','con','y','el','la','les','le','et','au','aux','à','avec','sur','và','với','cơm']);
+function dishSig(name){const w=[...new Set(norm(name).split(' ').filter(x=>x&&!SMALL.has(x)).map(x=>x.replace(/(?<=[a-z]{3})(es|s)$/,'')))].sort();return w.length>=3?'sig:'+w.join(' '):''}
 // Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
 // Stove cooking words, and appliances that allow them.
 const STOVE=/\bfr(y|ied|ies|ying)\b|stir[- ]?fr|saut[eé]|\bpan\b|pan-fr|\bwok\b|\bsear(s|ed|ing)?\b|炒|煎|炸|chiên|xào|rán|áp chảo|poêl|frit|freír|frito|saltead|plancha/i;
@@ -120,7 +124,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
       else if(slot==='breakfast'&&(!k.has('protein')||items.length<2))codes.push('no_protein');
       const g=items.reduce((a,x)=>a+x.g,0);if(g<0.6*(MIN_G[slot]||300))codes.push('too_small');
     }
-    const n=norm(m?.name);if(n&&seen.has(n)&&!buy.length)codes.push('repeat');if(n)seen.add(n);
+    const n=norm(m?.name),sig=dishSig(m?.name);if(n&&(seen.has(n)||(sig&&seen.has(sig)))&&!buy.length)codes.push('repeat');if(n){seen.add(n);if(sig)seen.add(sig)}
     if(source==='buy'&&!buy.length)codes.push('not_bought');
     if(!buy.length){
       const text=mealText(m||{}),t2=hasAir?text.replace(AIRFRY,' '):text;
@@ -167,7 +171,7 @@ export function timeRule(time){
 // Sentences that state a cost are removed (advice to raise the budget stays), and claims that the plan fits are removed when the server says it does not.
 const AMOUNT=/(NT\$|NTD|TWD|新台幣|台幣)\s?\d|\d\s?(元|塊|TWD|NTD|đồng|dollars?)(?![a-z])/i;
 const RAISE=/increas|rais|higher|at least|more flexib|提高|增加|調高|至少|tăng|ít nhất|augment|au moins|aument|al menos|subir/i;
-const FITS=/(within|fits?|fitting|under|inside|suitable for|meets?|matches|stays? (within|under))\b[^.!?。]{0,40}budget|budget[^.!?。]{0,30}\b(is|was|seems)\s+(enough|suitable|sufficient|fine|ok|adequate|reasonable)|符合[^。！？]{0,8}預算|預算[^。！？]{0,10}(內|足夠|夠用|符合|合適|適合|範圍)|在預算|trong (phạm vi )?ngân sách|phù hợp[^.!?]{0,25}ngân sách|ngân sách[^.!?]{0,25}(đủ|phù hợp|hợp lý)|dans (le|votre) budget|respecte[^.!?]{0,20}budget|budget[^.!?]{0,25}(suffit|suffisant|adapté|convient)|dentro del presupuesto|presupuesto[^.!?]{0,25}(suficiente|adecuado|alcanza)|se ajusta[^.!?]{0,25}presupuesto/i;
+const FITS=/(within|fits?|fitting|under|inside|suitable for|meets?|matches|stays? (within|under))\b[^.!?。]{0,40}budget|budget[^.!?。]{0,30}\b(is|was|seems)\s+(enough|suitable|sufficient|fine|ok|adequate|reasonable)|budget\s+(easily\s+)?(allows|covers|affords|supports|works for|is enough for)|符合[^。！？]{0,8}預算|預算[^。！？]{0,10}(內|足夠|夠用|符合|合適|適合|範圍)|在預算|trong (phạm vi )?ngân sách|phù hợp[^.!?]{0,25}ngân sách|ngân sách[^.!?]{0,25}(đủ|phù hợp|hợp lý)|dans (le|votre) budget|respecte[^.!?]{0,20}budget|budget[^.!?]{0,25}(suffit|suffisant|adapté|convient)|dentro del presupuesto|presupuesto[^.!?]{0,25}(suficiente|adecuado|alcanza)|se ajusta[^.!?]{0,25}presupuesto/i;
 export function scrubBudget(text,over,budgets=[]){
   if(typeof text!=='string'||!text.trim())return text;
   const parts=text.split(/(?<=[.!?。！？])\s*/),own=new Set(budgets.filter(Boolean).map(Math.round));

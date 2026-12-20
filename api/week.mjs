@@ -11,23 +11,24 @@ export function weekParts(days) { const out = []; for (let a = 1; a <= days; a +
 // breakfast staple and protein, and a shared set of vegetables (one shopping trip, little waste).
 export function weekSchedule(input, allow) {
   const ok = l => l.filter(([id]) => allow('item', id)), budget = Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, off = (input.week_no - 1) * 3;
-  let prot = ok([['chicken_thigh', 'chicken'], ['pork_loin', 'pork'], ['fish_fillet', 'fish'], ['firm_tofu', 'tofu or other soy'], ['chicken_breast', 'chicken breast'], ['ground_pork', 'minced pork'], ['eggs', 'eggs'], ['beef', 'beef'], ['shrimp', 'shrimp']]);
-  if (prot.length < 3) prot.push(['beans', 'beans, lentils or edamame']);
-  if (budget && budget < 200) { const cheap = prot.filter(([id]) => id !== 'beef' && id !== 'shrimp'); if (cheap.length >= 3) prot = cheap; }
+  // Protein families rotate across all lunch/dinner slots; each time a family comes back it uses another cut, so no two days look alike.
+  const rich = !budget || budget >= 300;
+  let fams = [[['chicken_thigh', 'chicken thigh'], ['chicken_breast', 'chicken breast'], ['chicken_wings', 'chicken wings']], [['pork_loin', 'pork loin'], ['ground_pork', 'minced pork'], ['pork_belly', 'pork belly']], [['fish_fillet', 'fish fillet'], ...(rich ? [['salmon', 'salmon']] : [])], [['firm_tofu', 'tofu or dried tofu']], ...(rich ? [[['beef', 'beef']], [['shrimp', 'shrimp']]] : []), [['eggs', 'eggs']]].map(ok).filter(f => f.length);
+  if (fams.length < 3) fams.push([['beans', 'beans, lentils or edamame']]);
   const bst = ok([['bread', 'toast or bread'], ['oats', 'oats'], ['white_rice', 'congee'], ['sweet_potato', 'sweet potato']]), bpr = ok([['eggs', 'eggs'], ['soy_milk', 'soy milk'], ['milk', 'milk or yogurt'], ['firm_tofu', 'tofu or soy']]);
   const vegAll = ok([['cabbage', 'cabbage'], ['carrot', 'carrot'], ['tomato', 'tomato'], ['broccoli', 'broccoli'], ['spinach', 'spinach'], ['cucumber', 'cucumber'], ['onion', 'onion'], ['mushroom', 'mushroom']]);
   const veg = vegAll.length ? Array.from({ length: Math.min(6, vegAll.length) }, (_, i) => vegAll[(i + (input.week_no - 1) * 2) % vegAll.length][1]) : [];
   const meals = String(input.meals || '').toLowerCase(), want = k => !meals.trim() || meals.includes(k), buyAll = input.meal_source === 'buy';
   const day = d => { const i = d - 1, bits = [];
     if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
-    if (!buyAll && prot.length) { let j = (i * 2 + off) % prot.length; ['lunch', 'dinner'].forEach(k => { if (want(k)) { bits.push(k + ' main protein ' + prot[j % prot.length][1]); j++; } }); }
+    if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1]); });
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
   return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
     return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nUse different ready-made items on different days where the list allows.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
 }
 export function partRule(a, b, total, k, sched) {
   const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
-  return `\nTHIS PART: the ${total}-day plan is written in parts at the same time. Write ONLY days ${a} to ${b}: exactly ${n} day object${n > 1 ? 's' : ''} labelled ${labels} (translated into the reply language).${k > 0 ? ' Leave intro and budget_note as empty strings and give at most one tip.' : ''}${sched.text(a, b)}`;
+  return `\nTHIS PART: the ${total}-day plan is written in parts at the same time. Write ONLY days ${a} to ${b}: exactly ${n} day object${n > 1 ? 's' : ''} labelled ${labels} (translated into the reply language).${k > 0 ? ' Leave intro and budget_note as empty strings and give at most one tip.' : ` Write intro and budget_note for the whole ${total}-day plan, not only these days.`}${sched.text(a, b)}`;
 }
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
