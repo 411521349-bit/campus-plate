@@ -10,8 +10,9 @@ const wordRe=kw=>CJK.test(kw)?new RegExp(esc(kw),'giu'):new RegExp('(?<![\\p{L}\
 // "egg-free", "no peanuts", "without milk", "không trứng", "無蛋", "sin huevo" do not count as containing it.
 const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*free)|(?:(?:無|不含|免|不加|去)'+k+')','giu')};
 
+// Note: the catalog's tofu is egg tofu (中華雞蛋豆腐), so it counts for egg as well as soy.
 const ALLERGENS={
- egg:{words:['egg','eggs','omelet','omelette','蛋','trứng','œuf','œufs','oeuf','oeufs','huevo','huevos'],ids:['eggs','eggs_premium','noodles_egg'],skip:['蛋白質','eggplant','eggplants']},
+ egg:{words:['egg','eggs','omelet','omelette','蛋','trứng','œuf','œufs','oeuf','oeufs','huevo','huevos'],ids:['eggs','eggs_premium','noodles_egg','tofu'],skip:['蛋白質','eggplant','eggplants']},
  milk:{words:['milk','dairy','cheese','butter','cream','yogurt','yoghurt','whey','lactose','奶','乳','起司','優格','優酪','sữa','phô mai','lait','fromage','beurre','crème','yaourt','leche','queso','mantequilla','nata','yogur','lácteos'],ids:['milk','greek_yogurt'],
   skip:['soy milk','soya milk','almond milk','oat milk','coconut milk','rice milk','coconut cream','peanut butter','lait de soja','lait de coco','leche de soja','leche de coco','sữa đậu nành','sữa hạt','sữa dừa','豆漿','豆奶','豆乳','椰奶','乳酸']},
  soy:{words:['soy','soya','soybean','soybeans','tofu','edamame','miso','tempeh','soy sauce','黃豆','大豆','豆腐','豆漿','豆干','醬油','味噌','毛豆','豆皮','đậu nành','đậu phụ','đậu hũ','nước tương','xì dầu','tàu hũ','soja'],ids:['tofu','soy_milk','soy_sauce'],skip:[]},

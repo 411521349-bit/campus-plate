@@ -91,6 +91,21 @@ const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 // Raw food a proper meal needs at minimum (g). Guards against token portions when the model shrinks a meal to hit a budget.
 const FLOOR={breakfast:40,lunch:70,dinner:70};
 const MIN_G={breakfast:200,lunch:350,dinner:350};
+
+// Nutrition from grams, using Taiwan's food exchange table (衛生福利部國民健康署 食物代換表, 2019).
+// Per exchange: [protein g, fat g, carbs g, kcal]. Grams per exchange are the table's edible raw weights.
+const EXCHANGE={grain:[2,0,15,70],veg:[1,0,5,25],fruit:[0,0,15,60],oil:[0,5,0,45],lean:[7,3,0,55],medium:[7,5,0,75],high:[7,10,0,120],milk_whole:[8,8,12,150],milk_low:[8,4,12,120],none:[0,0,0,0]};
+const NUTR={white_rice:['grain',20],brown_rice:['grain',20],oats:['grain',20],pasta:['grain',20],noodles_thin:['grain',20],noodles_egg:['grain',20],bread:['grain',25],potato:['grain',90],sweet_potato:['grain',55],
+ chicken_breast:['lean',30],chicken_thigh:['lean',35],pork_loin:['lean',35],fish_fillet:['lean',35],shrimp:['lean',50],soy_milk:['lean',260],
+ chicken_wings:['medium',40],beef:['medium',35],salmon:['medium',35],eggs:['medium',55],eggs_premium:['medium',55],tofu:['medium',80],
+ pork_belly:['high',35],ground_pork:['high',35],ground_beef:['high',35],
+ milk:['milk_whole',240],greek_yogurt:['milk_low',210],banana:['fruit',95],apple:['fruit',130],cooking_oil:['oil',5],olive_oil:['oil',5],soy_sauce:['none',100]};
+const NAMED_GROUP=[[/cabbage|bok choy|choy|greens|lettuce|spinach|kale|broccoli|carrot|tomato|cucumber|onion|scallion|leek|pepper|eggplant|zucchini|mushroom|sprout|celery|radish|bamboo|seaweed|kelp|green bean|basil|cilantro|garlic|ginger|菜|蔥|菇|筍|瓜|椒|rau|cải|nấm|hành/i,'veg',100],[/rice|noodle|vermicelli|oat|flour|飯|米|麵|粉|gạo|bún|mì/i,'grain',20],[/chicken|pork|beef|fish|shrimp|squid|egg|tofu|雞|豬|牛|魚|蝦|蛋|豆腐|thịt|gà|cá|tôm|trứng/i,'medium',40],[/oil|油/i,'oil',5],[/fruit|orange|guava|papaya|grape|kiwi|水果|芭樂|橘|trái cây|quả/i,'fruit',130]];
+function exchangeOf(it){if(it.id){const n=NUTR[it.id]||(BY.get(it.id)?.cat==='Vegetables'?['veg',100]:null);return n}const name=String(it.name||'');for(const [re,g,w] of NAMED_GROUP)if(re.test(name))return [g,w];return null}
+// Returns {calories,protein_g,carbs_g,fat_g} or null when too much of the meal is unknown.
+function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
+  items.forEach(it=>{all+=it.g;const n=exchangeOf(it);if(!n)return;known+=it.g;const [g,w]=n,e=EXCHANGE[g],x=it.g/w;p+=e[0]*x;f+=e[1]*x;c+=e[2]*x;k+=e[3]*x});
+  if(!all||known/all<0.85)return null;return {calories:Math.round(k),protein_g:Math.round(p),carbs_g:Math.round(c),fat_g:Math.round(f)}}
 function priceMeal(meal,f,minPortions){
   const items=cleanItems(meal.items);
   if(!items.length){
@@ -104,6 +119,7 @@ function priceMeal(meal,f,minPortions){
   items.forEach(it=>{parts[kind(it)]+=price(it,f);});
   const total=Math.round(parts.protein+parts.vegetables+parts.staple+parts.other+PANTRY);
   meal.items=items;
+  const nu=nutritionOf(items);if(nu){meal.nutrition=nu;meal.nutrition_basis='exchange'}
   meal.approx_cost_twd=String(total);
   meal.component_costs={protein:String(Math.round(parts.protein)),vegetables:String(Math.round(parts.vegetables)),staple:String(Math.round(parts.staple+parts.other+PANTRY))};
   return true;
