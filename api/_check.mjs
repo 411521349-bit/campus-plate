@@ -70,6 +70,8 @@ const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 // The same dish written two ways ("Stir-fried chicken with broccoli and rice" / "Stir-fried Chicken, Broccoli and Rice") counts as a repeat:
 // the signature is the sorted set of words without small words. Short names (under 3 words left) are compared by name only.
 const SMALL=new Set(['with','and','or','in','on','of','the','a','an','over','served','side','plus','style','simple','easy','quick','homemade','home','taiwanese','classic','fresh','steamed','rice','white','brown','bowl','set','meal','和','配','佐','加','與','及','飯','白飯','套餐','de','con','y','el','la','les','le','et','au','aux','à','avec','sur','và','với','cơm']);
+// Chinese names: the dish is what comes before the sides (麻婆豆腐配白飯 / 麻婆豆腐佐炒青菜 are the same dish).
+function zhCore(name){const t=String(name||'').trim();if(!/[\u4e00-\u9fff]/.test(t))return '';const c=t.split(/搭配|配|佐|附|加|與|和|及|\+|＋|、|，|,/)[0].replace(/[\s（）()]/g,'');return c.length>=3?'zh:'+c:''}
 function dishSig(name){const w=[...new Set(norm(name).split(' ').filter(x=>x&&!SMALL.has(x)).map(x=>x.replace(/(?<=[a-z]{3})(es|s)$/,'')))].sort();return w.length>=3?'sig:'+w.join(' '):''}
 // Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
 // Stove cooking words, and appliances that allow them.
@@ -124,7 +126,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
       else if(slot==='breakfast'&&(!k.has('protein')||items.length<2))codes.push('no_protein');
       const g=items.reduce((a,x)=>a+x.g,0);if(g<0.6*(MIN_G[slot]||300))codes.push('too_small');
     }
-    const n=norm(m?.name),sig=dishSig(m?.name);if(n&&(seen.has(n)||(sig&&seen.has(sig)))&&!buy.length)codes.push('repeat');if(n){seen.add(n);if(sig)seen.add(sig)}
+    const n=norm(m?.name),sig=dishSig(m?.name),core=zhCore(m?.name);if(n&&(seen.has(n)||(sig&&seen.has(sig))||(core&&seen.has(core)))&&!buy.length)codes.push('repeat');if(n){seen.add(n);if(sig)seen.add(sig);if(core)seen.add(core)}
     if(source==='buy'&&!buy.length)codes.push('not_bought');
     if(!buy.length){
       const text=mealText(m||{}),t2=hasAir?text.replace(AIRFRY,' '):text;

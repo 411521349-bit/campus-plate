@@ -1756,7 +1756,7 @@ function mealRow(m,k,ctx){
   return d;
 }
 function mealIndex(m,i){const k=["breakfast","lunch","dinner"].indexOf(String(m.meal||"").toLowerCase());return k<0?Math.min(i,2):k}
-function planText(plan){return (plan.days||[]).map(d=>d.label+"\n"+(d.meals||[]).map(m=>"- "+m.name+(m.approx_cost_twd?" (NT$"+m.approx_cost_twd+")":"")).join("\n")).join("\n\n")+"\n\n"+tr("Shopping list")+":\n"+(plan.shopping||[]).map(x=>"[ ] "+x).join("\n")+(readyRows(plan).length?"\n\n"+tr("Buy ready-made")+":\n"+readyRows(plan).map(x=>"[ ] "+(Number(x.qty)>1?x.qty+" × ":"")+readyName(x.id,x.item)+" · "+storeName(x.store)+" · NT$"+x.price_twd).join("\n"):"")}
+function planText(plan){return (plan.days||[]).map((d,i)=>dayLabel(d,i)+"\n"+(d.meals||[]).map(m=>"- "+m.name+(m.approx_cost_twd?" (NT$"+m.approx_cost_twd+")":"")).join("\n")).join("\n\n")+"\n\n"+tr("Shopping list")+":\n"+(plan.shopping||[]).map(x=>"[ ] "+x).join("\n")+(readyRows(plan).length?"\n\n"+tr("Buy ready-made")+":\n"+readyRows(plan).map(x=>"[ ] "+(Number(x.qty)>1?x.qty+" × ":"")+readyName(x.id,x.item)+" · "+storeName(x.store)+" · NT$"+x.price_twd).join("\n"):"")}
 function toolActions(plan,withPrint){
   const row=el("div","tool-actions");
   const cp=el("button","btn alt sm",tr("Copy plan as text"));cp.type="button";cp.addEventListener("click",async()=>{const o=cp.textContent;try{await navigator.clipboard.writeText(planText(plan));cp.textContent="✓"}catch{cp.textContent="✗"}setTimeout(()=>cp.textContent=o,1400)});row.append(cp);

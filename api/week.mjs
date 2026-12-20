@@ -19,16 +19,19 @@ export function weekSchedule(input, allow) {
   const vegAll = ok([['cabbage', 'cabbage'], ['carrot', 'carrot'], ['tomato', 'tomato'], ['bok_choy', 'bok choy'], ['broccoli', 'broccoli'], ['spinach', 'spinach'], ['cucumber', 'cucumber'], ['onion', 'onion'], ['mushroom', 'mushroom']]);
   const veg = vegAll.length ? Array.from({ length: Math.min(6, vegAll.length) }, (_, i) => vegAll[(i + (input.week_no - 1) * 2) % vegAll.length][1]) : [];
   const meals = String(input.meals || '').toLowerCase(), want = k => !meals.trim() || meals.includes(k), buyAll = input.meal_source === 'buy';
+  // A cooking style per slot, so a protein that comes back is cooked another way (mapo tofu, then braised tofu, then tofu soup).
+  const ap = String(input.appliances || ''), stove = /stove|induction|gas|hot ?plate|pan|wok|爐|電磁|瓦斯|bếp|plaque|cuisinière|estufa|hornilla|placa/i.test(ap);
+  const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'in a sauce such as three-cup or sweet and sour'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
   const day = d => { const i = d - 1, bits = [];
     if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
-    if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1]); });
+    if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1] + (styles.length ? ', cooked ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
   return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
     return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nUse different ready-made items on different days where the list allows.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
 }
 export function partRule(a, b, total, k, sched) {
   const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
-  return `\nTHIS PART: the ${total}-day plan is written in parts at the same time. Write ONLY days ${a} to ${b}: exactly ${n} day object${n > 1 ? 's' : ''} labelled ${labels} (translated into the reply language).${k > 0 ? ' Leave intro and budget_note as empty strings and give at most one tip.' : ` Write intro and budget_note for the whole ${total}-day plan, not only these days.`}${sched.text(a, b)}`;
+  return `\nTHIS PART: the ${total}-day plan is written in parts at the same time. Write ONLY days ${a} to ${b}: exactly ${n} day object${n > 1 ? 's' : ''} labelled ${labels} (translated into the reply language). Return "shopping": [] because the server builds the shopping list for the whole plan.${k > 0 ? ' Leave intro and budget_note as empty strings and give at most one tip.' : ` Write intro and budget_note for the whole ${total}-day plan, not only these days.`}${sched.text(a, b)}`;
 }
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
@@ -131,7 +134,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         }));
         const tips = [...new Set(got.flatMap(p => Array.isArray(p.tips) ? p.tips : []).map(String))].slice(0, 3);
         plan = { intro: got[0].intro || '', days: got.flatMap(p => p.days), shopping: got.flatMap(p => Array.isArray(p.shopping) ? p.shopping : []), budget_note: got[0].budget_note || '', tips };
-        plan.days.forEach((d, i) => { if (!d.label || !String(d.label).includes(String(i + 1))) d.label = 'Day ' + (i + 1); });
+        plan.days.forEach((d, i) => { d.label = 'Day ' + (i + 1); });
       } else {
         plan = await callAI(instructions, input, input.mode === 'fridge' ? 3000 : 7500, 57000, sendDay);
       }
@@ -153,7 +156,8 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); const dt = costs.reduce((a, b) => a + b, 0); if (dt > WB * 1.05 && WB >= costs.length * 40 && dt <= WB * 2) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
         let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
-        if (issues.length && Date.now() - t0 < 44000) {
+        // Over-budget days alone rarely get cheaper in a repair, so the repair runs only for real problems (missing parts, repeats, allergies, tools).
+        if (issues.some(x => x.codes.some(c => c !== 'over_budget')) && Date.now() - t0 < 44000) {
           send && send({ type: 'status', stage: 'retrying' });
           try {
             const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
