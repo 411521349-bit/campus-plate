@@ -1231,14 +1231,14 @@ function draftUI(area,total,kind,first){
   const head=el("div","draft-head"),st=el("p","draft-status",tr(first)),bar=el("div","draft-bar"),fill=el("span");bar.append(fill);head.append(st,bar);
   const grid=el("div",kind==="week"?"draft-grid days":"draft-grid");area.append(head,grid);let n=0;
   return {
-    add(node){grid.append(node);n++;fill.style.width=Math.min(92,Math.round(n/Math.max(1,total)*92))+"%";st.textContent=tr(kind==="week"?"Day {a} of {b} is ready…":"Meal {a} of {b} is ready…").replace("{a}",n).replace("{b}",total);if(n===1&&area.id==="draftArea")area.scrollIntoView({behavior:"smooth",block:"nearest"})},
+    add(node){const at=Number(node.dataset.idx);const next=Number.isFinite(at)?[...grid.children].find(c=>Number(c.dataset.idx)>at):null;next?grid.insertBefore(node,next):grid.append(node);n++;fill.style.width=Math.min(92,Math.round(n/Math.max(1,total)*92))+"%";st.textContent=tr(kind==="week"?"Day {a} of {b} is ready…":"Meal {a} of {b} is ready…").replace("{a}",n).replace("{b}",total);if(n===1&&area.id==="draftArea")area.scrollIntoView({behavior:"smooth",block:"nearest"})},
     stage(s){st.textContent=tr(s==="retrying"?"One meal did not pass the check. Fixing it…":"Pricing ingredients and checking every meal…");fill.style.width=s==="retrying"?"70%":"96%"},
     done(){if(area.id==="draftArea"){area.hidden=true;area.replaceChildren()}}
   };
 }
 const slotOf=m=>Math.max(0,["breakfast","lunch","dinner"].indexOf(String(m?.meal||"").toLowerCase()));
 function draftMealCard(m){const k=slotOf(m),c=el("div","card draft-card m"+k);c.append(el("span","dm-type",tr(LABEL[k])),el("h4","",(Array.isArray(m.buy)&&m.buy.length?"🛒 ":"")+(m.name||"")));if(m.description)c.append(el("p","",m.description));c.append(el("small","draft-wait","⏳ "+tr("Pricing…")));return c}
-function draftDayCard(d,i){const c=el("div","card draft-card");c.append(el("h4","",dayLabel(d,i)));const ul=el("ul");(d.meals||[]).forEach(m=>ul.append(el("li","",tr(LABEL[slotOf(m)])+": "+(m.name||""))));c.append(ul);return c}
+function draftDayCard(d,i){const c=el("div","card draft-card");c.dataset.idx=String(i);c.append(el("h4","",dayLabel(d,i)));const ul=el("ul");(d.meals||[]).forEach(m=>ul.append(el("li","",tr(LABEL[slotOf(m)])+": "+(m.name||""))));c.append(ul);return c}
 async function api(url, body) {
   const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   const d = await r.json().catch(() => ({}));

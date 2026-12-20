@@ -5,6 +5,30 @@ import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
 import {readyRules,fixBuy,dropUnsafeBuys,trimSides} from './_ready.mjs';
 export const maxDuration = 60;
+// Days written per parallel AI call: [[1,2],[3,4],[5,6],[7,7]].
+export function weekParts(days) { const out = []; for (let a = 1; a <= days; a += 2) out.push([a, Math.min(days, a + 1)]); return out; }
+// A server-made schedule so parts written at the same time do not repeat each other: main protein per lunch/dinner,
+// breakfast staple and protein, and a shared set of vegetables (one shopping trip, little waste).
+export function weekSchedule(input, allow) {
+  const ok = l => l.filter(([id]) => allow('item', id)), budget = Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, off = (input.week_no - 1) * 3;
+  let prot = ok([['chicken_thigh', 'chicken'], ['pork_loin', 'pork'], ['fish_fillet', 'fish'], ['firm_tofu', 'tofu or other soy'], ['chicken_breast', 'chicken breast'], ['ground_pork', 'minced pork'], ['eggs', 'eggs'], ['beef', 'beef'], ['shrimp', 'shrimp']]);
+  if (prot.length < 3) prot.push(['beans', 'beans, lentils or edamame']);
+  if (budget && budget < 200) { const cheap = prot.filter(([id]) => id !== 'beef' && id !== 'shrimp'); if (cheap.length >= 3) prot = cheap; }
+  const bst = ok([['bread', 'toast or bread'], ['oats', 'oats'], ['white_rice', 'congee'], ['sweet_potato', 'sweet potato']]), bpr = ok([['eggs', 'eggs'], ['soy_milk', 'soy milk'], ['milk', 'milk or yogurt'], ['firm_tofu', 'tofu or soy']]);
+  const vegAll = ok([['cabbage', 'cabbage'], ['carrot', 'carrot'], ['tomato', 'tomato'], ['broccoli', 'broccoli'], ['spinach', 'spinach'], ['cucumber', 'cucumber'], ['onion', 'onion'], ['mushroom', 'mushroom']]);
+  const veg = vegAll.length ? Array.from({ length: Math.min(6, vegAll.length) }, (_, i) => vegAll[(i + (input.week_no - 1) * 2) % vegAll.length][1]) : [];
+  const meals = String(input.meals || '').toLowerCase(), want = k => !meals.trim() || meals.includes(k), buyAll = input.meal_source === 'buy';
+  const day = d => { const i = d - 1, bits = [];
+    if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
+    if (!buyAll && prot.length) { let j = (i * 2 + off) % prot.length; ['lunch', 'dinner'].forEach(k => { if (want(k)) { bits.push(k + ' main protein ' + prot[j % prot.length][1]); j++; } }); }
+    return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
+  return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
+    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nUse different ready-made items on different days where the list allows.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
+}
+export function partRule(a, b, total, k, sched) {
+  const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
+  return `\nTHIS PART: the ${total}-day plan is written in parts at the same time. Write ONLY days ${a} to ${b}: exactly ${n} day object${n > 1 ? 's' : ''} labelled ${labels} (translated into the reply language).${k > 0 ? ' Leave intro and budget_note as empty strings and give at most one tip.' : ''}${sched.text(a, b)}`;
+}
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
   async fetch(request) {
@@ -63,34 +87,55 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       fixes.forEach(fx => { const w = where.find(w => w.day === Number(fx?.day) && normSlot(w.meal) === normSlot(fx?.meal)); if (!w || !fx.name) return; const p = at[w.index]; const { day, ...meal } = fx; next.days[p[0]].meals[p[1]] = { ...meal, meal: raw.days[p[0]].meals[p[1]].meal }; n++; });
       return n ? next : null;
     };
-    const run = async send => {
+    // One AI call. onDay(day, i) gets each day as soon as it is written (streaming). Errors that a second try cannot fix are marked fatal.
+    const callAI = async (instr, inp, maxTok, ms, onDay) => {
       let upstream;
       try {
         upstream = await globalThis.fetch('https://api.openai.com/v1/responses', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(57000),
-          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions, input: JSON.stringify(input), max_output_tokens: input.mode === 'fridge' ? 3000 : 7500, ...(send ? { stream: true } : {}) })
+          signal: AbortSignal.timeout(ms),
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instr, input: JSON.stringify(inp), max_output_tokens: maxTok, ...(onDay ? { stream: true } : {}) })
         });
       } catch { const e = new Error('timeout'); e.msg = timeoutMsg; throw e; }
       if (!upstream.ok) {
         const err = await upstream.json().catch(() => ({}));
-        const e = new Error('upstream'); e.status = 502;
+        const e = new Error('upstream'); e.status = 502; e.fatal = true;
         e.msg = err?.error?.code === 'insufficient_quota' ? 'The API account has no available quota or credits.' : upstream.status === 401 ? 'The AI API key is invalid or has been revoked.' : upstream.status === 429 ? 'The AI service has reached a usage limit.' : upstream.status === 403 ? 'The AI account cannot access this service or model.' : 'The AI service is unavailable right now.';
+        if (upstream.status >= 500) e.fatal = false;
         throw e;
       }
       try {
         let output;
-        if (send) {
-          let n = 0;
-          output = await readOpenAIStream(upstream, (t, d) => { if (!d.includes('}')) return; const it = finishedItems(t, 'days'); while (n < it.length) { const day = it[n]; send({ type: 'day', index: n, day: { label: String(day?.label || ''), meals: (Array.isArray(day?.meals) ? day.meals : []).map(m => ({ meal: String(m?.meal || ''), name: String(m?.name || '') })) } }); n++; } });
-          send({ type: 'status', stage: 'checking' });
-        } else {
-          const body = await upstream.json();
-          output = (body.output || []).flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text;
-        }
+        if (onDay) { let n = 0; output = await readOpenAIStream(upstream, (t, d) => { if (!d.includes('}')) return; const it = finishedItems(t, 'days'); while (n < it.length) { onDay(it[n], n); n++; } }); }
+        else { const body = await upstream.json(); output = (body.output || []).flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text; }
         const plan = JSON.parse((output || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
-        if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d.meals))) throw Error('Invalid response');
+        if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d?.meals))) throw Error('Invalid response');
+        return plan;
+      } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }
+    };
+    const run = async send => {
+      const sendDay = send ? (day, i) => send({ type: 'day', index: i, day: { label: String(day?.label || ''), meals: (Array.isArray(day?.meals) ? day.meals : []).map(m => ({ meal: String(m?.meal || ''), name: String(m?.name || '') })) } }) : null;
+      let plan;
+      // Three or more days: the days are written in parallel, two days per AI call, so the plan arrives in about a third of the time.
+      // A schedule from the server (main protein per meal, breakfast staple, shared vegetables) keeps the parts varied and makes one shopping trip enough.
+      const parts = input.mode === 'week' && input.days >= 3 ? weekParts(input.days) : null;
+      if (parts) {
+        const sched = weekSchedule(input, makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes }));
+        const got = await Promise.all(parts.map(async ([a, b], k) => {
+          const n = b - a + 1, instr = instructions + partRule(a, b, input.days, k, sched), inp = { ...input, days: n, first_day: a, total_days: input.days }, tok = Math.min(7500, 1300 * n + 900);
+          const once = async (ms, stream) => { const p = await callAI(instr, inp, tok, ms, stream && sendDay ? (d, i) => { if (i < n) sendDay(d, a - 1 + i); } : null); if (p.days.length < n) { const e = new Error('short'); e.msg = timeoutMsg; throw e; } p.days = p.days.slice(0, n); return p; };
+          try { return await once(38000, true); }
+          catch (e) { if (e.fatal || Date.now() - t0 > 34000) throw e; return await once(Math.max(8000, 52000 - (Date.now() - t0)), false); }
+        }));
+        const tips = [...new Set(got.flatMap(p => Array.isArray(p.tips) ? p.tips : []).map(String))].slice(0, 3);
+        plan = { intro: got[0].intro || '', days: got.flatMap(p => p.days), shopping: got.flatMap(p => Array.isArray(p.shopping) ? p.shopping : []), budget_note: got[0].budget_note || '', tips };
+        plan.days.forEach((d, i) => { if (!d.label || !String(d.label).includes(String(i + 1))) d.label = 'Day ' + (i + 1); });
+      } else {
+        plan = await callAI(instructions, input, input.mode === 'fridge' ? 3000 : 7500, 57000, sendDay);
+      }
+      send && send({ type: 'status', stage: 'checking' });
+      try {
         plan.days.forEach(d => d.meals.forEach(m => { if (m && typeof m === 'object') { m.meal = normSlot(m.meal); fixBuy(m); } }));
         if (!Array.isArray(plan.shopping)) plan.shopping = [];
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
