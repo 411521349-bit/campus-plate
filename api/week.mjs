@@ -89,7 +89,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       const others = meals.map(m => m.name).join(', ').slice(0, 900);
       const fixOne = async x => {
         const p = at[x.index], slot = raw.days[p[0]].meals[p[1]].meal;
-        const ask = `SERVER CHECK: this meal of the plan was rejected: ${describe(meals, [x])}. Write one new ${slot} for day ${p[0] + 1} that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${others}). Return only JSON {"fix":{...the full meal object in the same shape as before}}.`;
+        const ask = `SERVER CHECK: this meal of the plan was rejected: ${describe(meals, [x])}. Write one new ${slot} for day ${p[0] + 1} that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${others}). This answer is NOT the whole plan: ignore the plan shape above and return only JSON {"fix":{"meal":"${slot}","name":"...","description":"...","how":"...","prep_minutes":15,"items":[...]}} with that one meal.`;
         const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
           method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
           body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 1800 })
@@ -98,7 +98,8 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const body = await res.json();
         const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
         const o = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
-        const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (o.name ? o : null));
+        const fromDays = Array.isArray(o?.days) ? (o.days.flatMap(d => Array.isArray(d?.meals) ? d.meals : []).find(m => normSlot(m?.meal) === normSlot(slot)) || null) : null;
+        const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (Array.isArray(o.meals) ? o.meals[0] : null) || fromDays || (o.name ? o : null));
         if (!fx || !fx.name) return null;
         const { day, ...meal } = fx; fixBuy(meal); return { p, meal: { ...meal, meal: slot } };
       };
