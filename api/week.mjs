@@ -88,7 +88,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       const fixes = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')).fixes;
       if (!Array.isArray(fixes) || !fixes.length) return null;
       const next = JSON.parse(JSON.stringify(raw));let n = 0;
-      fixes.forEach(fx => { const w = where.find(w => w.day === Number(fx?.day) && normSlot(w.meal) === normSlot(fx?.meal)); if (!w || !fx.name) return; const p = at[w.index]; const { day, ...meal } = fx; next.days[p[0]].meals[p[1]] = { ...meal, meal: raw.days[p[0]].meals[p[1]].meal }; n++; });
+      fixes.forEach(fx => { const dn = Number((String(fx?.day ?? '').match(/\d+/) || [])[0]), w = where.find(w => w.day === dn && normSlot(w.meal) === normSlot(fx?.meal)) || (where.length === 1 && fixes.length === 1 ? where[0] : null); if (!w || !fx.name) return; const p = at[w.index]; const { day, ...meal } = fx; next.days[p[0]].meals[p[1]] = { ...meal, meal: raw.days[p[0]].meals[p[1]].meal }; n++; });
       return n ? next : null;
     };
     // One AI call. onDay(day, i) gets each day as soon as it is written (streaming). Errors that a second try cannot fix are marked fatal.
@@ -154,7 +154,8 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         // Days over the daily budget (server prices): the most expensive meal of the day goes to the repair pass.
         const WB = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, firstN = v => { const n = String(v || '').match(/\d+/); return n ? Number(n[0]) : 0; };
         const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); const dt = costs.reduce((a, b) => a + b, 0); if (dt > WB * 1.05 && WB >= costs.length * 40 && dt <= WB * 2) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
-        let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false;
+        let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false, rep = '';
+        const tGen = Date.now() - t0;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
         // Over-budget days alone rarely get cheaper in a repair, so the repair runs only for real problems (missing parts, repeats, allergies, tools).
         if (issues.some(x => x.codes.some(c => c !== 'over_budget')) && Date.now() - t0 < 44000) {
@@ -163,14 +164,15 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
             // Only the meals with real problems are rewritten (fewer meals = a fast repair); budget is judged after.
             const real = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
             const fixed = await repair(raw, meals, real(issues), Math.min(16000, 54000 - (Date.now() - t0)));
+            rep = fixed ? 'worse' : 'none';
             if (fixed) {
               const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
-              if (score(real(issues2)) < score(real(issues))) { out = out2; meals = meals2; issues = issues2; retried = true; }
+              if (score(real(issues2)) < score(real(issues))) { out = out2; meals = meals2; issues = issues2; retried = true; rep = 'ok'; }
             }
-          } catch { }
+          } catch (e) { rep = 'error:' + String(e?.name || e).slice(0, 30); }
         }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
-        markMeals(meals, issues); out.checked = { retried, flagged: issues.length };
+        markMeals(meals, issues); out.checked = { retried, flagged: issues.length, ms: { gen: tGen, total: Date.now() - t0 }, ...(rep ? { repair: rep } : {}) };
         if (WB) { const over = out.days.some(d => d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0) > WB * 1.05); ['budget_note', 'intro'].forEach(k => { out[k] = scrubBudget(out[k], over, [WB]); }); }
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }
