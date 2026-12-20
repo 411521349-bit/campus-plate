@@ -9,7 +9,8 @@ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // A keyword matches as a whole word in Latin scripts (Vietnamese diacritics included) and as a substring in Chinese.
 const wordRe=kw=>CJK.test(kw)?new RegExp(esc(kw),'giu'):new RegExp('(?<![\\p{L}\\p{N}])'+esc(kw)+'(?![\\p{L}\\p{N}])','giu');
 // "egg-free", "no peanuts", "without milk", "không trứng", "無蛋", "sin huevo" do not count as containing it.
-const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*free)|(?:(?:無|不含|免|不加|去)'+k+')','giu')};
+// Mentions of the allergy itself ("egg allergy", "allergic to eggs", "對蛋過敏", "dị ứng trứng") do not count either.
+const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*(?:free|allergy|allergies|allergic|intolerance))|(?:allerg(?:y|ies|ic)\\s+(?:to\\s+)?'+k+')|(?:(?:無|不含|免|不加|去|對)'+k+')|(?:'+k+'\\s*過敏)|(?:dị ứng\\s+(?:với\\s+)?'+k+')|(?:alergia\\s+(?:al|a la|a los|a las|a)\\s+'+k+')|(?:allergi(?:e|que|ques)\\s+(?:aux|au|à la|à l\'|à)\\s*'+k+')','giu')};
 
 // Note: the catalog's tofu is egg tofu (中華雞蛋豆腐), so it counts for egg as well as soy.
 const ALLERGENS={
@@ -133,7 +134,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
     if(codes.length)out.push({index:i,codes,allergy:ah,dislike:dh});
   });
   // Half cook, half buy: at least one meal must really be bought from the ready-made list.
-  if(source==='mix'&&meals.length>=2&&!meals.some(m=>Array.isArray(m?.buy)&&m.buy.some(b=>READY_BY.has(b?.id)))){
+  if(source==='mix'&&d!=='vegan'&&meals.length>=2&&!meals.some(m=>Array.isArray(m?.buy)&&m.buy.some(b=>READY_BY.has(b?.id)))){
     let i=meals.findIndex(m=>!cleanItems(m?.items).length);if(i<0)i=meals.findIndex(m=>BOUGHT_WORDS.test(mealText(m||{})));if(i<0)i=Math.max(0,meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='breakfast'));
     const o=out.find(x=>x.index===i);if(o)o.codes.push('not_bought');else out.push({index:i,codes:['not_bought'],allergy:[],dislike:[]});out.sort((a,b)=>a.index-b.index);
   }

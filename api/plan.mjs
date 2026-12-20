@@ -32,7 +32,9 @@ export default {async fetch(request){
     // Budget check with the server's own prices: if the day costs more than the budget (+5%), the most expensive meal is flagged for the retry.
     const B=input.replace_meal?0:dayBudget(input);let dayTotal=0;
     const allIssues=p=>{const out=checkMeals(p.meals,chk);if(!B)return out;try{const c=enrichPlan(JSON.parse(JSON.stringify(p)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const costs=c.meals.map(m=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return n?Number(n[0]):0});dayTotal=costs.reduce((a,b)=>a+b,0);if(dayTotal>B*1.05){const i=costs.indexOf(Math.max(...costs)),o=out.find(x=>x.index===i);if(o)o.codes.push('over_budget');else out.push({index:i,codes:['over_budget'],allergy:[],dislike:[]})}}catch{}return out};
-    let plan=await ask(instructions,45000,emit),issues=allIssues(plan),retried=false;
+    // An answer that is not valid JSON (rare) gets one more try without streaming.
+    let plan;try{plan=await ask(instructions,45000,emit)}catch(e){if(e.msg||Date.now()-t0>30000)throw e;plan=await ask(instructions,Math.min(25000,55000-(Date.now()-t0)),null)}
+    let issues=allIssues(plan),retried=false;
     send&&send({type:'status',stage:'checking'});
     // One retry when the server check finds a problem and there is time left.
     if(issues.length&&Date.now()-t0<25000){send&&send({type:'status',stage:'retrying'});try{const p2=await ask(instructions+`\nSERVER CHECK: your previous answer was rejected because ${describe(plan.meals,issues)}.${issues.some(x=>x.codes.includes('over_budget'))?` By the server's prices the day costs about NT$${dayTotal}, but the budget is NT$${B}; use cheaper ingredients or cheaper ready-made items so the day fits, without making meals too small.`:''} Return the whole answer again in the same JSON shape, fix every problem, and keep what was fine.`,Math.min(30000,55000-(Date.now()-t0)));retried=true;const t1=dayTotal,i2=allIssues(p2),t2=dayTotal;if(score(i2)<score(issues)||(score(i2)===score(issues)&&(!B||t2<=t1))){plan=p2;issues=i2}}catch{}}
