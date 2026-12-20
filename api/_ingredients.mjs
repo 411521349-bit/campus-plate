@@ -107,11 +107,13 @@ function exchangeOf(it){if(it.id){const n=NUTR[it.id]||(BY.get(it.id)?.cat==='Ve
 function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
   items.forEach(it=>{all+=it.g;const n=exchangeOf(it);if(!n)return;known+=it.g;const [g,w]=n,e=EXCHANGE[g],x=it.g/w;p+=e[0]*x;f+=e[1]*x;c+=e[2]*x;k+=e[3]*x});
   if(!all||known/all<0.85)return null;return {calories:Math.round(k),protein_g:Math.round(p),carbs_g:Math.round(c),fat_g:Math.round(f)}}
+// Fruit and drinks a bought meal may add from the grocery list (no cooking needed).
+const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
 function priceMeal(meal,f,minPortions){
   // A bought meal: priced from the ready-made list, no groceries.
   const buy=cleanBuy(meal.buy);
-  if(buy.length){const c=readyCost(buy);meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=[];delete meal.component_costs;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo):c.lo+'-'+c.hi;return true}
-  delete meal.buy;delete meal.bought;delete meal.buy_list;
+  if(buy.length){const c=readyCost(buy),add=cleanItems(meal.items).filter(i=>ADDON_IDS.has(i.id)).slice(0,3).map(i=>({id:i.id,g:Math.min(i.g,300)})),ac=add.map(i=>Math.round(price(i,f)));meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=add;if(add.length)meal.addons=add.map((i,k)=>({id:i.id,g:i.g,price_twd:String(ac[k])}));else delete meal.addons;const a=ac.reduce((x,y)=>x+y,0);delete meal.component_costs;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo+a):(c.lo+a)+'-'+(c.hi+a);return true}
+  delete meal.buy;delete meal.bought;delete meal.buy_list;delete meal.addons;
   const items=cleanItems(meal.items);
   if(!items.length){
     // The model gave no usable ingredient list, so its own price is unchecked. Never show a price below what the ingredients of a real meal cost.
@@ -173,7 +175,7 @@ export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have
   if(!ok)return plan;
   const priced=plan.meals.filter(m=>m.component_costs&&Array.isArray(m.items)),keep=cleanItems(keepItems);
   const ab=absorb(priced,f,have,keep);
-  const lists=priced.map(m=>m.items);keep.length&&lists.push(keep);
+  const lists=priced.map(m=>m.items).concat(plan.meals.filter(m=>m.bought&&m.items?.length).map(m=>m.items));keep.length&&lists.push(keep);
   const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   const rl=readyList([...plan.meals.filter(m=>m.bought).map(m=>m.buy),cleanBuy(keepBuys)]);if(rl.length)plan.ready_list=rl;else delete plan.ready_list;
   plan.price_basis=basis(lists,region,sh.packTotal);
@@ -186,7 +188,7 @@ export function enrichWeek(plan,{region=null,minPortions=false,have=new Map()}={
   if(!ok)return plan;
   const priced=plan.days.flatMap(d=>d.meals).filter(m=>m.component_costs&&Array.isArray(m.items));
   const ab=absorb(priced,f,have);
-  const lists=priced.map(m=>m.items);
+  const lists=priced.map(m=>m.items).concat(plan.days.flatMap(d=>d.meals).filter(m=>m.bought&&m.items?.length).map(m=>m.items));
   const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   const rl=readyList(plan.days.flatMap(d=>d.meals).filter(m=>m.bought).map(m=>m.buy));if(rl.length)plan.ready_list=rl;
   plan.price_basis=basis(lists,region,sh.packTotal);

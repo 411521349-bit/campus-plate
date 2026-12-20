@@ -1,6 +1,6 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
 import {catalogText,regionById,enrichWeek,cleanHave,haveText} from './_ingredients.mjs';
-import {checkMeals,markMeals} from './_check.mjs';
+import {checkMeals,markMeals,describe,score,applianceRule} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
 import {readyRules} from './_ready.mjs';
@@ -37,9 +37,31 @@ Make exactly input.days day objects (labels "Day 1", "Day 2", ... translated int
 If pantry is not empty, build meals around those ingredients first, list them in uses_pantry, and do not put them in shopping unless more is needed. In mode "fridge" the dishes must mainly use the pantry and shopping must contain only the few extra items required. Never claim the student has something they did not list.
 Use affordable familiar Taiwan ingredients. Costs are computed by the server from each meal's items and the catalog unit prices below, so choose cost-effective ingredients that suit the budget without shrinking portions (see rule 6 below). These are estimates, not live store quotes. If budget is given it is per day; if it cannot support balanced meals say so plainly in budget_note and suggest a realistic adjustment; never claim an over-budget plan fits.
 Aim for balanced meals guided by Taiwan's general My Plate advice: vegetables, a staple and protein; favor variety and beans/soy. This is general food guidance, not medical advice; never guarantee health benefits or prescribe calories, weight loss, body-shape goals, supplements or nutrition totals. Mention briefly in budget_note that individual needs differ.
-The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"...","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server recomputes approx_cost_twd and shopping from items, so keep them as rough placeholders. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).${readyRules(input.meal_source, { week: true })}`;
+The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"...","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server recomputes approx_cost_twd and shopping from items, so keep them as rough placeholders. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).${readyRules(input.meal_source, { week: true })}${applianceRule(input.appliances)}`;
     const timeoutMsg = 'Could not generate a plan in time. Try fewer days or meals and try again.';
     // send(event) gets each day as soon as the AI has finished writing it (streaming); without send the answer comes in one piece.
+    const t0 = Date.now();
+    // Replace only the meals the server check flagged, in one small AI call. Returns a new raw plan or null.
+    const repair = async (raw, meals, issues, ms) => {
+      if (ms < 6000) return null;
+      const where = [], at = [];
+      raw.days.forEach((d, di) => d.meals.forEach((m, mi) => at.push([di, mi])));
+      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 6);
+      list.forEach(x => { const p = at[x.index]; if (p) where.push({ day: p[0] + 1, meal: raw.days[p[0]].meals[p[1]].meal, index: x.index }); });
+      const ask = `SERVER CHECK: these meals of the plan were rejected: ${describe(meals, list)}. Write a new meal for each of them that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${meals.map(m => m.name).join(', ').slice(0, 900)}). Return only JSON {"fixes":[{"day":1,"meal":"lunch", ...the full meal object in the same shape as before}]} with one fix for each of: ${where.map(w => 'day ' + w.day + ' ' + w.meal).join(', ')}.`;
+      const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
+        body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 2500 })
+      });
+      if (!res.ok) return null;
+      const body = await res.json();
+      const text = (body.output || []).flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text || '';
+      const fixes = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')).fixes;
+      if (!Array.isArray(fixes) || !fixes.length) return null;
+      const next = JSON.parse(JSON.stringify(raw));let n = 0;
+      fixes.forEach(fx => { const w = where.find(w => w.day === Number(fx?.day) && String(w.meal).toLowerCase() === String(fx?.meal || '').toLowerCase()); if (!w || !fx.name) return; const p = at[w.index]; const { day, ...meal } = fx; next.days[p[0]].meals[p[1]] = { ...meal, meal: raw.days[p[0]].meals[p[1]].meal }; n++; });
+      return n ? next : null;
+    };
     const run = async send => {
       let upstream;
       try {
@@ -70,9 +92,22 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d.meals))) throw Error('Invalid response');
         if (!Array.isArray(plan.shopping)) plan.shopping = [];
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
-        const out = enrichWeek(plan, { region, minPortions: strict, have });
-        const meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source });
-        markMeals(meals, issues); out.checked = { retried: false, flagged: issues.length };
+        const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source };
+        const raw = JSON.parse(JSON.stringify(plan));
+        let out = enrichWeek(plan, { region, minPortions: strict, have });
+        let meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, chk), retried = false;
+        // Repair pass: ask the AI again for only the flagged meals, if there is time left.
+        if (issues.length && Date.now() - t0 < 36000) {
+          send && send({ type: 'status', stage: 'retrying' });
+          try {
+            const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
+            if (fixed) {
+              const out2 = enrichWeek(fixed, { region, minPortions: strict, have }), meals2 = out2.days.flatMap(d => d.meals), issues2 = checkMeals(meals2, chk);
+              if (score(issues2) < score(issues)) { out = out2; meals = meals2; issues = issues2; retried = true; }
+            }
+          } catch { }
+        }
+        markMeals(meals, issues); out.checked = { retried, flagged: issues.length };
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }
     };

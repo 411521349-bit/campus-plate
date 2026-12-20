@@ -68,7 +68,7 @@ function kinds(it){
 const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 // Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
 // Stove cooking words, and appliances that allow them.
-const STOVE=/fry|fried|stir|saut[eé]|\bpan\b|pan-|wok|sear|炒|煎|炸|chiên|xào|rán|áp chảo|poêl|frit|freír|frito|salte|plancha/i;
+const STOVE=/\bfr(y|ied|ies|ying)\b|stir[- ]?fr|saut[eé]|\bpan\b|pan-fr|\bwok\b|\bsear(s|ed|ing)?\b|炒|煎|炸|chiên|xào|rán|áp chảo|poêl|frit|freír|frito|saltead|plancha/i;
 const STOVE_OK=/induction|stove|skillet|hot ?plate|\bgas\b|\bwok\b|\bpan\b|air fryer|電磁爐|瓦斯|爐|bếp|plaque|cuisinière|cocina|fogón|freidora|friteuse/i;
 const BOUGHT_WORDS=/7-?eleven|family ?mart|全家|超商|便利商店|convenience|breakfast shop|早餐店|ready-made|cửa hàng tiện lợi|tiệm|mua (sẵn|ở|tại)|supérette|tienda/i;
 export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',appliances='',source='cook'}={}){
@@ -102,3 +102,10 @@ export function describe(meals,issues){return issues.map(x=>{const m=meals[x.ind
 export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?10:0)+x.codes.length,0);
 // Put the result on the meals so the page can show it.
 export function markMeals(meals,issues){meals.forEach(m=>{if(m){delete m.check;delete m.allergy_hits;delete m.dislike_hits}});issues.forEach(x=>{const m=meals[x.index];if(!m)return;m.check=x.codes;if(x.allergy.length)m.allergy_hits=x.allergy;if(x.dislike.length)m.dislike_hits=x.dislike});}
+
+// Extra planner rule when the student listed appliances but none of them can fry (no stove, pan, skillet or air fryer).
+export function applianceRule(appliances){
+  const a=String(appliances||'').trim();
+  if(!a||STOVE_OK.test(a))return '';
+  return `\nNO STOVE: the student has only these appliances: ${a}. There is no stove, pan, wok or skillet. Never stir-fry, pan-fry, sauté, sear or deep-fry, and never use the words fried, stir-fried or pan in a dish name or method. Cook with what is listed: a rice cooker (電鍋) steams meat, fish, eggs, tofu and vegetables, cooks rice, congee, one-pot rice and braises; a microwave steams vegetables and eggs and reheats; a kettle makes oats or noodles. Use steamed, braised, boiled or one-pot dishes instead.`;
+}
