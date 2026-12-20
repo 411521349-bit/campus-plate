@@ -16,7 +16,7 @@ export function weekSchedule(input, allow) {
   let fams = [[['chicken_thigh', 'chicken thigh'], ['chicken_breast', 'chicken breast'], ['chicken_wings', 'chicken wings']], [['pork_loin', 'pork loin'], ['ground_pork', 'minced pork'], ['pork_belly', 'pork belly']], [['fish_fillet', 'fish fillet'], ...(rich ? [['salmon', 'salmon']] : [])], [['firm_tofu', 'tofu or dried tofu']], ...(rich ? [[['beef', 'beef']], [['shrimp', 'shrimp']]] : []), [['eggs', 'eggs']]].map(ok).filter(f => f.length);
   if (fams.length < 3) fams.push([['beans', 'beans, lentils or edamame']]);
   const bst = ok([['bread', 'toast or bread'], ['oats', 'oats'], ['white_rice', 'congee'], ['sweet_potato', 'sweet potato']]), bpr = ok([['eggs', 'eggs'], ['soy_milk', 'soy milk'], ['milk', 'milk or yogurt'], ['firm_tofu', 'tofu or soy']]);
-  const vegAll = ok([['cabbage', 'cabbage'], ['carrot', 'carrot'], ['tomato', 'tomato'], ['broccoli', 'broccoli'], ['spinach', 'spinach'], ['cucumber', 'cucumber'], ['onion', 'onion'], ['mushroom', 'mushroom']]);
+  const vegAll = ok([['cabbage', 'cabbage'], ['carrot', 'carrot'], ['tomato', 'tomato'], ['bok_choy', 'bok choy'], ['broccoli', 'broccoli'], ['spinach', 'spinach'], ['cucumber', 'cucumber'], ['onion', 'onion'], ['mushroom', 'mushroom']]);
   const veg = vegAll.length ? Array.from({ length: Math.min(6, vegAll.length) }, (_, i) => vegAll[(i + (input.week_no - 1) * 2) % vegAll.length][1]) : [];
   const meals = String(input.meals || '').toLowerCase(), want = k => !meals.trim() || meals.includes(k), buyAll = input.meal_source === 'buy';
   const day = d => { const i = d - 1, bits = [];
