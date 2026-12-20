@@ -1,4 +1,4 @@
-import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt} from './_ready.mjs';
+import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
 // Ingredient price table for Campus Plate (Taiwan).
 // status "verified": checked on the date shown from a live PX Mart or Carrefour listing (user-supplied sheet).
 // status "estimate": a placeholder estimate until a real listing is entered. Replace pack_price (and unit_price) and set status to "verified".
@@ -114,6 +114,21 @@ function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
   if(!all||known/all<0.85)return null;return {calories:Math.round(k),protein_g:Math.round(p),carbs_g:Math.round(c),fat_g:Math.round(f)}}
 // Fruit and drinks a bought meal may add from the grocery list (no cooking needed).
 const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
+// Still over budget after the bought sides went: fruit or drink added to a filling bought meal goes next.
+// The meal stays a full meal; the fruit can come back as an optional extra. Returns the names taken out.
+export function trimAddons(meals,overBy){
+  let left=overBy;const gone=[];
+  for(const m of meals){
+    if(left<=0)break;if(!m||!Array.isArray(m.buy)||!m.buy.length||!Array.isArray(m.items))continue;
+    const fill=m.buy.reduce((a,b)=>a+((READY_BY.get(b?.id)||{}).fill||0)*(Number(b.qty)||1),0);if(fill<(String(m.meal||'').toLowerCase()==='breakfast'?1:1.5))continue;
+    const add=cleanItems(m.items).filter(i=>ADDON_IDS.has(i.id));if(!add.length)continue;
+    const names=[];add.forEach(i=>{const c=BY.get(i.id);left-=c.unit_price*Math.min(i.g,300)/1000;names.push(c.en,c.zh)});
+    m.items=[];['steps','ingredients'].forEach(k=>{if(Array.isArray(m[k]))m[k]=m[k].filter(t=>!names.some(n=>String(t).toLowerCase().includes(n.toLowerCase())))});
+    ['how','description','preparation'].forEach(k=>{if(typeof m[k]==='string')m[k]=withoutNames(m[k],names)});
+    gone.push(...names);
+  }
+  return gone;
+}
 function priceMeal(meal,f,minPortions){
   // A bought meal: priced from the ready-made list, no groceries.
   const buy=cleanBuy(meal.buy);

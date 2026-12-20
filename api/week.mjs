@@ -1,5 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
-import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds} from './_ingredients.mjs';
+import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
@@ -99,7 +99,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         plan.days.forEach(d => d.meals.forEach(m => dropUnsafeBuys(m, allow)));
         const budgetDay = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0;
         // Days over budget with bought meals: drop small bought sides first.
-        if (budgetDay) { try { const c = enrichWeek(JSON.parse(JSON.stringify(plan)), { region, minPortions: strict, have, lang: input.lang }); c.days.forEach((d, i) => { const t = d.meals.reduce((a, m) => { const n = String(m.approx_cost_twd || '').match(/\d+/); return a + (n ? Number(n[0]) : 0); }, 0); if (t > budgetDay * 1.05 && plan.days[i]) trimSides(plan.days[i].meals, t - budgetDay); }); } catch { } }
+        if (budgetDay) { try { const c = enrichWeek(JSON.parse(JSON.stringify(plan)), { region, minPortions: strict, have, lang: input.lang }); c.days.forEach((d, i) => { const t = d.meals.reduce((a, m) => { const n = String(m.approx_cost_twd || '').match(/\d+/); return a + (n ? Number(n[0]) : 0); }, 0); if (t > budgetDay * 1.05 && plan.days[i]) { const sv = trimSides(plan.days[i].meals, t - budgetDay); if (t - sv > budgetDay * 1.05) trimAddons(plan.days[i].meals, t - sv - budgetDay); } }); } catch { } }
         const raw = JSON.parse(JSON.stringify(plan));
         let out = enrichWeek(plan, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet });
         // Days over the daily budget (server prices): the most expensive meal of the day goes to the repair pass.

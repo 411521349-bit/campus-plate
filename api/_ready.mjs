@@ -71,6 +71,8 @@ export function trimSides(meals,overBy){
   }
   return saved;
 }
+// Drops sentences that name any of these items (used when an item is taken out of a meal).
+export function withoutNames(text,names){if(typeof text!=='string')return text;const low=names.map(x=>String(x).toLowerCase()).filter(x=>x.length>=2);return text.split(/(?<=[.!?。！？])\s*/).filter(t=>!low.some(n=>t.toLowerCase().includes(n))).join(text.includes('。')?'':' ').trim()}
 function removeBuys(m,bad){
   const good=m.buy.filter(b=>!bad.includes(b));
   if(!bad.length||!good.length)return;

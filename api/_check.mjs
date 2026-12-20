@@ -173,6 +173,8 @@ export function scrubBudget(text,over,budgets=[]){
   const parts=text.split(/(?<=[.!?。！？])\s*/),own=new Set(budgets.filter(Boolean).map(Math.round));
   // A sentence that only repeats the student's own budget is fine ("NT$10 a day is very low").
   const onlyBudget=t=>{const n=(t.match(/\d[\d,]*/g)||[]).map(x=>Number(x.replace(/,/g,'')));return n.length>0&&n.every(x=>own.has(x))};
-  const kept=parts.filter(t=>!(AMOUNT.test(t)&&!RAISE.test(t)&&!onlyBudget(t))&&!(over&&FITS.test(t)));
+  // Over budget: "kept under NT$100" is a claim even when the amount is the student's own budget.
+  const LIMIT=/控制在|以內|之內|以下|不超過|不會超過|\bunder\b|below|within|less than|no more than|\bkeeps?\b|dưới|không quá|không vượt|trong vòng|moins de|\bsous\b|ne dépasse|menos de|por debajo|no supera|no pasa/i;
+  const kept=parts.filter(t=>!(AMOUNT.test(t)&&!RAISE.test(t)&&(!onlyBudget(t)||(over&&LIMIT.test(t))))&&!(over&&FITS.test(t)));
   return kept.join(text.includes('。')?'':' ').trim();
 }
