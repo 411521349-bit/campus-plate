@@ -94,7 +94,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
         const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source };
         const raw = JSON.parse(JSON.stringify(plan));
-        let out = enrichWeek(plan, { region, minPortions: strict, have });
+        let out = enrichWeek(plan, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0 });
         let meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, chk), retried = false;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
         if (issues.length && Date.now() - t0 < 44000) {
@@ -102,7 +102,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           try {
             const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
             if (fixed) {
-              const out2 = enrichWeek(fixed, { region, minPortions: strict, have }), meals2 = out2.days.flatMap(d => d.meals), issues2 = checkMeals(meals2, chk);
+              const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0 }), meals2 = out2.days.flatMap(d => d.meals), issues2 = checkMeals(meals2, chk);
               if (score(issues2) < score(issues)) { out = out2; meals = meals2; issues = issues2; retried = true; }
             }
           } catch { }

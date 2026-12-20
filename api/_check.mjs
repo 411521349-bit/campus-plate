@@ -84,7 +84,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
       else if(slot==='breakfast'&&(!k.has('protein')||items.length<2))codes.push('no_protein');
       const g=items.reduce((a,x)=>a+x.g,0);if(g<0.6*(MIN_G[slot]||300))codes.push('too_small');
     }
-    const n=norm(m?.name);if(n&&seen.has(n))codes.push('repeat');if(n)seen.add(n);
+    const n=norm(m?.name);if(n&&seen.has(n)&&!buy.length)codes.push('repeat');if(n)seen.add(n);
     if(source==='buy'&&!buy.length)codes.push('not_bought');
     if(noStove&&!buy.length&&STOVE.test(mealText(m||{})))codes.push('needs_stove');
     const ah=allergyHits(m||{},parsed),dh=wordHits(m||{},dis);if(ah.length)codes.push('allergy');if(dh.length)codes.push('dislike');

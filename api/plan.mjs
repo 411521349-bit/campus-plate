@@ -5,6 +5,8 @@ export const maxDuration = 60;
 import {MEAL_RULES} from './_quality.mjs';
 import {readyRules,cleanBuy} from './_ready.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
+// NT$ for the whole day (or for the meals asked for), or 0 when no budget was given.
+const dayBudget=inp=>{const a=Number(String(inp.budget||'').replace(/[^0-9.]/g,''))||0;if(!a)return 0;const n=String(inp.meals||'').split(',').map(x=>x.trim()).filter(Boolean).length||3;return /meal/i.test(String(inp.budget_type||''))?a*n:a};
 export default {async fetch(request){
   if(request.method!=='POST')return json({error:'Method not allowed.'},405);
   const origin=request.headers.get('origin');
@@ -31,7 +33,7 @@ export default {async fetch(request){
     send&&send({type:'status',stage:'checking'});
     // One retry when the server check finds a problem and there is time left.
     if(issues.length&&Date.now()-t0<25000){send&&send({type:'status',stage:'retrying'});try{const p2=await ask(instructions+`\nSERVER CHECK: your previous answer was rejected because ${describe(plan.meals,issues)}. Return the whole answer again in the same JSON shape, fix every problem, and keep what was fine.`,Math.min(30000,55000-(Date.now()-t0)));retried=true;const i2=checkMeals(p2.meals,chk);if(score(i2)<=score(issues)){plan=p2;issues=i2}}catch{}}
-    plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys});
+    plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input)});
     const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length};
     return {type:'plan',plan};
   };
