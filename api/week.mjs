@@ -75,7 +75,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       if (ms < 8000) return null;
       const where = [], at = [];
       raw.days.forEach((d, di) => d.meals.forEach((m, mi) => at.push([di, mi])));
-      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 6);
+      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 4);
       list.forEach(x => { const p = at[x.index]; if (p) where.push({ day: p[0] + 1, meal: raw.days[p[0]].meals[p[1]].meal, index: x.index }); });
       const ask = `SERVER CHECK: these meals of the plan were rejected: ${describe(meals, list)}. Write a new meal for each of them that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${meals.map(m => m.name).join(', ').slice(0, 900)}). Return only JSON {"fixes":[{"day":1,"meal":"lunch", ...the full meal object in the same shape as before}]} with one fix for each of: ${where.map(w => 'day ' + w.day + ' ' + w.meal).join(', ')}.`;
       const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
@@ -163,7 +163,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           try {
             // Only the meals with real problems are rewritten (fewer meals = a fast repair); budget is judged after.
             const real = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
-            const fixed = await repair(raw, meals, real(issues), Math.min(16000, 54000 - (Date.now() - t0)));
+            const fixed = await repair(raw, meals, real(issues), Math.min(20000, 55000 - (Date.now() - t0)));
             rep = fixed ? 'worse' : 'none';
             if (fixed) {
               const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
