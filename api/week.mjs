@@ -34,7 +34,7 @@ export function weekSchedule(input, allow) {
     if (buyAll && rm.length >= 3) { let j = i * 2 + off; ['lunch', 'dinner'].forEach(k => { if (want(k)) { bits.push(k + ' buy ' + rm[j % rm.length]); j++; } }); }
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
   return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
-    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nThe item named for each meal is its main ready-made item; you may add a small side or fruit from the list.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
+    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') + (buyAll ? '' : ' Every cooked lunch and dinner still has its staple (rice, noodles, bread, potato or sweet potato) in items, soups and stews too; beans, lentils or edamame go in items by name with grams and price_per_kg.') : '') + (buyAll ? '\nThe item named for each meal is its main ready-made item; you may add a small side or fruit from the list.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
 }
 export function partRule(a, b, total, k, sched) {
   const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
@@ -92,7 +92,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const ask = `SERVER CHECK: this meal of the plan was rejected: ${describe(meals, [x])}. Write one new ${slot} for day ${p[0] + 1} that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${others}). Return only JSON {"fix":{...the full meal object in the same shape as before}}.`;
         const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
           method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
-          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 900 })
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 1800 })
         });
         if (!res.ok) throw new Error('http ' + res.status);
         const body = await res.json();
