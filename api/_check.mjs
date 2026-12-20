@@ -28,7 +28,8 @@ const GROUP_WORDS={fish:['seafood','海鮮','hải sản','fruits de mer','maris
 const COMPILED=Object.fromEntries(Object.entries(ALLERGENS).map(([k,a])=>[k,{...a,re:a.words.map(w=>[wordRe(w),negRe(w)])}]));
 const has=(text,re)=>{re.lastIndex=0;return re.test(text)};
 function strip(text,a){let t=' '+text.toLowerCase()+' ';a.skip.forEach(s=>{t=t.split(s.toLowerCase()).join(' ')});a.re.forEach(([,neg])=>{t=t.replace(neg,' ')});return t}
-const terms=s=>String(s||'').toLowerCase().split(/[,，、;；/\n]|\s+(?:and|và|et|y|和)\s+/).map(x=>x.trim().replace(/^(?:no|avoid|không ăn|không|tránh|不吃|不要)\s+/,'')).filter(x=>x.length>=2&&x.length<=30);
+// Split on punctuation only: a dish name such as "egg pancake with soy milk and banana" stays one phrase.
+const terms=s=>String(s||'').toLowerCase().split(/[,，、;；/\n]/).map(x=>x.trim().replace(/^(?:no|avoid|không ăn|không|tránh|不吃|不要)\s+/,'')).filter(x=>x.length>=2&&x.length<=60);
 
 // Which allergens (and extra raw words) the student listed.
 export function parseAllergies(text){
