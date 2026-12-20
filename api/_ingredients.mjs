@@ -189,7 +189,7 @@ function suggestFor(meals,left,f){
       const o=opts[0],p=o?(o.price_max||o.price):0;
       if(o&&(left===null||left>=p)){out.push({need,type:'store',id:o.id,store:o.store,price_twd:o.price_max?o.price+'-'+o.price_max:String(o.price)});if(left!==null)left-=p;fill+=o.fill;o.kinds.forEach(x=>k.add(x));return}
       const list=MARKET_FOR[need==='vegetables'&&slot==='breakfast'?'breakfast_vegetables':need],mk=list.find(x=>!out.some(y=>y.id===x.id))||list[0],c=BY.get(mk.id);if(!c)return;const pr=Math.max(1,Math.round(c.unit_price*f*mk.g/1000));
-      out.push({need,type:'market',id:mk.id,g:mk.g,price_twd:String(pr),pack:packLabel(c),pack_price_twd:String(Math.round(c.pack_price*f)),tight:!!o&&left!==null});if(left!==null)left-=pr;fill+=0.5;
+      out.push({need,type:'market',id:mk.id,g:mk.g,price_twd:String(pr),pack:packLabel(c),pack_price_twd:String(Math.round(c.pack_price*f)),tight:!!o&&left!==null});if(left!==null)left-=pr;fill+=need==='vegetables'?(mk.id==='banana'?0.5:0):0.5;
     };
     if(!k.has('protein'))add('protein');
     if(!k.has('vegetables')&&!k.has('fruit'))add('vegetables');

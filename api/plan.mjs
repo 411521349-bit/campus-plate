@@ -29,10 +29,13 @@ export default {async fetch(request){
     const plan=JSON.parse((output||'').replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(!Array.isArray(plan.meals)||!Array.isArray(plan.shopping))throw Error('Invalid response');return plan};
   const run=async send=>{
     const emit=send?(m,i)=>send({type:'meal',index:i,meal:{meal:String(m?.meal||''),name:String(m?.name||''),description:String(m?.description||''),prep_minutes:m?.prep_minutes}}):null;
-    let plan=await ask(instructions,45000,emit),issues=checkMeals(plan.meals,chk),retried=false;
+    // Budget check with the server's own prices: if the day costs more than the budget (+5%), the most expensive meal is flagged for the retry.
+    const B=input.replace_meal?0:dayBudget(input);let dayTotal=0;
+    const allIssues=p=>{const out=checkMeals(p.meals,chk);if(!B)return out;try{const c=enrichPlan(JSON.parse(JSON.stringify(p)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const costs=c.meals.map(m=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return n?Number(n[0]):0});dayTotal=costs.reduce((a,b)=>a+b,0);if(dayTotal>B*1.05){const i=costs.indexOf(Math.max(...costs)),o=out.find(x=>x.index===i);if(o)o.codes.push('over_budget');else out.push({index:i,codes:['over_budget'],allergy:[],dislike:[]})}}catch{}return out};
+    let plan=await ask(instructions,45000,emit),issues=allIssues(plan),retried=false;
     send&&send({type:'status',stage:'checking'});
     // One retry when the server check finds a problem and there is time left.
-    if(issues.length&&Date.now()-t0<25000){send&&send({type:'status',stage:'retrying'});try{const p2=await ask(instructions+`\nSERVER CHECK: your previous answer was rejected because ${describe(plan.meals,issues)}. Return the whole answer again in the same JSON shape, fix every problem, and keep what was fine.`,Math.min(30000,55000-(Date.now()-t0)));retried=true;const i2=checkMeals(p2.meals,chk);if(score(i2)<=score(issues)){plan=p2;issues=i2}}catch{}}
+    if(issues.length&&Date.now()-t0<25000){send&&send({type:'status',stage:'retrying'});try{const p2=await ask(instructions+`\nSERVER CHECK: your previous answer was rejected because ${describe(plan.meals,issues)}.${issues.some(x=>x.codes.includes('over_budget'))?` By the server's prices the day costs about NT$${dayTotal}, but the budget is NT$${B}; use cheaper ingredients or cheaper ready-made items so the day fits, without making meals too small.`:''} Return the whole answer again in the same JSON shape, fix every problem, and keep what was fine.`,Math.min(30000,55000-(Date.now()-t0)));retried=true;const i2=allIssues(p2);if(score(i2)<=score(issues)){plan=p2;issues=i2}}catch{}}
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input)});
     const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length};
     return {type:'plan',plan};
