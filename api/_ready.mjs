@@ -66,7 +66,9 @@ export function trimSides(meals,overBy){
     if(left<=0)break;if(!m||!Array.isArray(m.buy)||m.buy.length<2)continue;
     const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;let f=m.buy.reduce((a,b)=>a+fillOf(b),0);
     const sides=m.buy.filter(b=>READY_BY.has(b?.id)&&READY_BY.get(b.id).fill<=0.5).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
-    for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
+    // A side that is the meal's only protein (tea egg next to a plain rice ball) stays.
+    const protOf=b=>(READY_BY.get(b.id)?.kinds||[]).includes('protein'),addonProt=(Array.isArray(m.items)?m.items:[]).some(i=>['soy_milk','milk','greek_yogurt'].includes(i?.id));
+    for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;if(protOf(b)&&!addonProt&&!m.buy.some(o=>o!==b&&!bad.includes(o)&&protOf(o)))continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
     removeBuys(m,bad);
   }
   return saved;

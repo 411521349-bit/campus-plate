@@ -23,8 +23,10 @@ export function weekSchedule(input, allow) {
   const ap = String(input.appliances || ''), stove = /stove|induction|gas|hot ?plate|pan|wok|爐|電磁|瓦斯|bếp|plaque|cuisinière|estufa|hornilla|placa/i.test(ap);
   const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'in a sauce such as three-cup or sweet and sour'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
   // Everything bought: the main ready-made item per meal rotates too, so the week is not the same egg crepe every morning.
-  const rname = id => READY_BY.get(id).en + ' (' + id + ')', rok = l => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(rname);
-  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri', 'r_corn']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings']);
+  // An item without protein (a plain rice ball, cold noodles) comes with a tea egg, a peeled egg or soy milk, so the meal passes the check.
+  const egg = ['r_tea_egg', 'r_peeled_egg'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
+  const rname = id => { const r = READY_BY.get(id); return r.en + ' (' + id + ')' + (!r.kinds.includes('protein') && side ? ' plus ' + side : ''); }, rok = l => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(rname);
+  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings']);
   const day = d => { const i = d - 1, bits = [];
     if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
     if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1] + (styles.length ? ', cooked ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
@@ -78,6 +80,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
     // Replace only the meals the server check flagged, in one small AI call. Returns a new raw plan or null.
     // Replace only the meals the server check flagged. Each flagged meal gets its own small AI call, all at the same time,
     // so a repair takes about as long as writing one meal. Returns a new raw plan or null.
+    let repWhy = [];
     const repair = async (raw, meals, issues, ms) => {
       if (ms < 7000) return null;
       const at = [];
@@ -91,7 +94,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
           body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 900 })
         });
-        if (!res.ok) return null;
+        if (!res.ok) throw new Error('http ' + res.status);
         const body = await res.json();
         const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
         const o = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
@@ -99,7 +102,9 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (!fx || !fx.name) return null;
         const { day, ...meal } = fx; fixBuy(meal); return { p, meal: { ...meal, meal: slot } };
       };
-      const got = (await Promise.allSettled(list.map(fixOne))).map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
+      const settled = await Promise.allSettled(list.map(fixOne));
+      repWhy = settled.map(r => r.status === 'fulfilled' ? (r.value ? 'ok' : 'empty') : String(r.reason?.message || r.reason?.name || 'error').slice(0, 24));
+      const got = settled.map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
       if (!got.length) return null;
       const next = JSON.parse(JSON.stringify(raw));
       got.forEach(({ p, meal }) => { next.days[p[0]].meals[p[1]] = meal; });
@@ -186,7 +191,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           } catch (e) { rep = 'error:' + String(e?.name || e).slice(0, 30); }
         }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
-        markMeals(meals, issues); out.checked = { retried, flagged: issues.length, ms: { gen: tGen, total: Date.now() - t0 }, ...(rep ? { repair: rep } : {}) };
+        markMeals(meals, issues); out.checked = { retried, flagged: issues.length, ms: { gen: tGen, total: Date.now() - t0 }, ...(rep ? { repair: rep + (repWhy.length ? ' ' + repWhy.join(',') : '') } : {}) };
         if (WB) { const over = out.days.some(d => d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0) > WB * 1.05); ['budget_note', 'intro'].forEach(k => { out[k] = scrubBudget(out[k], over, [WB]); }); }
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }
