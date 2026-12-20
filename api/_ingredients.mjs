@@ -1,3 +1,4 @@
+import {cleanBuy,readyCost,readyList} from './_ready.mjs';
 // Ingredient price table for Campus Plate (Taiwan).
 // status "verified": checked on the date shown from a live PX Mart or Carrefour listing (user-supplied sheet).
 // status "estimate": a placeholder estimate until a real listing is entered. Replace pack_price (and unit_price) and set status to "verified".
@@ -107,6 +108,10 @@ function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
   items.forEach(it=>{all+=it.g;const n=exchangeOf(it);if(!n)return;known+=it.g;const [g,w]=n,e=EXCHANGE[g],x=it.g/w;p+=e[0]*x;f+=e[1]*x;c+=e[2]*x;k+=e[3]*x});
   if(!all||known/all<0.85)return null;return {calories:Math.round(k),protein_g:Math.round(p),carbs_g:Math.round(c),fat_g:Math.round(f)}}
 function priceMeal(meal,f,minPortions){
+  // A bought meal: priced from the ready-made list, no groceries.
+  const buy=cleanBuy(meal.buy);
+  if(buy.length){const c=readyCost(buy);meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=[];delete meal.component_costs;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo):c.lo+'-'+c.hi;return true}
+  delete meal.buy;delete meal.bought;delete meal.buy_list;
   const items=cleanItems(meal.items);
   if(!items.length){
     // The model gave no usable ingredient list, so its own price is unchecked. Never show a price below what the ingredients of a real meal cost.
@@ -162,7 +167,7 @@ function basis(lists,region,packTotal){
   return {region:region?.id||'',region_en:region?.en||'Taiwan',store:'PX Mart / Carrefour',checked:PRICE_DATE,pack_total:packTotal,verified:ver,estimated:est,other:off,nearby:region?.nearby||[]};
 }
 // plan.mjs: {meals:[...], shopping:[...]}. keepItems: items of meals that stay (replace flow). have: Map of food already at home.
-export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have=new Map()}={}){
+export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have=new Map(),keepBuys=[]}={}){
   const f=region?.factor||1;let ok=false;
   plan.meals.forEach(m=>{if(priceMeal(m,f,minPortions))ok=true;});
   if(!ok)return plan;
@@ -170,6 +175,7 @@ export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have
   const ab=absorb(priced,f,have,keep);
   const lists=priced.map(m=>m.items);keep.length&&lists.push(keep);
   const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
+  const rl=readyList([...plan.meals.filter(m=>m.bought).map(m=>m.buy),cleanBuy(keepBuys)]);if(rl.length)plan.ready_list=rl;else delete plan.ready_list;
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
@@ -182,13 +188,14 @@ export function enrichWeek(plan,{region=null,minPortions=false,have=new Map()}={
   const ab=absorb(priced,f,have);
   const lists=priced.map(m=>m.items);
   const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
+  const rl=readyList(plan.days.flatMap(d=>d.meals).filter(m=>m.bought).map(m=>m.buy));if(rl.length)plan.ready_list=rl;
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
 // Re-price the shopping list of a plan whose meals already carry items (after one meal of a weekly plan is replaced). No AI call.
-export function repriceLists(rawLists,{region=null,have=new Map()}={}){
-  const f=region?.factor||1,lists=(Array.isArray(rawLists)?rawLists:[]).slice(0,21).map(cleanItems).filter(l=>l.length);
-  if(!lists.length)return null;
+export function repriceLists(rawLists,{region=null,have=new Map(),buys=[]}={}){
+  const f=region?.factor||1,lists=(Array.isArray(rawLists)?rawLists:[]).slice(0,21).map(cleanItems).filter(l=>l.length),bl=(Array.isArray(buys)?buys:[]).slice(0,21).map(cleanBuy).filter(l=>l.length);
+  if(!lists.length&&!bl.length)return null;
   const sh=shoppingFrom(lists,f,have);
-  return {shopping:sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd),shopping_items:sh.list,leftovers:sh.leftovers,price_basis:basis(lists,region,sh.packTotal)};
+  return {shopping:sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd),shopping_items:sh.list,leftovers:sh.leftovers,ready_list:readyList(bl),price_basis:basis(lists,region,sh.packTotal)};
 }

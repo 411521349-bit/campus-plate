@@ -3,6 +3,7 @@ import {catalogText,regionById,enrichWeek,cleanHave,haveText} from './_ingredien
 import {checkMeals,markMeals} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
+import {readyRules} from './_ready.mjs';
 export const maxDuration = 60;
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
@@ -18,9 +19,10 @@ export default {
       const text = await request.text();
       if (text.length > 12000) return json({ error: 'Input is too long.' }, 413);
       const form = JSON.parse(text);
-      const fields = { budget: 20, time: 80, diet: 150, allergies: 300, dislikes: 300, likes: 300, favorites: 400, appliances: 300, pantry: 500, meals: 80, notes: 300, lang: 30, region: 40, goal: 20 };
+      const fields = { budget: 20, time: 80, diet: 150, allergies: 300, dislikes: 300, likes: 300, favorites: 400, appliances: 300, pantry: 500, meals: 80, notes: 300, lang: 30, region: 40, goal: 20, meal_source: 10 };
       input = Object.fromEntries(Object.entries(fields).map(([k, n]) => [k, String(form?.[k] || '').slice(0, n)]));
       input.mode = form?.mode === 'fridge' ? 'fridge' : 'week';
+      if (input.mode === 'fridge' || !['cook', 'buy', 'mix'].includes(input.meal_source)) input.meal_source = 'cook';
       input.weeks = Math.min(4, Math.max(1, Math.round(Number(form?.weeks)) || 1)); input.week_no = Math.min(input.weeks, Math.max(1, Math.round(Number(form?.week_no)) || 1));
       if (!GOALS[input.goal]) input.goal = '';
       input.days = input.mode === 'fridge' ? 1 : Math.min(7, Math.max(2, Math.round(Number(form?.days)) || 5));
@@ -35,7 +37,7 @@ Make exactly input.days day objects (labels "Day 1", "Day 2", ... translated int
 If pantry is not empty, build meals around those ingredients first, list them in uses_pantry, and do not put them in shopping unless more is needed. In mode "fridge" the dishes must mainly use the pantry and shopping must contain only the few extra items required. Never claim the student has something they did not list.
 Use affordable familiar Taiwan ingredients. Costs are computed by the server from each meal's items and the catalog unit prices below, so choose cost-effective ingredients that suit the budget without shrinking portions (see rule 6 below). These are estimates, not live store quotes. If budget is given it is per day; if it cannot support balanced meals say so plainly in budget_note and suggest a realistic adjustment; never claim an over-budget plan fits.
 Aim for balanced meals guided by Taiwan's general My Plate advice: vegetables, a staple and protein; favor variety and beans/soy. This is general food guidance, not medical advice; never guarantee health benefits or prescribe calories, weight loss, body-shape goals, supplements or nutrition totals. Mention briefly in budget_note that individual needs differ.
-The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"...","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server recomputes approx_cost_twd and shopping from items, so keep them as rough placeholders. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).`;
+The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"...","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server recomputes approx_cost_twd and shopping from items, so keep them as rough placeholders. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).${readyRules(input.meal_source, { week: true })}`;
     const timeoutMsg = 'Could not generate a plan in time. Try fewer days or meals and try again.';
     // send(event) gets each day as soon as the AI has finished writing it (streaming); without send the answer comes in one piece.
     const run = async send => {

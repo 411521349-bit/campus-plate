@@ -1,6 +1,7 @@
 // Server-side meal check. The AI is told the rules; this code checks the answer against them
 // (complete meals, real portions, no repeats, allergies and dislikes) so a bad answer can be retried or flagged.
 import {INGREDIENTS,cleanItems} from './_ingredients.mjs';
+import {READY_BY} from './_ready.mjs';
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
 const MIN_G={breakfast:200,lunch:350,dinner:350};
 const CJK=/[\u3400-\u9fff]/;
@@ -41,12 +42,12 @@ export function parseAllergies(text){
   return {keys:[...keys],custom};
 }
 function mealText(m){
-  const items=(Array.isArray(m.items)?m.items:[]).map(i=>{const c=BY.get(i?.id);return c?c.en+' '+c.zh:String(i?.name||'')});
+  const items=(Array.isArray(m.items)?m.items:[]).map(i=>{const c=BY.get(i?.id);return c?c.en+' '+c.zh:String(i?.name||'')}).concat((Array.isArray(m.buy)?m.buy:[]).map(b=>{const r=READY_BY.get(b?.id);return r?r.en+' '+r.zh:''}));
   return [m.name,m.description,m.protein,m.vegetables,m.staple,m.preparation,m.how,...(Array.isArray(m.ingredients)?m.ingredients:[]),...(Array.isArray(m.steps)?m.steps:[]),...items].filter(Boolean).join(' \n ');
 }
 function allergyHits(m,parsed){
-  const text=mealText(m),ids=new Set((Array.isArray(m.items)?m.items:[]).map(i=>i?.id)),hits=[];
-  parsed.keys.forEach(k=>{const a=COMPILED[k];if(a.ids.some(id=>ids.has(id))){hits.push(k);return}const t=strip(text,a);if(a.re.some(([re])=>has(t,re)))hits.push(k)});
+  const text=mealText(m),ids=new Set((Array.isArray(m.items)?m.items:[]).map(i=>i?.id)),tags=new Set((Array.isArray(m.buy)?m.buy:[]).flatMap(b=>READY_BY.get(b?.id)?.allergens||[])),hits=[];
+  parsed.keys.forEach(k=>{const a=COMPILED[k];if(a.ids.some(id=>ids.has(id))||tags.has(k)){hits.push(k);return}const t=strip(text,a);if(a.re.some(([re])=>has(t,re)))hits.push(k)});
   parsed.custom.forEach(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});if(has(t,wordRe(w)))hits.push(w)});
   return hits;
 }
@@ -73,8 +74,9 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   const noStove=String(appliances||'').trim().length>0&&!STOVE_OK.test(appliances);
   const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
   meals.forEach((m,i)=>{
-    const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items);
-    if(!items.length)codes.push('no_items');
+    const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items),buy=(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id));
+    if(buy.length){const k=new Set(buy.flatMap(b=>READY_BY.get(b.id).kinds));if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('staple'))codes.push('no_staple')}else if(slot==='breakfast'&&!k.has('protein'))codes.push('no_protein')}
+    else if(!items.length)codes.push('no_items');
     else if(strict){
       const k=new Set();items.forEach(it=>kinds(it).forEach(x=>k.add(x)));
       if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('vegetables'))codes.push('no_vegetables');if(!k.has('staple'))codes.push('no_staple')}

@@ -7,7 +7,7 @@ export default {async fetch(request){
   if(!origin||origin!==new URL(request.url).origin)return json({error:'Invalid request origin.'},403);
   if(Number(request.headers.get('content-length')||0)>20000)return json({error:'Input is too long.'},413);
   let form;try{const text=await request.text();if(text.length>20000)return json({error:'Input is too long.'},413);form=JSON.parse(text);}catch{return json({error:'Invalid request.'},400);}
-  const out=repriceLists(form?.lists,{region:regionById(String(form?.region||'').slice(0,40)),have:cleanHave(form?.have)});
+  const out=repriceLists(form?.lists,{region:regionById(String(form?.region||'').slice(0,40)),have:cleanHave(form?.have),buys:form?.buys});
   if(!out)return json({error:'Invalid request.'},400);
   return json(out);
 }};
