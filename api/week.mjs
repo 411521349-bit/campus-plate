@@ -3,7 +3,7 @@ import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds} from './
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
-import {readyRules} from './_ready.mjs';
+import {readyRules,fixBuy,dropUnsafeBuys} from './_ready.mjs';
 export const maxDuration = 60;
 const json = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' } });
 export default {
@@ -91,24 +91,30 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         }
         const plan = JSON.parse((output || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
         if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d.meals))) throw Error('Invalid response');
-        plan.days.forEach(d => d.meals.forEach(m => { if (m && typeof m === 'object') m.meal = normSlot(m.meal); }));
+        plan.days.forEach(d => d.meals.forEach(m => { if (m && typeof m === 'object') { m.meal = normSlot(m.meal); fixBuy(m); } }));
         if (!Array.isArray(plan.shopping)) plan.shopping = [];
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
         const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source, diet: input.diet, time: input.time };
-        const raw = JSON.parse(JSON.stringify(plan)), allow = makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes });
+        const allow = makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes });
+        plan.days.forEach(d => d.meals.forEach(m => dropUnsafeBuys(m, allow)));
+        const raw = JSON.parse(JSON.stringify(plan));
         let out = enrichWeek(plan, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet });
-        let meals = out.days.flatMap(d => d.meals), issues = checkMeals(meals, chk), retried = false;
+        // Days over the daily budget (server prices): the most expensive meal of the day goes to the repair pass.
+        const WB = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, firstN = v => { const n = String(v || '').match(/\d+/); return n ? Number(n[0]) : 0; };
+        const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); if (costs.reduce((a, b) => a + b, 0) > WB * 1.05) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
+        let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false;
         // Repair pass: ask the AI again for only the flagged meals, if there is time left.
         if (issues.length && Date.now() - t0 < 44000) {
           send && send({ type: 'status', stage: 'retrying' });
           try {
             const fixed = await repair(raw, meals, issues, Math.min(16000, 54000 - (Date.now() - t0)));
             if (fixed) {
-              const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = checkMeals(meals2, chk);
+              const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
               if (score(issues2) < score(issues)) { out = out2; meals = meals2; issues = issues2; retried = true; }
             }
           } catch { }
         }
+        issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
         markMeals(meals, issues); out.checked = { retried, flagged: issues.length };
         return { type: 'plan', plan: out };
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }

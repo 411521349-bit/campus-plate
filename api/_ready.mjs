@@ -16,12 +16,14 @@ export const READY=[
  {id:'r_egg_crepe',diet:'vegetarian',names:["Egg crepe with filling", "加料蛋餅", "Bánh trứng cuộn có nhân", "Crêpe aux œufs garnie", "Crepe de huevo con relleno"],fill:1,en:'Egg crepe with filling',zh:'加料蛋餅',store:'Breakfast shop',price:40,price_max:45,kinds:['staple','protein'],allergens:['egg','wheat'],source:'TVBS 2026-10: filled egg crepes now NT$40 or more at many shops'},
  {id:'r_lurou',diet:'meat',names:["Braised pork rice with egg and vegetables (small)", "鬍鬚張 小碗飄香滷肉飯", "Cơm thịt kho kèm trứng và rau (bát nhỏ)", "Riz au porc braisé, œuf et légumes (petit)", "Arroz con cerdo guisado, huevo y verduras (pequeño)"],fill:1.5,en:'Braised pork rice with egg and vegetables (small)',zh:'鬍鬚張 小碗飄香滷肉飯',store:'Formosa Chang 鬍鬚張',price:71,kinds:['protein','vegetables','staple'],allergens:['egg','soy'],source:'Mirror Media 2026-02: NT$71, with egg and vegetables'}
 ,
+ {id:'r_veg_onigiri',diet:'vegetarian',names:["Vegetarian rice ball","植覺生活 鹽水G絲飯糰","Cơm nắm chay","Onigiri végétarien","Onigiri vegetariano"],fill:1,en:'Vegetarian rice ball (mock chicken and bamboo)',zh:'植覺生活 鹽水G絲飯糰',store:'FamilyMart',price:35,kinds:['staple','protein'],allergens:['soy'],source:'UDN 2026-04-15: FamilyMart vegetarian line, NT$35'},
+ {id:'r_tofu_rice',diet:'vegetarian',names:["Thai basil tofu rice","植覺生活 打拋風味豆腐飯","Cơm đậu hũ sốt húng quế Thái","Riz au tofu basilic thaï","Arroz con tofu y albahaca tailandesa"],fill:2,en:'Thai basil tofu rice (vegetarian)',zh:'植覺生活 打拋風味豆腐飯',store:'FamilyMart',price:69,kinds:['protein','staple'],allergens:['soy'],source:'UDN 2026-04-15: FamilyMart vegetarian line, NT$69'},
  {id:'r_banana',diet:'vegan',names:["Banana","香蕉","Chuối","Banane","Plátano"],fill:0.5,side:true,en:'Banana (single)',zh:'香蕉',store:'7-Eleven',price:20,kinds:['fruit'],allergens:[],source:'NOWnews: 7-Eleven sells single bananas for NT$20'},
  {id:'r_peeled_egg',diet:'vegetarian',names:["Peeled braised egg","黃金滷蛋","Trứng kho bóc sẵn","Œuf braisé écalé","Huevo guisado pelado"],fill:0.5,side:true,en:'Peeled braised egg',zh:'黃金滷蛋',store:'7-Eleven',price:18,kinds:['protein'],allergens:['egg'],source:'NOWnews 2026-05: NT$18, sold in about 1,500 stores'},
  {id:'r_roast_corn',diet:'vegan',names:["Roasted corn (small)","夯番麥","Bắp nướng (nhỏ)","Maïs grillé (petit)","Maíz asado (pequeño)"],fill:1,side:true,en:'Roasted corn (small)',zh:'夯番麥',store:'FamilyMart',price:30,kinds:['staple','vegetables'],allergens:[],source:'FoodNext 2025-04: NT$30, in about 2,700 stores'}
 ];
 export const READY_BY=new Map(READY.map(r=>[r.id,r]));
-export const readyCatalogText=()=>READY.map(r=>`${r.id}=${r.en} (${r.zh}, ${r.store}) NT$${r.price}${r.price_max?'-'+r.price_max:''}${r.diet==='meat'?' [has meat]':r.diet==='vegetarian'?' [vegetarian, has egg]':' [vegan]'}`).join('; ');
+export const readyCatalogText=()=>READY.map(r=>`${r.id}=${r.en} (${r.zh}, ${r.store}) NT$${r.price}${r.price_max?'-'+r.price_max:''}${r.diet==='meat'?' [has meat]':r.diet==='vegetarian'?' [vegetarian]':' [vegan]'}${r.allergens.length?' [contains '+r.allergens.join(', ')+']':''}`).join('; ');
 export function cleanBuy(list){return (Array.isArray(list)?list:[]).slice(0,6).map(x=>({id:String(x?.id||''),qty:Math.min(4,Math.max(1,Math.round(Number(x?.qty)||1)))})).filter(x=>READY_BY.has(x.id))}
 // Price of a bought meal and the list of what to buy.
 export function readyCost(buy){let lo=0,hi=0;buy.forEach(b=>{const r=READY_BY.get(b.id);lo+=r.price*b.qty;hi+=(r.price_max||r.price)*b.qty});return {lo,hi}}
@@ -40,3 +42,25 @@ export function boughtName(buy,lang){return buy.map(b=>(b.qty>1?b.qty+' × ':'')
 const chains=s=>String(s||'').split(' / ').map(x=>x.trim()).filter(Boolean);
 export function mealChains(buy){return new Set(buy.flatMap(b=>chains(READY_BY.get(b.id)?.store)))}
 export function sideAt(id,set){const r=READY_BY.get(id);return !!r&&chains(r.store).some(c=>set.has(c))}
+
+// The AI sometimes puts ready-made ids in items, or writes buy as a list of ids: move them where they belong.
+export function fixBuy(m){
+  if(!m||typeof m!=='object')return;
+  let buy=Array.isArray(m.buy)?m.buy.map(b=>typeof b==='string'?{id:b,qty:1}:b):[];
+  const items=Array.isArray(m.items)?m.items:[];
+  const moved=items.filter(i=>i&&READY_BY.has(i.id));
+  if(moved.length){buy=buy.concat(moved.map(i=>({id:i.id,qty:Math.max(1,Math.round(Number(i.qty)||1))})));m.items=items.filter(i=>!(i&&READY_BY.has(i.id)))}
+  if(buy.length)m.buy=buy;
+}
+// Drop ready-made items the student must not eat (allergy, diet) from a bought meal when something else remains,
+// and the steps that name them.
+export function dropUnsafeBuys(m,allow){
+  if(!m||!Array.isArray(m.buy)||m.buy.length<2)return;
+  const bad=m.buy.filter(b=>READY_BY.has(b?.id)&&!allow('ready',b.id)),good=m.buy.filter(b=>!bad.includes(b));
+  if(!bad.length||!good.length)return;
+  const names=bad.flatMap(b=>{const r=READY_BY.get(b.id);return [r.en,r.zh,...r.names].map(x=>String(x).toLowerCase()).filter(x=>x.length>=2)});
+  const keep=t=>!names.some(n=>String(t).toLowerCase().includes(n));
+  m.buy=good;if(Array.isArray(m.steps))m.steps=m.steps.filter(keep);if(Array.isArray(m.ingredients))m.ingredients=m.ingredients.filter(keep);
+  ['how','description','preparation'].forEach(k=>{if(typeof m[k]==='string')m[k]=m[k].split(/(?<=[.!?。！？])\s*/).filter(keep).join(' ')});
+  ['protein','vegetables','staple'].forEach(k=>{if(typeof m[k]==='string'&&!keep(m[k]))m[k]=''});
+}
