@@ -3,7 +3,7 @@ import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddon
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
-import {readyRules,fixBuy,dropUnsafeBuys,trimSides} from './_ready.mjs';
+import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY} from './_ready.mjs';
 export const maxDuration = 60;
 // Days written per parallel AI call: [[1,2],[3,4],[5,6],[7,7]].
 export function weekParts(days) { const out = []; for (let a = 1; a <= days; a += 2) out.push([a, Math.min(days, a + 1)]); return out; }
@@ -22,12 +22,17 @@ export function weekSchedule(input, allow) {
   // A cooking style per slot, so a protein that comes back is cooked another way (mapo tofu, then braised tofu, then tofu soup).
   const ap = String(input.appliances || ''), stove = /stove|induction|gas|hot ?plate|pan|wok|爐|電磁|瓦斯|bếp|plaque|cuisinière|estufa|hornilla|placa/i.test(ap);
   const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'in a sauce such as three-cup or sweet and sour'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
+  // Everything bought: the main ready-made item per meal rotates too, so the week is not the same egg crepe every morning.
+  const rname = id => READY_BY.get(id).en + ' (' + id + ')', rok = l => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(rname);
+  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri', 'r_corn']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings']);
   const day = d => { const i = d - 1, bits = [];
     if (want('breakfast') && !buyAll && bst.length) bits.push('breakfast with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
     if (!buyAll && fams.length) ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off, f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length]; bits.push(k + ' main protein ' + v[1] + (styles.length ? ', cooked ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
+    if (buyAll && rb.length >= 2 && want('breakfast')) bits.push('breakfast buy ' + rb[(i + off) % rb.length]);
+    if (buyAll && rm.length >= 3) { let j = i * 2 + off; ['lunch', 'dinner'].forEach(k => { if (want(k)) { bits.push(k + ' buy ' + rm[j % rm.length]); j++; } }); }
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
   return { text: (a, b) => { const lines = []; for (let d = a; d <= b; d++) { const t = day(d); if (t) lines.push(t); }
-    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nUse different ready-made items on different days where the list allows.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
+    return (lines.length ? '\nWEEK SCHEDULE (the other days are written separately, so follow this to keep the whole plan varied' + (input.meal_source === 'mix' ? '; it applies to the meals that are cooked' : '') + '): ' + lines.join(' ') : '') + (buyAll ? '\nThe item named for each meal is its main ready-made item; you may add a small side or fruit from the list.' : '') + (veg.length && !buyAll ? '\nShared vegetables for the whole plan (choose from these first so one shopping trip covers every day and little is wasted; others are fine when needed): ' + veg.join(', ') + '.' : ''); } };
 }
 export function partRule(a, b, total, k, sched) {
   const n = b - a + 1, labels = Array.from({ length: n }, (_, i) => '"Day ' + (a + i) + '"').join(', ');
@@ -71,25 +76,34 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
     // send(event) gets each day as soon as the AI has finished writing it (streaming); without send the answer comes in one piece.
     const t0 = Date.now();
     // Replace only the meals the server check flagged, in one small AI call. Returns a new raw plan or null.
+    // Replace only the meals the server check flagged. Each flagged meal gets its own small AI call, all at the same time,
+    // so a repair takes about as long as writing one meal. Returns a new raw plan or null.
     const repair = async (raw, meals, issues, ms) => {
-      if (ms < 8000) return null;
-      const where = [], at = [];
+      if (ms < 7000) return null;
+      const at = [];
       raw.days.forEach((d, di) => d.meals.forEach((m, mi) => at.push([di, mi])));
-      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 4);
-      list.forEach(x => { const p = at[x.index]; if (p) where.push({ day: p[0] + 1, meal: raw.days[p[0]].meals[p[1]].meal, index: x.index }); });
-      const ask = `SERVER CHECK: these meals of the plan were rejected: ${describe(meals, list)}. Write a new meal for each of them that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${meals.map(m => m.name).join(', ').slice(0, 900)}). Return only JSON {"fixes":[{"day":1,"meal":"lunch", ...the full meal object in the same shape as before}]} with one fix for each of: ${where.map(w => 'day ' + w.day + ' ' + w.meal).join(', ')}.`;
-      const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
-        method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
-        body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 2500 })
-      });
-      if (!res.ok) return null;
-      const body = await res.json();
-      const text = (body.output || []).flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text || '';
-      const fixes = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')).fixes;
-      if (!Array.isArray(fixes) || !fixes.length) return null;
-      const next = JSON.parse(JSON.stringify(raw));let n = 0;
-      fixes.forEach(fx => { const dn = Number((String(fx?.day ?? '').match(/\d+/) || [])[0]), w = where.find(w => w.day === dn && normSlot(w.meal) === normSlot(fx?.meal)) || (where.length === 1 && fixes.length === 1 ? where[0] : null); if (!w || !fx.name) return; const p = at[w.index]; const { day, ...meal } = fx; next.days[p[0]].meals[p[1]] = { ...meal, meal: raw.days[p[0]].meals[p[1]].meal }; n++; });
-      return n ? next : null;
+      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 6).filter(x => at[x.index]);
+      const others = meals.map(m => m.name).join(', ').slice(0, 900);
+      const fixOne = async x => {
+        const p = at[x.index], slot = raw.days[p[0]].meals[p[1]].meal;
+        const ask = `SERVER CHECK: this meal of the plan was rejected: ${describe(meals, [x])}. Write one new ${slot} for day ${p[0] + 1} that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${others}). Return only JSON {"fix":{...the full meal object in the same shape as before}}.`;
+        const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
+          method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
+          body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 900 })
+        });
+        if (!res.ok) return null;
+        const body = await res.json();
+        const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
+        const o = JSON.parse(text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+        const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (o.name ? o : null));
+        if (!fx || !fx.name) return null;
+        const { day, ...meal } = fx; fixBuy(meal); return { p, meal: { ...meal, meal: slot } };
+      };
+      const got = (await Promise.allSettled(list.map(fixOne))).map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
+      if (!got.length) return null;
+      const next = JSON.parse(JSON.stringify(raw));
+      got.forEach(({ p, meal }) => { next.days[p[0]].meals[p[1]] = meal; });
+      return next;
     };
     // One AI call. onDay(day, i) gets each day as soon as it is written (streaming). Errors that a second try cannot fix are marked fatal.
     const callAI = async (instr, inp, maxTok, ms, onDay) => {
