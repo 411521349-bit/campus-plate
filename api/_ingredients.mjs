@@ -174,21 +174,21 @@ function basis(lists,region,packTotal){
 const ADDON_KIND={banana:'fruit',apple:'fruit',soy_milk:'protein',milk:'protein',greek_yogurt:'protein'};
 const SIDE_FOR={protein:['r_tea_egg','r_peeled_egg'],vegetables:['r_roast_corn','r_banana','r_corn'],filling:['r_roast_corn','r_onigiri','r_corn','r_tea_egg']};
 // Cheap things that need no cooking. Breakfast gets fruit rather than raw vegetables.
-const MARKET_FOR={protein:[{id:'soy_milk',g:260}],vegetables:[{id:'cucumber',g:100},{id:'tomato',g:150}],breakfast_vegetables:[{id:'banana',g:100},{id:'apple',g:150}],filling:[{id:'banana',g:100},{id:'bread',g:50}]};
+const MARKET_FOR={protein:[{id:'soy_milk',g:260},{id:'eggs',g:55},{id:'milk',g:240}],vegetables:[{id:'cucumber',g:100},{id:'tomato',g:150}],breakfast_vegetables:[{id:'banana',g:100},{id:'apple',g:150}],filling:[{id:'banana',g:100},{id:'bread',g:50}]};
 const firstNum=s=>{const m=String(s||'').match(/\d+/);return m?Number(m[0]):0};
-function suggestFor(meals,left,f){
+function suggestFor(meals,left,f,allow=()=>true){
   meals.forEach(m=>{
     if(!m||!m.bought||!Array.isArray(m.buy)){if(m)delete m.suggest;return}
     const slot=String(m.meal||'').toLowerCase(),k=new Set(),set=mealChains(m.buy),out=[];let fill=0;
     m.buy.forEach(b=>{const r=READY_BY.get(b.id);if(!r)return;r.kinds.forEach(x=>k.add(x));fill+=r.fill*b.qty});
     (m.addons||[]).forEach(a=>{const x=ADDON_KIND[a.id];if(x)k.add(x);fill+=0.5});
     const add=need=>{
-      let opts=SIDE_FOR[need].filter(id=>sideAt(id,set)&&!m.buy.some(b=>b.id===id)).map(id=>READY_BY.get(id));
+      let opts=SIDE_FOR[need].filter(id=>sideAt(id,set)&&!m.buy.some(b=>b.id===id)&&allow('ready',id)).map(id=>READY_BY.get(id));
       if(need==='filling'&&opts.some(o=>o.fill>=1))opts=opts.filter(o=>o.fill>=1);
       opts.sort((a,b)=>(a.price_max||a.price)-(b.price_max||b.price));
       const o=opts[0],p=o?(o.price_max||o.price):0;
       if(o&&(left===null||left>=p)){out.push({need,type:'store',id:o.id,store:o.store,price_twd:o.price_max?o.price+'-'+o.price_max:String(o.price)});if(left!==null)left-=p;fill+=o.fill;o.kinds.forEach(x=>k.add(x));return}
-      const list=MARKET_FOR[need==='vegetables'&&slot==='breakfast'?'breakfast_vegetables':need],mk=list.find(x=>!out.some(y=>y.id===x.id))||list[0],c=BY.get(mk.id);if(!c)return;const pr=Math.max(1,Math.round(c.unit_price*f*mk.g/1000));
+      const list=MARKET_FOR[need==='vegetables'&&slot==='breakfast'?'breakfast_vegetables':need].filter(x=>allow('item',x.id)),mk=list.find(x=>!out.some(y=>y.id===x.id))||list[0],c=mk&&BY.get(mk.id);if(!c)return;const pr=Math.max(1,Math.round(c.unit_price*f*mk.g/1000));
       out.push({need,type:'market',id:mk.id,g:mk.g,price_twd:String(pr),pack:packLabel(c),pack_price_twd:String(Math.round(c.pack_price*f)),tight:!!o&&left!==null});if(left!==null)left-=pr;fill+=need==='vegetables'?(mk.id==='banana'?0.5:0):0.5;
     };
     if(!k.has('protein'))add('protein');
@@ -197,31 +197,48 @@ function suggestFor(meals,left,f){
     if(out.length)m.suggest=out.slice(0,3);else delete m.suggest;
   });
 }
+// Catalog ids for what the student typed as already in the kitchen ("2 eggs, half a cabbage, rice"), plus ids the page matched in other languages.
+// These are left out of the shopping list.
+const ZH_ONE={'蛋':['eggs','eggs_premium'],'米':['white_rice'],'飯':['white_rice']};
+export function pantryIds(text,extra=[]){
+  const out=new Set((Array.isArray(extra)?extra:[]).slice(0,60).map(String).filter(id=>BY.has(id)));
+  const terms=String(text||'').toLowerCase().split(/[,，、;；\n/]+|\s+and\s+/).map(t=>t.replace(/[\d.]+\s*(g|kg|ml|l|pcs|pieces)?\b/g,' ').replace(/\b(half|a|an|one|two|three|some|box|boxes|pack|packs|bag|bags|of|bottle|can|cans|fresh)\b/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  terms.forEach(t=>{
+    if(/[\u3400-\u9fff]/.test(t)){Object.entries(ZH_ONE).forEach(([k,ids])=>{if(t===k)ids.forEach(id=>out.add(id))});INGREDIENTS.forEach(c=>{if(c.zh&&(t.includes(c.zh)||(t.length>=2&&c.zh.includes(t))))out.add(c.id)});return}
+    const sing=t.replace(/(oes|es|s)$/,m=>m==='oes'?'o':'');
+    INGREDIENTS.forEach(c=>{
+      const en=c.en.toLowerCase(),w=en.split(' ');
+      if((c.id==='soy_milk'||c.id==='soy_sauce')&&!/soy/.test(t))return;if(c.id==='sweet_potato'&&!/sweet/.test(t))return;
+      if(en===t||en===sing||en.replace(/s$/,'')===sing||(w.length>1&&(w[0]===sing||w[w.length-1]===sing||w[w.length-1]===t))||(t.length>=4&&t.includes(en)))out.add(c.id);
+    });
+  });
+  return out;
+}
 const dayLeft=(meals,budget)=>budget>0?budget-meals.reduce((a,m)=>a+firstNum(m&&m.approx_cost_twd),0):null;
-export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have=new Map(),keepBuys=[],lang='English',budget=0}={}){
+export function enrichPlan(plan,{region=null,keepItems=[],minPortions=false,have=new Map(),keepBuys=[],lang='English',budget=0,allow,pantry=new Set()}={}){
   const f=region?.factor||1;let ok=false;
   plan.meals.forEach(m=>{if(priceMeal(m,f,minPortions))ok=true;});
   if(!ok)return plan;
   const priced=plan.meals.filter(m=>m.component_costs&&Array.isArray(m.items)),keep=cleanItems(keepItems);
   const ab=absorb(priced,f,have,keep);
   const lists=priced.map(m=>m.items).concat(plan.meals.filter(m=>m.bought&&m.items?.length).map(m=>m.items));keep.length&&lists.push(keep);
-  const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
+  const hv=new Map(have);pantry.forEach(id=>hv.set(id,1e6));const sh=shoppingFrom(lists,f,hv);if(pantry.size)sh.list=sh.list.filter(x=>!pantry.has(x.id));plan.shopping=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   const rl=readyList([...plan.meals.filter(m=>m.bought).map(m=>m.buy),cleanBuy(keepBuys)]);if(rl.length)plan.ready_list=rl;else delete plan.ready_list;
-  plan.meals.forEach(m=>{if(m.bought)m.name=boughtName(m.buy,lang)});suggestFor(plan.meals,dayLeft(plan.meals,budget),f);
+  plan.meals.forEach(m=>{if(m.bought)m.name=boughtName(m.buy,lang)});suggestFor(plan.meals,dayLeft(plan.meals,budget),f,allow);
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }
 // week.mjs: {days:[{meals:[...]}], shopping:[strings]}
-export function enrichWeek(plan,{region=null,minPortions=false,have=new Map(),lang='English',budget=0}={}){
+export function enrichWeek(plan,{region=null,minPortions=false,have=new Map(),lang='English',budget=0,allow,pantry=new Set()}={}){
   const f=region?.factor||1;let ok=false;
   plan.days.forEach(d=>d.meals.forEach(m=>{if(priceMeal(m,f,minPortions))ok=true;}));
   if(!ok)return plan;
   const priced=plan.days.flatMap(d=>d.meals).filter(m=>m.component_costs&&Array.isArray(m.items));
   const ab=absorb(priced,f,have);
   const lists=priced.map(m=>m.items).concat(plan.days.flatMap(d=>d.meals).filter(m=>m.bought&&m.items?.length).map(m=>m.items));
-  const sh=shoppingFrom(lists,f,have);plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
+  const hv=new Map(have);pantry.forEach(id=>hv.set(id,1e6));const sh=shoppingFrom(lists,f,hv);if(pantry.size)sh.list=sh.list.filter(x=>!pantry.has(x.id));plan.shopping=sh.list.map(s=>s.item+' · '+s.quantity+' · NT$'+s.price_twd);plan.shopping_items=sh.list;plan.leftovers=sh.leftovers;if(ab.length)plan.absorbed=ab;if(have.size)plan.have=[...have].map(([id,g])=>({id,g}));
   const rl=readyList(plan.days.flatMap(d=>d.meals).filter(m=>m.bought).map(m=>m.buy));if(rl.length)plan.ready_list=rl;
-  plan.days.forEach(d=>{d.meals.forEach(m=>{if(m.bought)m.name=boughtName(m.buy,lang)});suggestFor(d.meals,dayLeft(d.meals,budget),f)});
+  plan.days.forEach(d=>{d.meals.forEach(m=>{if(m.bought)m.name=boughtName(m.buy,lang)});suggestFor(d.meals,dayLeft(d.meals,budget),f,allow)});
   plan.price_basis=basis(lists,region,sh.packTotal);
   return plan;
 }

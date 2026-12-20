@@ -69,10 +69,45 @@ const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
 // Check a list of meals. strict = full meals expected (no pantry/fridge mode). avoid = names that must not come back (replace flow).
 // Stove cooking words, and appliances that allow them.
 const STOVE=/\bfr(y|ied|ies|ying)\b|stir[- ]?fr|saut[eé]|\bpan\b|pan-fr|\bwok\b|\bsear(s|ed|ing)?\b|炒|煎|炸|chiên|xào|rán|áp chảo|poêl|frit|freír|frito|saltead|plancha/i;
-const STOVE_OK=/induction|stove|skillet|hot ?plate|\bgas\b|\bwok\b|\bpan\b|air fryer|電磁爐|瓦斯|爐|bếp|plaque|cuisinière|cocina|fogón|freidora|friteuse/i;
+const STOVE_OK=/induction|stove|skillet|hot ?plate|\bgas\b|\bwok\b|\bpan\b|電磁爐|瓦斯|爐|bếp|plaque|cuisinière|cocina|fogón/i;
+// "Air-fried" food made in an air fryer is not stove cooking.
+const AIRFRY=/air[- ]?fr(y|ied|ying|yer)|氣炸|chiên không dầu|nồi chiên không dầu|friteuse à air|freidora de aire/gi;
+// Other appliances a recipe may ask for; flagged when the student listed appliances and this one is not among them.
+const TOOLS={rice_cooker:/rice[- ]?cooker|電鍋|電子鍋|nồi cơm|cuiseur à riz|arrocera/i,oven:/\boven\b|烤箱|lò nướng|au four|horno/i,air_fryer:/air[- ]?fr(y|ied|ying|yer)|氣炸|chiên không dầu|friteuse à air|freidora de aire/i};
+// Foods that must be cooked before eating (for "No cooking" plans).
+const COOK_IDS=new Set(['chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet','eggs','eggs_premium','white_rice','brown_rice','pasta','noodles_egg','noodles_thin','potato','sweet_potato','spinach','broccoli','mushroom']);
+// Diet: meat and fish, and (for vegan) eggs and dairy.
+const MEAT_IDS=new Set(['chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet']);
+const ANIMAL_IDS=new Set(['eggs','eggs_premium','noodles_egg','tofu','milk','greek_yogurt']);
+const MEAT_WORDS=['chicken','pork','beef','lamb','mutton','duck','fish','salmon','tuna','cod','mackerel','tilapia','shrimp','prawn','squid','clam','oyster','crab','ham','bacon','sausage','meatball','meat','雞','豬','牛','羊','鴨','魚','鮭','鮪','蝦','魷','蛤','蚵','蟹','香腸','火腿','肉','thịt','gà','heo','lợn','bò','tôm','mực','poulet','porc','bœuf','boeuf','poisson','crevette','jambon','viande','pollo','cerdo','ternera','pescado','camarón','gamba','jamón','atún','carne'].map(wordRe);
+const VEGAN_WORDS=['egg','eggs','omelet','omelette','milk','cheese','butter','yogurt','蛋','奶','起司','優格','trứng','sữa bò','phô mai','œuf','oeuf','lait','fromage','huevo','leche','queso','yogur'].map(wordRe);
+export function dietOf(text){const t=String(text||'');if(/vegan|純素|全素|thuần chay|végétalien|végane|vegano/i.test(t))return 'vegan';if(/vegetarian|素食|蛋奶素|ăn chay|\bchay\b|végétarien|vegetariano/i.test(t))return 'vegetarian';return ''}
+function dietHit(m,diet){
+  if(!diet)return false;const ids=(Array.isArray(m.items)?m.items:[]).map(i=>i?.id),buy=(Array.isArray(m.buy)?m.buy:[]).map(b=>READY_BY.get(b?.id)).filter(Boolean);
+  if(ids.some(id=>MEAT_IDS.has(id))||buy.some(r=>r.diet==='meat'))return true;
+  // Chinese mock meat (素肉, 素雞...) and "vegetarian ..." names are not meat.
+  const text=' '+mealText(m).replace(/素[\u3400-\u9fff]{0,3}/g,' ').replace(/(vegetarian|vegan|plant-based|chay|végétarien|vegetariano)\s+\S+/gi,' ').toLowerCase()+' ';
+  if(MEAT_WORDS.some(re=>has(text,re)))return true;
+  if(diet==='vegan'){if(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'))return true;const t2=text.replace(/soy milk|sữa đậu nành|豆漿|豆奶|lait de soja|leche de soja|peanut butter/gi,' ');if(VEGAN_WORDS.some(re=>has(t2,re)))return true}
+  return false;
+}
+// Which items the student can be offered as optional extras (allergies, diet and dislikes respected).
+export function makeAllow({allergies='',diet='',dislikes=''}={}){
+  const keys=parseAllergies(allergies).keys,d=dietOf(diet),dis=terms(dislikes);
+  const bad=new Set(keys.flatMap(k=>COMPILED[k].ids));
+  return (type,id)=>{
+    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh).toLowerCase()+' ',wordRe(w)))}
+    const c=BY.get(id);if(!c||bad.has(id))return false;if(d&&MEAT_IDS.has(id))return false;if(d==='vegan'&&ANIMAL_IDS.has(id))return false;
+    return !dis.some(w=>has(' '+(c.en+' '+c.zh).toLowerCase()+' ',wordRe(w)));
+  };
+}
+const SLOTS=[['breakfast',/breakfast|早餐|早飯|早點|bữa sáng|^sáng$|petit[- ]?d[ée]jeuner|desayuno/i],['lunch',/lunch|午餐|午飯|中餐|bữa trưa|^trưa$|d[ée]jeuner|almuerzo|comida/i],['dinner',/dinner|supper|晚餐|晚飯|bữa tối|^tối$|d[îi]ner|cena/i]];
+// The AI sometimes translates the meal field ("almuerzo", "午餐"); the page needs breakfast, lunch or dinner.
+export function normSlot(v){const t=String(v||'').trim();for(const [k,re] of SLOTS)if(re.test(t))return k;return t.toLowerCase()}
 const BOUGHT_WORDS=/7-?eleven|family ?mart|全家|超商|便利商店|convenience|breakfast shop|早餐店|ready-made|cửa hàng tiện lợi|tiệm|mua (sẵn|ở|tại)|supérette|tienda/i;
-export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',appliances='',source='cook'}={}){
-  const noStove=String(appliances||'').trim().length>0&&!STOVE_OK.test(appliances);
+export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',appliances='',source='cook',diet='',time=''}={}){
+  const app=String(appliances||'').trim(),noStove=app.length>0&&!STOVE_OK.test(app),hasAir=TOOLS.air_fryer.test(app),missing=app?Object.entries(TOOLS).filter(([,re])=>!re.test(app)).map(([k])=>k):[];
+  const d=dietOf(diet),noCook=/no cooking/i.test(String(time||'')),limit=/15/.test(String(time||''))?15:/30/.test(String(time||''))?30:0;
   const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
   meals.forEach((m,i)=>{
     const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items),buy=(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id));
@@ -86,7 +121,14 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
     }
     const n=norm(m?.name);if(n&&seen.has(n)&&!buy.length)codes.push('repeat');if(n)seen.add(n);
     if(source==='buy'&&!buy.length)codes.push('not_bought');
-    if(noStove&&!buy.length&&STOVE.test(mealText(m||{})))codes.push('needs_stove');
+    if(!buy.length){
+      const text=mealText(m||{}),t2=hasAir?text.replace(AIRFRY,' '):text;
+      if(noStove&&STOVE.test(t2))codes.push('needs_stove');
+      if(missing.some(k=>TOOLS[k].test(text)))codes.push('needs_tool');
+      if(noCook&&items.some(it=>COOK_IDS.has(it.id)))codes.push('needs_cooking');
+      const pm=Number(m?.prep_minutes);if(limit&&pm>limit+Math.max(5,Math.round(limit/3)))codes.push('too_slow');
+    }
+    if(d&&dietHit(m||{},d))codes.push(d==='vegan'?'not_vegan':'not_vegetarian');
     const ah=allergyHits(m||{},parsed),dh=wordHits(m||{},dis);if(ah.length)codes.push('allergy');if(dh.length)codes.push('dislike');
     if(codes.length)out.push({index:i,codes,allergy:ah,dislike:dh});
   });
@@ -97,15 +139,25 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   }
   return out;
 }
-const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',needs_stove:'needs a stove or pan, but the student has only the listed appliances',over_budget:'is the most expensive meal of a day that costs more than the student\'s daily budget',not_bought:'must be a bought ready-made meal: give it "buy":[{"id":"<ready-made id>","qty":1}] using ids from the ready-made list, and "items":[]',dislike:'contains something the student dislikes'};
+const SAY={no_items:'has no items list',no_protein:'has no protein item',no_vegetables:'has no vegetable item',no_staple:'has no staple (rice, noodles, bread, potato)',too_small:'is far too small a portion',repeat:'repeats a dish name that is already used',allergy:'contains an allergen the student listed',needs_stove:'needs a stove or pan, but the student has only the listed appliances',needs_tool:'uses an appliance the student does not have (only the listed appliances may be used)',needs_cooking:'needs cooking, but the student chose no cooking: use ready-to-eat food or bought meals',too_slow:'takes longer than the student\'s time limit',not_vegetarian:'contains meat or fish, but the student is vegetarian',not_vegan:'contains meat, fish, eggs or dairy, but the student is vegan',over_budget:'is the most expensive meal of a day that costs more than the student\'s daily budget',not_bought:'must be a bought ready-made meal: give it "buy":[{"id":"<ready-made id>","qty":1}] using ids from the ready-made list, and "items":[]',dislike:'contains something the student dislikes'};
 export function describe(meals,issues){return issues.map(x=>{const m=meals[x.index]||{};return `${m.meal||'meal'} "${m.name||''}" ${x.codes.map(c=>SAY[c]+(c==='allergy'?' ('+x.allergy.join(', ')+')':c==='dislike'?' ('+x.dislike.join(', ')+')':'')).join('; ')}`}).join(' | ')}
 export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?10:0)+x.codes.length,0);
 // Put the result on the meals so the page can show it.
 export function markMeals(meals,issues){meals.forEach(m=>{if(m){delete m.check;delete m.allergy_hits;delete m.dislike_hits}});issues.forEach(x=>{const m=meals[x.index];if(!m)return;m.check=x.codes;if(x.allergy.length)m.allergy_hits=x.allergy;if(x.dislike.length)m.dislike_hits=x.dislike});}
 
-// Extra planner rule when the student listed appliances but none of them can fry (no stove, pan, skillet or air fryer).
+// Extra planner rule from the appliances the student listed: what is missing must not be used.
 export function applianceRule(appliances){
   const a=String(appliances||'').trim();
-  if(!a||STOVE_OK.test(a))return '';
-  return `\nNO STOVE: the student has only these appliances: ${a}. There is no stove, pan, wok or skillet. Never stir-fry, pan-fry, sauté, sear or deep-fry, and never use the words fried, stir-fried or pan in a dish name or method. Cook with what is listed: a rice cooker (電鍋) steams meat, fish, eggs, tofu and vegetables, cooks rice, congee, one-pot rice and braises; a microwave steams vegetables and eggs and reheats; a kettle makes oats or noodles. Use steamed, braised, boiled or one-pot dishes instead.`;
+  if(!a)return '';
+  const names={rice_cooker:'a rice cooker (電鍋)',oven:'an oven',air_fryer:'an air fryer'},miss=Object.entries(TOOLS).filter(([,re])=>!re.test(a)).map(([k])=>names[k]);
+  let r=`\nAPPLIANCES: the student has only: ${a}.${miss.length?' Do not use '+miss.join(', ')+'.':''}`;
+  if(!STOVE_OK.test(a)){const uses=[];if(TOOLS.rice_cooker.test(a))uses.push('the rice cooker steams meat, fish, eggs, tofu and vegetables, cooks rice, congee and one-pot rice, and braises');if(/microwave|微波|vi sóng|micro-ondes|microondas/i.test(a))uses.push('the microwave steams vegetables and eggs, cooks microwave rice and reheats');if(/kettle|熱水壺|ấm|bouilloire|hervidor/i.test(a))uses.push('the kettle makes oats or instant noodles');if(TOOLS.air_fryer.test(a))uses.push('the air fryer makes crispy air-fried food (call it air-fried)');
+    r+=` There is no stove, pan, wok or skillet. Never stir-fry, pan-fry, sauté, sear or deep-fry, and never use the words fried, stir-fried or pan in a dish name or method.${uses.length?' Use only: '+uses.join('; ')+'.':''} Choose steamed, braised, boiled or one-pot dishes.`}
+  return r;
+}
+
+// Extra planner rule when the student chose "No cooking".
+export function timeRule(time){
+  if(!/no cooking/i.test(String(time||'')))return '';
+  return '\nNO COOKING: the student will not cook at all. Every meal that is not bought ready-made must be ready to eat without any cooking: for example bread, banana, apple, yogurt, milk, soy milk, cucumber, tomato and oats soaked in milk. Never use raw meat, fish, eggs, rice, noodles, pasta or potatoes in items. Prefer ready-made meals from the list when one is given.';
 }
