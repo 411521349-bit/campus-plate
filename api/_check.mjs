@@ -154,7 +154,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   });
   // Half cook, half buy: at least one meal must really be bought from the ready-made list.
   if(source==='mix'&&d!=='vegan'&&meals.length>=2&&!meals.some(m=>Array.isArray(m?.buy)&&m.buy.some(b=>READY_BY.has(b?.id)))){
-    let i=meals.findIndex(m=>!cleanItems(m?.items).length);if(i<0)i=meals.findIndex(m=>BOUGHT_WORDS.test(mealText(m||{})));if(i<0)i=Math.max(0,meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='breakfast'));
+    let i=meals.findIndex(m=>!cleanItems(m?.items).length);if(i<0)i=meals.findIndex(m=>BOUGHT_WORDS.test(mealText(m||{})));if(i<0)i=meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='lunch');if(i<0)i=Math.max(0,meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='breakfast'));
     const o=out.find(x=>x.index===i);if(o)o.codes.push('not_bought');else out.push({index:i,codes:['not_bought'],allergy:[],dislike:[]});out.sort((a,b)=>a.index-b.index);
   }
   return out;
