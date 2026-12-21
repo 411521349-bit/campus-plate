@@ -137,6 +137,8 @@ const TWIN={tofu:'firm_tofu',noodles_egg:'noodles_thin',eggs_premium:'eggs'};
 // The meal's words follow the swap, so the name does not still say "egg tofu".
 const TWIN_WORDS={tofu:[[/雞蛋豆腐|鸡蛋豆腐|蛋豆腐/g,'板豆腐'],[/egg tofu/gi,'firm tofu'],[/đậu (?:hũ|phụ) (?:non )?trứng/gi,'đậu phụ'],[/tofu (?:aux|à l')\s?œufs?/gi,'tofu ferme'],[/tofu de huevo/gi,'tofu firme']],noodles_egg:[[/雞蛋麵|蛋麵/g,'細麵'],[/egg noodles?/gi,'thin noodles'],[/mì trứng/gi,'mì sợi'],[/nouilles aux œufs/gi,'nouilles fines'],[/fideos de huevo/gi,'fideos finos']]};
 export function swapUnsafeItems(meals,allow){if(!allow)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;const done=new Set();m.items.forEach(it=>{const t=TWIN[it?.id];if(t&&!allow('item',it.id)&&allow('item',t)){done.add(it.id);it.id=t;n++}});
+  // The AI may pick the safe item but still write "egg tofu" in the name: fix the words too.
+  Object.entries(TWIN).forEach(([bad,good])=>{if(!allow('item',bad)&&m.items.some(it=>it?.id===good))done.add(bad)});
   done.forEach(id=>{const rules=TWIN_WORDS[id]||[];const fix=v=>typeof v==='string'?rules.reduce((a,[re,to])=>a.replace(re,w=>/^[A-ZÀ-Ỹ]/.test(w)?to[0].toUpperCase()+to.slice(1):to),v):v;['name','description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(m[k])m[k]=fix(m[k])});['ingredients','steps'].forEach(k=>{if(Array.isArray(m[k]))m[k]=m[k].map(fix)})})});return n}
 // Cheap catalog items with their shop price per 100 g, so a budget retry can aim at real numbers.
 export function cheapPrices(allow=()=>true){return INGREDIENTS.filter(c=>['eggs','firm_tofu','ground_pork','chicken_breast','chicken_thigh','fish_fillet','cabbage','carrot','bok_choy','tomato','onion','daikon','enoki','white_rice','noodles_thin','sweet_potato','bread','oats'].includes(c.id)&&allow('item',c.id)).map(c=>`${c.id} NT$${Math.max(1,Math.round(c.unit_price/10))}/100g`).join(', ')}
@@ -197,6 +199,10 @@ function shoppingFrom(itemLists,f,have=new Map()){
   left.sort((a,b)=>(b.fresh-a.fresh)||(b.value-a.value));
   return {list,packTotal,leftovers:left};
 }
+// The student's own ingredients: when the AI picks a sibling of something the student already has (eggs / premium eggs,
+// thin / egg noodles, white / brown rice), use the one they have, so the shopping list does not ask them to buy it again.
+const PANTRY_FAMILY=[['eggs','eggs_premium'],['noodles_thin','noodles_egg'],['firm_tofu','tofu'],['white_rice','brown_rice'],['chicken_thigh','chicken_breast'],['cooking_oil','olive_oil']];
+export function alignPantry(meals,pantry,allow){if(!pantry||!pantry.size)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;m.items.forEach(it=>{if(!it?.id||pantry.has(it.id))return;const fam=PANTRY_FAMILY.find(f=>f.includes(it.id));const own=fam&&fam.find(id=>id!==it.id&&pantry.has(id)&&(!allow||allow('item',id)));if(own){it.id=own;n++}})});return n}
 // Small leftovers of fresh vegetables and fruit go into the meals that already use them (up to 1.5 times the portion, at most 100 g more),
 // so a pack bought is used up instead of left to spoil. Returns what was added.
 function absorb(meals,f,have,extraItems=[]){
