@@ -1669,7 +1669,7 @@ $("form").addEventListener("submit", async (e) => {
   let dr=null;
   try {
     dr=draftUI($("draftArea"),String(f.meals||"").split(",").filter(x=>x.trim()).length,"main","The AI is writing your meals…");
-    const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal"){dr.add(draftMealCard(ev.meal));prefetchPhoto(ev.meal)}else if(ev.type==="status")dr.stage(ev.stage)})).plan;
+    const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal"){dr.add(draftMealCard(ev.meal));if((f.meal_source||"cook")==="cook")prefetchPhoto(ev.meal)}else if(ev.type==="status")dr.stage(ev.stage)})).plan;
     if(!nextPlan||!Array.isArray(nextPlan.meals))throw new Error(tr("The AI service is unavailable right now."));
     dr.done();
     if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
