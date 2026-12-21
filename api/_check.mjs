@@ -92,9 +92,11 @@ export function dietOf(text){const t=String(text||'');if(/vegan|純素|全素|th
 function dietHit(m,diet){
   if(!diet)return false;const ids=(Array.isArray(m.items)?m.items:[]).map(i=>i?.id),buy=(Array.isArray(m.buy)?m.buy:[]).map(b=>READY_BY.get(b?.id)).filter(Boolean);
   if(ids.some(id=>MEAT_IDS.has(id))||buy.some(r=>r.diet==='meat'))return true;
+  // A bought meal is exactly its ready-made items (each has a known diet), so its words ("mock chicken") are not checked.
+  if(buy.length&&buy.length===(Array.isArray(m.buy)?m.buy.length:0))return diet==='vegan'&&(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'));
   // Chinese mock meat (素肉, 素雞...) and "vegetarian ..." names are not meat.
   // 雞蛋 (egg), 牛奶 (milk), 牛蒡 (burdock), 牛油果 (avocado), 牛肝菌 (porcini) and 魚腥草 contain a meat character but are not meat.
-  const text=' '+mealText(m).replace(/雞蛋|鸡蛋|牛奶|牛乳|牛蒡|牛油果|牛肝菌|魚腥草|鴨蛋|鸭蛋/g,' ').replace(/素[\u3400-\u9fff]{0,3}/g,' ').replace(/(vegetarian|vegan|plant-based|chay|végétarien|vegetariano)\s+\S+/gi,' ').toLowerCase()+' ';
+  const text=' '+mealText(m).replace(/雞蛋|鸡蛋|牛奶|牛乳|牛蒡|牛油果|牛肝菌|魚腥草|鴨蛋|鸭蛋/g,' ').replace(/素[\u3400-\u9fff]{0,3}/g,' ').replace(/(vegetarian|vegan|plant-based|chay|végétarien|vegetariano|mock|faux|imitation|meatless)\s+\S+/gi,' ').toLowerCase()+' ';
   if(MEAT_WORDS.some(re=>has(text,re)))return true;
   if(diet==='vegan'){if(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'))return true;const t2=text.replace(/soy milk|sữa đậu nành|豆漿|豆奶|lait de soja|leche de soja|peanut butter/gi,' ');if(VEGAN_WORDS.some(re=>has(t2,re)))return true}
   return false;
