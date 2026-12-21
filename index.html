@@ -1283,7 +1283,9 @@ function dishPhoto(m,k){
   const fallback=()=>{art.classList.remove("loading");art.classList.add("fallback");art.replaceChildren(icons());art.setAttribute("aria-hidden","true")};
   if(name.length<2||location.protocol==="file:"){fallback();return art}
   art.append(icons(),el("small","photo-wait",tr("Making a photo of this dish…")));
-  const src=r=>"/api/dish-image?name="+encodeURIComponent(name)+(bought?"&t=b":"")+"&v=3"+(r?"&r="+r:"");
+  // Bought meals are named in English from the ready-made list, so the photo matches the real item and is shared by every language.
+  const pname=bought?[...m.buy.map(b=>((READY_NAMES[b.id]||[])[0]||"")+(Number(b.qty)>1?" x"+b.qty:"")),...(Array.isArray(m.items)?m.items:[]).map(i=>(ING_NAMES[i.id]||[])[0]||"")].filter(Boolean).join(" + ")||name:name;
+  const src=r=>"/api/dish-image?name="+encodeURIComponent(pname.slice(0,80))+(bought?"&t=b":"")+"&v=3"+(r?"&r="+r:"");
   const img=new Image();img.alt=name;img.decoding="async";
   img.onload=()=>{art.classList.remove("loading");art.replaceChildren(img)};
   let tries=0;img.onerror=()=>{if(tries++<1){setTimeout(()=>{img.src=src(1)},2000)}else fallback()};

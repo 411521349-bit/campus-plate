@@ -28,7 +28,7 @@ export default {
     const angle = pick(['seen from a 45-degree angle', 'seen from directly above', 'seen close up at table height'], 8);
     const real = 'Photorealistic: it must look like a real photo taken with a good phone camera, natural colors, real textures (rice grains, steam, sauce shine, crisp vegetables), a realistic portion for one student. The food must match the name exactly: show its main ingredients and do not add meat, egg or seafood the name does not mention. No text, no labels, no logos, no watermark, no people, no hands.';
     const prompt = bought
-      ? `A photo of this ready-made meal bought at a Taiwanese convenience store: "${name}". It sits in its usual generic packaging (clear plastic lid off, paper or plastic tray, rice ball wrapper opened) ${scene}, ${angle}. Packaging has no brand names and no readable text. ${real}`
+      ? `A photo of this ready-made meal bought at a Taiwanese convenience store: "${name}". It sits in its usual generic packaging (clear plastic lid off, paper or plastic tray, rice ball wrapper opened) ${scene}, ${angle}. Packaging has no brand names and no readable text. How these items look in Taiwan: a tea egg is a whole peeled egg with a dark brown marbled pattern; a rice ball (onigiri) is a triangle of rice wrapped in seaweed; an egg crepe (dan bing) is a thin rolled crepe with egg inside; a bento is a rice box with a main dish and side vegetables. ${real}`
       : `A food photo of the finished dish "${name}", home-cooked the way a student in Taiwan would make it, served in ${vessel} (a bowl if it is soup, congee or noodles) ${scene}, ${angle}, shallow depth of field. ${real}`;
     // OpenAI retired gpt-image-1 and DALL-E 3 in 2026; gpt-image-2 is the current image model. Low quality is already photographic and costs about US$0.006 an image.
     const attempts = process.env.OPENAI_IMAGE_MODEL
@@ -47,7 +47,7 @@ export default {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
           signal: AbortSignal.timeout(left),
-          body: JSON.stringify({ prompt, n: 1, output_format: 'jpeg', output_compression: 70, ...opts })
+          body: JSON.stringify({ prompt, n: 1, output_format: 'jpeg', output_compression: 62, ...opts })
         });
         const data = await upstream.json().catch(() => ({}));
         if (!upstream.ok) { const code = data?.error?.code || ''; if (/model|not_found|does not exist|retired/i.test(code + ' ' + (data?.error?.message || ''))) gone.add(opts.model); errs.push((opts.model + ' ' + opts.size + ': ' + upstream.status + ' ' + code + ' ' + String(data?.error?.message || '').slice(0, 90)).trim()); lastError = errs.join(' | ').slice(0, 400); continue; }
