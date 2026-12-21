@@ -418,7 +418,8 @@ dialog.menu-dialog::backdrop{background:rgba(12,32,24,.48);backdrop-filter:blur(
 .meal .meal-visual{position:relative;overflow:hidden;height:190px;padding:0}
 .meal .meal-visual img{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit;animation:dishIn .5s ease}
 .meal .meal-visual.loading{background:linear-gradient(100deg,#f3ecd9 30%,#fff8e6 50%,#f3ecd9 70%);background-size:200% 100%;animation:dishShimmer 1.4s linear infinite}
-.meal .meal-visual.loading::after{content:"🍳";font-size:34px;opacity:.55}
+.meal .meal-visual.loading .meal-ingredients-art{opacity:.75}.meal .meal-visual .photo-wait{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:600;color:#4f6558;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:999px}
+.dm-body .meal-visual{position:relative}.dm-body .meal-visual .photo-wait{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:600;color:#4f6558;background:rgba(255,255,255,.85);padding:3px 8px;border-radius:999px}
 .meal .meal-visual.fallback{height:104px}
 @keyframes dishShimmer{to{background-position:-200% 0}}
 @keyframes dishIn{from{opacity:0}to{opacity:1}}
@@ -1130,6 +1131,10 @@ Object.assign(TEXT["中文（繁體）"],{"You are offline. Check your internet 
 Object.assign(TEXT["Tiếng Việt"],{"You are offline. Check your internet connection and try again.": "Bạn đang mất mạng. Kiểm tra kết nối Internet rồi thử lại nhé.", "Can't reach the server. Check your internet connection and try again.": "Không kết nối được máy chủ. Kiểm tra kết nối Internet rồi thử lại nhé."});
 Object.assign(TEXT["Français"],{"You are offline. Check your internet connection and try again.": "Vous êtes hors ligne. Vérifiez votre connexion internet puis réessayez.", "Can't reach the server. Check your internet connection and try again.": "Impossible de joindre le serveur. Vérifiez votre connexion internet puis réessayez."});
 Object.assign(TEXT["Español"],{"You are offline. Check your internet connection and try again.": "Estás sin conexión. Revisa tu conexión a internet e inténtalo de nuevo.", "Can't reach the server. Check your internet connection and try again.": "No se puede conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo."});
+Object.assign(TEXT["中文（繁體）"],{"Making a photo of this dish…": "正在產生這道菜的照片…"});
+Object.assign(TEXT["Tiếng Việt"],{"Making a photo of this dish…": "Đang tạo ảnh món này…"});
+Object.assign(TEXT["Français"],{"Making a photo of this dish…": "Création d’une photo du plat…"});
+Object.assign(TEXT["Español"],{"Making a photo of this dish…": "Creando una foto del plato…"});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1269,15 +1274,20 @@ async function api(url, body) {
   return d;
 }
 
+// A real-looking AI photo of the dish. The first time a dish appears the photo takes about 15-30 s to make (then it is cached),
+// so the ingredient icons and a small note show meanwhile; if the photo cannot be made, the icons simply stay.
 function dishPhoto(m,k){
   const art=el("div","meal-visual loading");
-  const fallback=()=>{art.classList.remove("loading");art.classList.add("fallback");art.replaceChildren(mealIllustration(m));art.setAttribute("aria-hidden","true")};
-  const name=String(m.name||"").trim();
+  const name=String(m.name||"").trim(),bought=Array.isArray(m.buy)&&m.buy.length>0;
+  const icons=()=>{const a=mealIllustration(m);a.setAttribute("aria-hidden","true");return a};
+  const fallback=()=>{art.classList.remove("loading");art.classList.add("fallback");art.replaceChildren(icons());art.setAttribute("aria-hidden","true")};
   if(name.length<2||location.protocol==="file:"){fallback();return art}
+  art.append(icons(),el("small","photo-wait",tr("Making a photo of this dish…")));
+  const src=r=>"/api/dish-image?name="+encodeURIComponent(name)+(bought?"&t=b":"")+"&v=3"+(r?"&r="+r:"");
   const img=new Image();img.alt=name;img.decoding="async";
   img.onload=()=>{art.classList.remove("loading");art.replaceChildren(img)};
-  let tries=0;img.onerror=()=>{if(tries++<1){setTimeout(()=>{img.src="/api/dish-image?name="+encodeURIComponent(name)+"&r=1"},1500)}else fallback()};
-  img.src="/api/dish-image?name="+encodeURIComponent(name);
+  let tries=0;img.onerror=()=>{if(tries++<1){setTimeout(()=>{img.src=src(1)},2000)}else fallback()};
+  img.src=src(0);
   return art;
 }
 function startProgress(btn,msgs){let i=0;btn.classList.add("busy");btn.textContent=tr(msgs[0]);const t=setInterval(()=>{i=Math.min(i+1,msgs.length-1);btn.textContent=tr(msgs[i])},4500);return()=>{clearInterval(t);btn.classList.remove("busy")}}

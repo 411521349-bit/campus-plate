@@ -19,32 +19,47 @@ export default {
     if (name.length < 2) return fail(400, 'Missing dish name.');
     if (globalThis.__dishHits.length >= 300 || globalThis.__dishHits.filter(h => h.ip === ip).length >= 40) return fail(429, 'Too many photo requests. Try again later.');
     globalThis.__dishHits.push({ t: now, ip });
-    const prompt = `A realistic, appetizing photograph of the finished dish called "${name}", as home-cooked or served in Taiwan. Single serving in a plain bowl or plate on a wooden table, soft natural window light, shallow depth of field, 45-degree angle. The food must look like what the name says. No text, no labels, no people, no hands.`;
+    // Variety: each dish gets its own table, dish and camera angle, picked from its name, so a plan does not look like one photo three times.
+    const bought = url.searchParams.get('t') === 'b';
+    let h = 0; for (const ch of name) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+    const pick = (list, salt) => list[(h >>> salt) % list.length];
+    const scene = pick(['on a light wooden desk by a window, soft morning daylight', 'on a white marble kitchen counter, bright natural light', 'on a simple table in a small Taiwanese eatery, warm evening light', 'on a beige linen cloth, soft diffused daylight', 'on a dark wooden table, warm side light, cozy dinner mood', 'on a bright cafe table, clean daylight', 'on a green-tiled countertop, soft afternoon light'], 0);
+    const vessel = pick(['a white ceramic bowl', 'a blue-and-white Taiwanese porcelain plate', 'a simple stainless steel lunch box', 'a speckled stoneware plate', 'a wooden bowl', 'a white enamel plate with a blue rim', 'a shallow grey ceramic plate'], 4);
+    const angle = pick(['seen from a 45-degree angle', 'seen from directly above', 'seen close up at table height'], 8);
+    const real = 'Photorealistic: it must look like a real photo taken with a good phone camera, natural colors, real textures (rice grains, steam, sauce shine, crisp vegetables), a realistic portion for one student. The food must match the name exactly: show its main ingredients and do not add meat, egg or seafood the name does not mention. No text, no labels, no logos, no watermark, no people, no hands.';
+    const prompt = bought
+      ? `A photo of this ready-made meal bought at a Taiwanese convenience store: "${name}". It sits in its usual generic packaging (clear plastic lid off, paper or plastic tray, rice ball wrapper opened) ${scene}, ${angle}. Packaging has no brand names and no readable text. ${real}`
+      : `A food photo of the finished dish "${name}", home-cooked the way a student in Taiwan would make it, served in ${vessel} (a bowl if it is soup, congee or noodles) ${scene}, ${angle}, shallow depth of field. ${real}`;
+    // OpenAI retired gpt-image-1 and DALL-E 3 in 2026; gpt-image-2 is the current image model. Low quality is already photographic and costs about US$0.006 an image.
     const attempts = process.env.OPENAI_IMAGE_MODEL
-      ? [{ model: process.env.OPENAI_IMAGE_MODEL }]
+      ? [{ model: process.env.OPENAI_IMAGE_MODEL, size: '1536x1024', quality: process.env.OPENAI_IMAGE_QUALITY || 'low' }]
       : [
-          { model: 'gpt-image-1', size: '1024x1024', quality: 'low', output_format: 'jpeg', output_compression: 70 },
-          { model: 'dall-e-3', size: '1024x1024', quality: 'standard', response_format: 'b64_json' }
+          { model: 'gpt-image-2', size: '1536x1024', quality: process.env.OPENAI_IMAGE_QUALITY || 'low' },
+          { model: 'gpt-image-2.5-sunburst', size: '1536x1024', quality: process.env.OPENAI_IMAGE_QUALITY || 'low' },
+          { model: 'gpt-image-2', size: '1024x1024', quality: 'low' }
         ];
-    let lastError = 'Image service unavailable.'; const errs = [];
+    let lastError = 'Image service unavailable.'; const errs = [], gone = new Set(), t0 = Date.now();
     for (const opts of attempts) {
+      if (gone.has(opts.model)) continue;
+      const left = 56000 - (Date.now() - t0); if (left < 8000) break;
       try {
         const upstream = await globalThis.fetch('https://api.openai.com/v1/images/generations', {
           method: 'POST',
           headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' },
-          signal: AbortSignal.timeout(Math.floor(55000 / attempts.length)),
-          body: JSON.stringify({ prompt, n: 1, ...opts })
+          signal: AbortSignal.timeout(left),
+          body: JSON.stringify({ prompt, n: 1, output_format: 'jpeg', output_compression: 70, ...opts })
         });
         const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) { errs.push((opts.model + ': ' + upstream.status + ' ' + (data?.error?.code || '') + ' ' + String(data?.error?.message || '').slice(0, 90)).trim()); lastError = errs.join(' | ').slice(0, 400); continue; }
+        if (!upstream.ok) { const code = data?.error?.code || ''; if (/model|not_found|does not exist|retired/i.test(code + ' ' + (data?.error?.message || ''))) gone.add(opts.model); errs.push((opts.model + ' ' + opts.size + ': ' + upstream.status + ' ' + code + ' ' + String(data?.error?.message || '').slice(0, 90)).trim()); lastError = errs.join(' | ').slice(0, 400); continue; }
         const b64 = data?.data?.[0]?.b64_json;
-        if (!b64) { lastError = opts.model + ': no image'; continue; }
+        if (!b64) { errs.push(opts.model + ': no image'); lastError = errs.join(' | '); continue; }
         return new Response(Buffer.from(b64, 'base64'), { status: 200, headers: {
-          'content-type': opts.output_format === 'jpeg' ? 'image/jpeg' : 'image/png',
+          'content-type': 'image/jpeg',
           'cache-control': 'public, max-age=31536000, s-maxage=31536000, immutable',
-          'x-content-type-options': 'nosniff'
+          'x-content-type-options': 'nosniff',
+          'x-image-info': (opts.model + ' ' + opts.size + ' ' + opts.quality + ' ' + (Date.now() - t0) + 'ms ' + JSON.stringify(data?.usage || {})).slice(0, 300)
         } });
-      } catch { lastError = opts.model + ': timeout'; }
+      } catch { errs.push(opts.model + ': timeout'); lastError = errs.join(' | '); }
     }
     return fail(502, lastError);
   }
