@@ -78,6 +78,39 @@ export function trimSides(meals,overBy){
   }
   return saved;
 }
+// Still over budget once the sides are gone: a bought main is swapped for a cheaper ready-made meal that is just as complete
+// (it has every food group the old one had) and filling enough for its time, and not already eaten that day.
+// The best one that brings the day under budget is chosen, else the cheapest. Returns NT$ saved; names of swapped items go in gone.
+export function cheapenBuys(meals,overBy,allow=()=>true,gone=[]){
+  let left=overBy,saved=0;
+  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill||READY_BY.get(b.id).price-READY_BY.get(a.id).price)[0];
+  const bought=meals.filter(m=>m&&Array.isArray(m.buy)&&m.buy.length&&mainOf(m));
+  const used=new Set(bought.map(m=>mainOf(m).id));
+  bought.sort((a,b)=>READY_BY.get(mainOf(b).id).price-READY_BY.get(mainOf(a).id).price);
+  for(const m of bought){
+    if(left<=0)break;const main=mainOf(m),r=READY_BY.get(main.id),need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
+    const cands=[...READY_BY.values()].filter(c=>c.id!==r.id&&!used.has(c.id)&&allow('ready',c.id)&&c.fill>=need&&c.price<r.price&&r.kinds.every(k=>c.kinds.includes(k))).sort((a,b)=>b.price-a.price);
+    if(!cands.length)continue;
+    const pick=cands.find(c=>r.price-c.price>=left)||cands[cands.length-1],cut=(r.price-pick.price)*(Number(main.qty)||1);
+    m.buy.push({id:pick.id,qty:1});removeBuys(m,[main]);used.delete(r.id);used.add(pick.id);
+    // The AI's words and numbers were about the old meal: the card then shows the new item's name, shop and price only.
+    ['description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(k in m)m[k]=''});m.steps=[];m.ingredients=[];delete m.nutrition;
+    gone.push(r.en,r.zh,...r.names);left-=cut;saved+=cut;
+  }
+  return saved;
+}
+// Half cook / half buy and the AI still cooked everything: the server turns that meal into a bought ready-made meal
+// (protein and staple, vegetables when possible, filling enough, within maxPrice when it can). Returns true if it did.
+export function makeBought(m,allow=()=>true,maxPrice=99,usedIds=new Set()){
+  if(!m||typeof m!=='object')return false;const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
+  const ok=[...READY_BY.values()].filter(c=>allow('ready',c.id)&&c.fill>=need&&!usedIds.has(c.id)&&c.kinds.includes('protein')&&c.kinds.includes('staple'));
+  if(!ok.length)return false;
+  const full=ok.filter(c=>c.kinds.includes('vegetables')),pool=full.length?full:ok,fit=pool.filter(c=>c.price<=maxPrice).sort((a,b)=>b.price-a.price);
+  const pick=fit[0]||pool.slice().sort((a,b)=>a.price-b.price)[0];
+  m.buy=[{id:pick.id,qty:1}];m.items=[];m.bought=true;
+  ['description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(k in m)m[k]=''});m.steps=[];m.ingredients=[];delete m.nutrition;delete m.prep_minutes;
+  return true;
+}
 // The cheapest ready-made items the student may eat, with their shop price, for budget repairs.
 export function cheapReady(allow=()=>true){const all=[...READY_BY.values()].filter(r=>allow('ready',r.id)).sort((a,b)=>a.price-b.price),f=r=>`${r.id} (${r.en}${r.fill>=1?'':', a side'}) NT$${r.price}`;return [...all.filter(r=>r.fill>=1).slice(0,6),...all.filter(r=>r.fill<1).slice(0,2)].map(f).join(', ')}
 // A bought meal cannot cost less than its cheapest filling choice; budget targets below that are not asked for.

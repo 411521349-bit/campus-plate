@@ -3,7 +3,7 @@ import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,make
 import {readOpenAIStream,finishedItems,ndjson,firstJSON} from './_stream.mjs';
 export const maxDuration = 60;
 import {MEAL_RULES} from './_quality.mjs';
-import {readyRules,cleanBuy,fixBuy,dropUnsafeBuys,trimSides,withoutNames,cheapReady,readyFloor,READY_BY} from './_ready.mjs';
+import {readyRules,cleanBuy,fixBuy,dropUnsafeBuys,trimSides,withoutNames,cheapReady,readyFloor,READY_BY,cheapenBuys,makeBought} from './_ready.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 // NT$ for the whole day (or for the meals asked for), or 0 when no budget was given.
 const dayBudget=inp=>{const a=Number(String(inp.budget||'').replace(/[^0-9.]/g,''))||0;if(!a)return 0;const n=String(inp.meals||'').split(',').map(x=>x.trim()).filter(Boolean).length||3;return /meal/i.test(String(inp.budget_type||''))?a*n:a};
@@ -86,9 +86,13 @@ export default {async fetch(request){
     // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
     try{const GAP=new Set(['no_protein','no_vegetables','no_staple']),realOf=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),gaps=realOf(issues).filter(x=>x.codes.every(c=>GAP.has(c)));
       if(gaps.length){const cand=JSON.parse(JSON.stringify(plan));if(gaps.filter(x=>topUp(cand.meals[x.index],x.codes,allowEarly,input.lang)).length){const i2=allIssues(cand);if(score(realOf(i2))<score(realOf(issues))){plan=cand;issues=i2;retried=true}}}}catch{}
+    // Half cook / half buy and still no bought meal: the server makes that meal a ready-made one instead of leaving a warning.
+    try{const nbs=issues.filter(x=>x.codes.includes('not_bought')&&plan.meals[x.index]);if((input.meal_source==='mix'||input.meal_source==='buy')&&nbs.length){const cand=JSON.parse(JSON.stringify(plan)),used=new Set(cand.meals.flatMap(m=>Array.isArray(m?.buy)?m.buy.map(b=>b?.id):[]));
+      let n=0;nbs.forEach(x=>{const m=cand.meals[x.index],cap=B?Math.max(String(m.meal).toLowerCase()==='breakfast'?35:69,Math.round(B*(String(m.meal).toLowerCase()==='breakfast'?2:3)/8)):99;if(makeBought(m,allowEarly,cap,used)){n++;m.buy.forEach(b=>used.add(b.id))}});
+      if(n){const i2=allIssues(cand),r=is=>score(is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length));if(r(i2)<r(issues)){plan=cand;issues=i2;retried=true}}}}catch{}
     const allow=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});plan.meals.forEach(m=>dropUnsafeBuys(m,allow));
     // Over budget with bought meals: drop small bought sides first (they can come back as optional extras).
-    if(B){try{const c=enrichPlan(JSON.parse(JSON.stringify(plan)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const t=c.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0);if(t>B*1.05){const s=trimSides(plan.meals,t-B);if(t-s>B*1.05){const gone=trimAddons(plan.meals,t-s-B);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}}}catch{}}
+    if(B){try{const c=enrichPlan(JSON.parse(JSON.stringify(plan)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const t=c.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0);if(t>B*1.05){let rest=t-trimSides(plan.meals,t-B);if(rest>B*1.05){const gone=[];rest-=cheapenBuys(plan.meals,rest-B,allow,gone);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}if(rest>B*1.05){const gone=trimAddons(plan.meals,rest-B);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}}}catch{}}
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input),allow,pantry:pantrySet});
     // The server's own verdict on the budget (the AI is told not to claim it).
     if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05};const raw=Number(String(input.budget||'').replace(/[^0-9.]/g,''))||0,n=String(input.meals||'').split(',').filter(x=>x.trim()).length||3;['budget_note','intro'].forEach(k=>{plan[k]=scrubBudget(plan[k],plan.budget_check.over,[B,raw,Math.round(B/n)])})}
