@@ -35,24 +35,33 @@ export default {async fetch(request){
   // Faster whole day: one small call chooses the menu (names arrive after a few seconds), then every meal's full recipe
   // is written by its own call at the same time. If anything goes wrong, the old one-call way is used instead.
   const wanted=()=>{const ms=String(input.meals||'').toLowerCase(),want=k=>!ms.trim()||ms.includes(k);return ['breakfast','lunch','dinner'].filter(want)};
-  const callJSON=async(instr,ms,maxTok)=>{const r=await globalThis.fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:instr,input:JSON.stringify(input),max_output_tokens:maxTok})});
+  const callJSON=async(instr,ms,maxTok,sig)=>{const r=await globalThis.fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},signal:sig?AbortSignal.any([sig,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms),body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:instr,input:JSON.stringify(input),max_output_tokens:maxTok})});
     if(!r.ok)throw upErr(r.status,await r.json().catch(()=>({})));const body=await r.json();return JSON.parse(firstJSON((body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text||''))};
   // One more try for a busy or broken answer, if there is time.
   const twice=async(f,limit)=>{try{return await f()}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>limit)throw e;if(e.busy)await nap(1000+Math.random()*1000);return await f()}};
+  // A call that is slow (the AI service sometimes takes 3x longer than usual) gets a twin started after `after` ms;
+  // the first good answer wins and the other is stopped. A failed call is tried once more the same way. Gives up after `limit` ms.
+  const hedge=(f,after,limit)=>new Promise((res,rej)=>{let done=false,started=0,failed=0,last;const ctl=[];
+    const finish=()=>{done=true;clearTimeout(tm);ctl.forEach(c=>c.abort())};
+    const go=()=>{started++;const c=new AbortController();ctl.push(c);f(c.signal).then(v=>{if(done)return;finish();res(v)},async e=>{if(done)return;failed++;last=e;
+      if(e.msg&&!e.busy){finish();rej(e);return}
+      if(started<2&&Date.now()-t0<limit){if(e.busy)await nap(800+Math.random()*800);if(!done&&started<2)go();return}
+      if(failed>=started){finish();rej(last)}})};
+    const tm=setTimeout(()=>{if(!done&&started<2&&Date.now()-t0<limit)go()},after);go()});
   const split={};
   const askSplit=async(emit,B,send)=>{
     const slots=wanted();
     const menuAsk=`\nTHIS CALL: first choose the day's menu only. Return only JSON {"intro":"...","budget_note":"...","menu":[{"meal":"breakfast|lunch|dinner","name":"...","description":"one short sentence","bought":false}]} with exactly one entry for each requested meal (${slots.join(', ')}), in that order. "bought" is true only for a bought ready-made meal. The full recipes are written next, one call per meal, so choose dishes that together follow every rule above (variety, budget, allergies, appliances, time).`;
-    const m=await twice(()=>callJSON(instructions+menuAsk,Math.min(16000,50000-(Date.now()-t0)),900),14000);
+    const m=await hedge(sig=>callJSON(instructions+menuAsk,Math.min(16000,50000-(Date.now()-t0)),900,sig),8000,18000);
     const menu=(Array.isArray(m?.menu)?m.menu:[]).filter(x=>x&&x.name).map(x=>({...x,meal:normSlot(x.meal),name:String(x.name).slice(0,140),description:String(x.description||'').slice(0,300)}));
     split.menu=Date.now()-t0;const day=slots.map(s=>menu.find(x=>x.meal===s));if(day.some(x=>!x))throw Error('menu '+JSON.stringify(menu.map(x=>x.meal)));
     if(emit){day.forEach((x,i)=>emit(x,i));send&&send({type:'status',stage:'recipes'})}
     const list=day.map(x=>x.meal+': '+x.name+(x.bought?' (bought ready-made)':'')).join('; '),w={breakfast:2,lunch:3,dinner:3},tw=day.reduce((a,x)=>a+w[x.meal],0);
-    const meals=await Promise.all(day.map(x=>twice(async()=>{
+    const meals=await Promise.all(day.map(x=>hedge(async sig=>{
       const one=`\nTHIS CALL: the day's menu is already chosen: ${list}. Write ONLY the full ${x.meal}: "${x.name}"${x.bought?', a bought ready-made meal with a buy array':''}. Keep that dish and its name.${B?` Aim for about NT$${Math.round(B*w[x.meal]/tw)} for this meal.`:''} Return only JSON {"meal":{one meal object in the shape above, with "meal":"${x.meal}"}}.`;
-      const o=await callJSON(instructions+one,Math.min(24000,52000-(Date.now()-t0)),1800);
+      const o=await callJSON(instructions+one,Math.min(24000,52000-(Date.now()-t0)),1800,sig);
       const fx=o&&(o.meal&&typeof o.meal==='object'?o.meal:Array.isArray(o.meals)?o.meals[0]:(o.name?o:null));if(!fx||!fx.name)throw Error('meal');
-      fx.meal=x.meal;fx.name=x.name;fixBuy(fx);return fx},30000)));
+      fx.meal=x.meal;fx.name=x.name;fixBuy(fx);return fx},12000,34000)));
     return {intro:String(m.intro||''),budget_note:String(m.budget_note||''),meals,shopping:[]}};
   const run=async send=>{
     const emit=send?(m,i)=>send({type:'meal',index:i,meal:{meal:String(m?.meal||''),name:String(m?.name||''),description:String(m?.description||''),prep_minutes:m?.prep_minutes}}):null;
@@ -65,6 +74,7 @@ export default {async fetch(request){
     let plan,shown=false,mode='one',why='';
     if(!input.replace_meal&&wanted().length>=2){try{plan=await askSplit(emit&&((m,i)=>{shown=true;emit(m,i)}),B,send);mode='split'}catch(e){if(e.msg&&!e.busy)throw e;why=String(e.msg||e.name+': '+e.message).slice(0,80)+' @'+Math.round((Date.now()-t0)/1000)+'s';plan=null}}
     const tg=Date.now()-t0;
+    if(!plan&&tg>32000){const e=new Error('slow');e.msg='Many people are using the AI right now. Please try again in a minute.';throw e}
     if(!plan){const em=shown?null:emit;try{plan=await ask(instructions,Math.min(45000,56000-tg),em)}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>30000)throw e;if(e.busy)await nap(1500+Math.random()*1500);plan=await ask(instructions,Math.min(25000,55000-(Date.now()-t0)),null)}}
     const genMs=Date.now()-t0;
     const allowEarly=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});swapUnsafeItems(plan.meals,allowEarly);alignPantry(plan.meals,pantrySet,allowEarly);
