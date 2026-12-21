@@ -1276,6 +1276,12 @@ async function api(url, body) {
 
 // A real-looking AI photo of the dish. The first time a dish appears the photo takes about 15-30 s to make (then it is cached),
 // so the ingredient icons and a small note show meanwhile; if the photo cannot be made, the icons simply stay.
+// Start making a cooked meal's photo as soon as its name streams in, so it is usually ready when the card appears.
+// One Image per photo address, shared by the early start and the card, so a photo is never made twice.
+const PHOTO_IMGS=new Map();
+function photoImg(url){let i=PHOTO_IMGS.get(url);if(!i){i=new Image();i.decoding="async";i.src=url;PHOTO_IMGS.set(url,i);if(PHOTO_IMGS.size>60)PHOTO_IMGS.delete(PHOTO_IMGS.keys().next().value)}return i}
+function prefetchPhoto(m){try{const name=String(m?.name||"").trim();if(name.length<2||(Array.isArray(m.buy)&&m.buy.length)||location.protocol==="file:")return;photoImg(photoSrc(name,false,0))}catch{}}
+function photoSrc(pname,bought,r){return "/api/dish-image?name="+encodeURIComponent(String(pname).slice(0,80))+(bought?"&t=b":"")+"&v=3"+(r?"&r="+r:"")}
 function dishPhoto(m,k){
   const art=el("div","meal-visual loading");
   const name=String(m.name||"").trim(),bought=Array.isArray(m.buy)&&m.buy.length>0;
@@ -1285,11 +1291,14 @@ function dishPhoto(m,k){
   art.append(icons(),el("small","photo-wait",tr("Making a photo of this dish…")));
   // Bought meals are named in English from the ready-made list, so the photo matches the real item and is shared by every language.
   const pname=bought?[...m.buy.map(b=>((READY_NAMES[b.id]||[])[0]||"")+(Number(b.qty)>1?" x"+b.qty:"")),...(Array.isArray(m.items)?m.items:[]).map(i=>(ING_NAMES[i.id]||[])[0]||"")].filter(Boolean).join(" + ")||name:name;
-  const src=r=>"/api/dish-image?name="+encodeURIComponent(pname.slice(0,80))+(bought?"&t=b":"")+"&v=3"+(r?"&r="+r:"");
-  const img=new Image();img.alt=name;img.decoding="async";
-  img.onload=()=>{art.classList.remove("loading");art.replaceChildren(img)};
-  let tries=0;img.onerror=()=>{if(tries++<1){setTimeout(()=>{img.src=src(1)},2000)}else fallback()};
-  img.src=src(0);
+  const src=r=>photoSrc(pname,bought,r);
+  // The card shows its own copy of the photo (an <img> can only sit in one place); the shared Image only makes sure it is fetched once.
+  const show=u=>{const img=new Image();img.alt=name;img.decoding="async";img.onload=()=>{art.classList.remove("loading");art.replaceChildren(img)};img.onerror=fallback;img.src=u};
+  const first=photoImg(src(0));
+  const retry=()=>{const again=photoImg(src(1));if(again.complete&&again.naturalWidth)show(again.src);else{again.addEventListener("load",()=>show(again.src),{once:true});again.addEventListener("error",fallback,{once:true})}};
+  if(first.complete&&first.naturalWidth)show(first.src);
+  else if(first.complete)setTimeout(retry,1500);
+  else{first.addEventListener("load",()=>show(first.src),{once:true});first.addEventListener("error",()=>setTimeout(retry,2000),{once:true})}
   return art;
 }
 function startProgress(btn,msgs){let i=0;btn.classList.add("busy");btn.textContent=tr(msgs[0]);const t=setInterval(()=>{i=Math.min(i+1,msgs.length-1);btn.textContent=tr(msgs[i])},4500);return()=>{clearInterval(t);btn.classList.remove("busy")}}
@@ -1660,7 +1669,7 @@ $("form").addEventListener("submit", async (e) => {
   let dr=null;
   try {
     dr=draftUI($("draftArea"),String(f.meals||"").split(",").filter(x=>x.trim()).length,"main","The AI is writing your meals…");
-    const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal")dr.add(draftMealCard(ev.meal));else if(ev.type==="status")dr.stage(ev.stage)})).plan;
+    const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal"){dr.add(draftMealCard(ev.meal));prefetchPhoto(ev.meal)}else if(ev.type==="status")dr.stage(ev.stage)})).plan;
     if(!nextPlan||!Array.isArray(nextPlan.meals))throw new Error(tr("The AI service is unavailable right now."));
     dr.done();
     if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
