@@ -2,6 +2,7 @@
 // (complete meals, real portions, no repeats, allergies and dislikes) so a bad answer can be retried or flagged.
 import {INGREDIENTS,cleanItems} from './_ingredients.mjs';
 import {READY_BY} from './_ready.mjs';
+import {NAMES_VI_FR_ES} from './_names.mjs';
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
 const MIN_G={breakfast:200,lunch:350,dinner:350};
 const CJK=/[\u3400-\u9fff]/;
@@ -23,7 +24,7 @@ const ALLERGENS={
  peanut:{words:['peanut','peanuts','groundnut','groundnuts','satay','花生','đậu phộng','cacahuète','cacahuètes','arachide','arachides','cacahuete','cacahuetes','maní'],ids:[],skip:[]},
  tree_nut:{words:['nut','nuts','tree nut','tree nuts','almond','almonds','walnut','walnuts','cashew','cashews','pistachio','pistachios','hazelnut','hazelnuts','pecan','pecans','macadamia','堅果','杏仁','核桃','腰果','開心果','榛果','hạt điều','óc chó','hạnh nhân','hạt dẻ','noix','amande','amandes','noisette','noisettes','cajou','pistache','nuez','nueces','almendra','almendras','anacardo','anacardos','avellana','avellanas','pistacho','pistachos'],ids:[],skip:['noix de coco','coconut','nutmeg']},
  fish:{words:['fish','salmon','tuna','cod','tilapia','mackerel','sardine','sardines','anchovy','anchovies','fish sauce','魚','鮭','鮪','鯛','鯖','cá','nước mắm','poisson','saumon','thon','cabillaud','pescado','salmón','atún','bacalao'],ids:['salmon','fish_fillet'],skip:['cá nhân','cá tính','魷魚','章魚','鱿鱼']},
- shellfish:{words:['shellfish','shrimp','shrimps','prawn','prawns','crab','lobster','clam','clams','oyster','oysters','mussel','mussels','scallop','scallops','squid','octopus','蝦','蟹','貝','蛤','蚵','牡蠣','魷','章魚','tôm','cua','ghẹ','sò','hến','nghêu','hàu','mực','bạch tuộc','crevette','crevettes','crabe','homard','moule','moules','huître','huîtres','calmar','camarón','camarones','gamba','gambas','langostino','langostinos','cangrejo','mejillón','mejillones','almeja','almejas','ostra','ostras','calamar','calamares'],ids:['shrimp'],skip:[]},
+ shellfish:{words:['shellfish','shrimp','shrimps','prawn','prawns','crab','lobster','clam','clams','oyster','oysters','mussel','mussels','scallop','scallops','squid','octopus','蝦','蟹','貝','蛤','蚵','牡蠣','魷','章魚','tôm','cua','ghẹ','sò','hến','nghêu','hàu','mực','bạch tuộc','crevette','crevettes','crabe','homard','moule','moules','huître','huîtres','calmar','camarón','camarones','gamba','gambas','langostino','langostinos','cangrejo','mejillón','mejillones','almeja','almejas','ostra','ostras','calamar','calamares'],ids:['shrimp'],skip:['king oyster','oyster mushroom','oyster mushrooms','pleurote','pleurotes','杏鮑菇','秀珍菇','seta de ostra','setas de ostra','gírgola']},
  sesame:{words:['sesame','tahini','芝麻','麻油','麻醬','mè','vừng','sésame','sésamo','ajonjolí'],ids:[],skip:[]}
 };
 // Words people use for a whole group in the allergies box.
@@ -105,14 +106,19 @@ function dietHit(m,diet){
   if(diet==='vegan'){if(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'))return true;const t2=text.replace(/soy milk|sữa đậu nành|豆漿|豆奶|lait de soja|leche de soja|peanut butter/gi,' ');if(VEGAN_WORDS.some(re=>has(t2,re)))return true}
   return false;
 }
+// Vietnamese, French and Spanish names of each item, so a dislike written as "cerdo" or "thịt heo" also rules out pork.
+const ALT_NAMES=new Map();Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>ALT_NAMES.set(id,(ALT_NAMES.get(id)||'')+' '+n));
+const DISLIKE_GROUPS=[[/pork|豬|猪|cerdo|porc|\bheo\b|lợn/i,['pork_loin','pork_belly','ground_pork']],[/beef|牛肉|ternera|\bres\b|bœuf|boeuf|\bbò\b/i,['beef','ground_beef']],[/chicken|雞|鸡|pollo|poulet|\bgà\b/i,['chicken_breast','chicken_thigh','chicken_wings']],[/fish|魚|鱼|pescado|poisson|\bcá\b/i,['fish_fillet','salmon']],[/shrimp|蝦|虾|camar[oó]n|gamba|crevette|\btôm\b/i,['shrimp']]];
 // Which items the student can be offered as optional extras (allergies, diet and dislikes respected).
 export function makeAllow({allergies='',diet='',dislikes=''}={}){
   const keys=parseAllergies(allergies).keys,d=dietOf(diet),dis=terms(dislikes);
   const bad=new Set(keys.flatMap(k=>COMPILED[k].ids));
+  // A disliked meat in any language ("thịt heo", "cerdo", "豬肉") rules out every cut of it.
+  dis.forEach(w=>DISLIKE_GROUPS.forEach(([re,ids])=>{if(re.test(w))ids.forEach(id=>bad.add(id))}));
   return (type,id)=>{
-    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh).toLowerCase()+' ',wordRe(w)))}
+    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh+' '+(r.names||[]).join(' ')).toLowerCase()+' ',wordRe(w)))}
     const c=BY.get(id);if(!c||bad.has(id))return false;if(d&&MEAT_IDS.has(id))return false;if(d==='vegan'&&ANIMAL_IDS.has(id))return false;
-    return !dis.some(w=>has(' '+(c.en+' '+c.zh).toLowerCase()+' ',wordRe(w)));
+    return !dis.some(w=>has(' '+(c.en+' '+c.zh+' '+(ALT_NAMES.get(id)||'')).toLowerCase()+' ',wordRe(w)));
   };
 }
 const SLOTS=[['breakfast',/breakfast|早餐|早飯|早點|bữa sáng|^sáng$|petit[- ]?d[ée]jeuner|desayuno/i],['lunch',/lunch|午餐|午飯|中餐|bữa trưa|^trưa$|d[ée]jeuner|almuerzo|comida/i],['dinner',/dinner|supper|晚餐|晚飯|bữa tối|^tối$|d[îi]ner|cena/i]];
