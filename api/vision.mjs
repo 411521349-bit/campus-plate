@@ -21,7 +21,7 @@ export default {async fetch(request){
       model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions,
       input:[{role:'user',content:[{type:'input_text',text:'lang: '+lang},{type:'input_image',image_url:image,detail:'low'}]}],
       max_output_tokens:400})});
-    if(!upstream.ok){const err=await upstream.json().catch(()=>({}));return json({error:err?.error?.code==='insufficient_quota'?'The API account has no available quota or credits.':upstream.status===401?'The AI API key is invalid or has been revoked.':upstream.status===429?'The AI service has reached a usage limit.':'The AI service is unavailable right now.'},502)}
+    if(!upstream.ok){const err=await upstream.json().catch(()=>({}));return json({error:err?.error?.code==='insufficient_quota'?'The API account has no available quota or credits.':upstream.status===401?'The AI API key is invalid or has been revoked.':upstream.status===429?'Many people are using the AI right now. Please try again in a minute.':'The AI service is unavailable right now.'},502)}
     const body=await upstream.json();
     const output=(body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text;
     const data=JSON.parse((output||'').replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));

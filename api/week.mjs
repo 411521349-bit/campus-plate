@@ -1,5 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
-import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons} from './_ingredients.mjs';
+import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
@@ -87,35 +87,38 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
     // Replace only the meals the server check flagged. Each flagged meal gets its own small AI call, all at the same time,
     // so a repair takes about as long as writing one meal. Returns a new raw plan or null.
     let repWhy = [];
-    const repair = async (raw, meals, issues, ms) => {
-      if (ms < 7000) return null;
+    const cheapText = cheapPrices;
+    // Rewrite the flagged meals: each one gets its own small AI call, all at the same time, so this takes about as long as one meal.
+    // A meal flagged only for budget is asked to cost at most a target price by our shop prices. Returns [{p, meal, x}] (not yet accepted).
+    const repair = async (raw, meals, issues, ms, allow, WB) => {
+      if (ms < 7000) return [];
       const at = [];
       raw.days.forEach((d, di) => d.meals.forEach((m, mi) => at.push([di, mi])));
-      const list = issues.slice().sort((a, b) => (b.codes.includes('allergy') ? 1 : 0) - (a.codes.includes('allergy') ? 1 : 0)).slice(0, 6).filter(x => at[x.index]);
-      const others = meals.map(m => m.name).join(', ').slice(0, 900);
+      const rank = x => x.codes.includes('allergy') ? 3 : x.codes.some(c => c !== 'over_budget') ? 2 : 1;
+      const list = issues.slice().sort((a, b) => rank(b) - rank(a)).slice(0, 6).filter(x => at[x.index]);
+      const others = meals.map(m => m.name).join(', ').slice(0, 900), cheap = cheapText(allow);
       const fixOne = async x => {
-        const p = at[x.index], slot = raw.days[p[0]].meals[p[1]].meal;
-        const ask = `SERVER CHECK: this meal of the plan was rejected: ${describe(meals, [x])}. Write one new ${slot} for day ${p[0] + 1} that fixes the problem and follows every rule above, and does not repeat any other dish in the plan (${others}). This answer is NOT the whole plan: ignore the plan shape above and return only JSON {"fix":{"meal":"${slot}","name":"...","description":"...","how":"...","prep_minutes":15,"items":[...]}} with that one meal.`;
+        const p = at[x.index], slot = raw.days[p[0]].meals[p[1]].meal, real = x.codes.filter(c => c !== 'over_budget');
+        const target = x.over ? Math.max(35, Math.round(x.cost - x.over)) : 0;
+        const money = x.over ? ` By our shop prices this meal costs about NT$${x.cost} and day ${p[0] + 1} is NT$${Math.round(x.over)} over the daily budget of NT$${WB}, so the new meal must cost at most NT$${target}. Our prices: ${cheap}. Use about 100-150 g of a cheap protein and cheap vegetables${raw.days[p[0]].meals[p[1]].buy ? ', or cheaper ready-made items from the list' : ''}.` : '';
+        const why = real.length ? `this meal of the plan was rejected: ${describe(meals, [{ ...x, codes: real }])}.` : `this meal of the plan is too expensive.`;
+        const ask = `SERVER CHECK: ${why}${money} Write one new ${slot} for day ${p[0] + 1} that fixes the problem, is still filling, follows every rule above, and does not repeat any other dish in the plan (${others}). This answer is NOT the whole plan: ignore the plan shape above and return only JSON {"fix":{"meal":"${slot}","name":"...","description":"...","how":"...","prep_minutes":15,"items":[...]}} with that one meal.`;
         const res = await globalThis.fetch('https://api.openai.com/v1/responses', {
           method: 'POST', headers: { Authorization: 'Bearer ' + apiKey, 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(ms),
           body: JSON.stringify({ model: process.env.OPENAI_MODEL || 'gpt-4.1-mini', instructions: instructions + '\n' + ask, input: JSON.stringify(input), max_output_tokens: 1800 })
         });
-        if (!res.ok) throw new Error('http ' + res.status);
+        if (!res.ok) { if ((res.status === 429 || res.status >= 500) && !x.again && Date.now() - t0 < 40000) { await new Promise(r => setTimeout(r, 1200 + Math.random() * 1200)); return fixOne({ ...x, again: true }); } throw new Error('http ' + res.status); }
         const body = await res.json();
         const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
         const a = text.indexOf('{'), z = text.lastIndexOf('}'), o = JSON.parse(a >= 0 && z > a ? text.slice(a, z + 1) : text);
         const fromDays = Array.isArray(o?.days) ? (o.days.flatMap(d => Array.isArray(d?.meals) ? d.meals : []).find(m => normSlot(m?.meal) === normSlot(slot)) || null) : null;
         const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (Array.isArray(o.meals) ? o.meals[0] : null) || fromDays || (o.name ? o : null));
         if (!fx || !fx.name) return null;
-        const { day, ...meal } = fx; fixBuy(meal); return { p, meal: { ...meal, meal: slot } };
+        const { day, ...meal } = fx; fixBuy(meal); return { p, meal: { ...meal, meal: slot }, x };
       };
       const settled = await Promise.allSettled(list.map(fixOne));
       repWhy = settled.map(r => r.status === 'fulfilled' ? (r.value ? 'ok' : 'empty') : String(r.reason?.message || r.reason?.name || 'error').slice(0, 24));
-      const got = settled.map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
-      if (!got.length) return null;
-      const next = JSON.parse(JSON.stringify(raw));
-      got.forEach(({ p, meal }) => { next.days[p[0]].meals[p[1]] = meal; });
-      return next;
+      return settled.map(r => r.status === 'fulfilled' ? r.value : null).filter(Boolean);
     };
     // One AI call. onDay(day, i) gets each day as soon as it is written (streaming). Errors that a second try cannot fix are marked fatal.
     const callAI = async (instr, inp, maxTok, ms, onDay) => {
@@ -131,8 +134,9 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
       if (!upstream.ok) {
         const err = await upstream.json().catch(() => ({}));
         const e = new Error('upstream'); e.status = 502; e.fatal = true;
-        e.msg = err?.error?.code === 'insufficient_quota' ? 'The API account has no available quota or credits.' : upstream.status === 401 ? 'The AI API key is invalid or has been revoked.' : upstream.status === 429 ? 'The AI service has reached a usage limit.' : upstream.status === 403 ? 'The AI account cannot access this service or model.' : 'The AI service is unavailable right now.';
-        if (upstream.status >= 500) e.fatal = false;
+        e.msg = err?.error?.code === 'insufficient_quota' ? 'The API account has no available quota or credits.' : upstream.status === 401 ? 'The AI API key is invalid or has been revoked.' : upstream.status === 429 ? 'Many people are using the AI right now. Please try again in a minute.' : upstream.status === 403 ? 'The AI account cannot access this service or model.' : 'The AI service is unavailable right now.';
+        // Busy (rate limit without a quota problem) or a server hiccup: the caller waits a moment and tries once more.
+        if (upstream.status >= 500 || (upstream.status === 429 && err?.error?.code !== 'insufficient_quota')) { e.fatal = false; e.busy = true; }
         throw e;
       }
       try {
@@ -156,13 +160,23 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           const n = b - a + 1, instr = instructions + partRule(a, b, input.days, k, sched), inp = { ...input, days: n, first_day: a, total_days: input.days }, tok = Math.min(7500, 1300 * n + 900);
           const once = async (ms, stream) => { const p = await callAI(instr, inp, tok, ms, stream && sendDay ? (d, i) => { if (i < n) sendDay(d, a - 1 + i); } : null); if (p.days.length < n) { const e = new Error('short'); e.msg = timeoutMsg; throw e; } p.days = p.days.slice(0, n); return p; };
           try { return await once(38000, true); }
-          catch (e) { if (e.fatal || Date.now() - t0 > 34000) throw e; return await once(Math.max(8000, 52000 - (Date.now() - t0)), false); }
+          catch (e) {
+            // Up to two more tries when the AI is busy (waiting a little longer each time), one when the answer was broken.
+            let err = e;
+            for (let tryNo = 1; tryNo <= (e.busy ? 2 : 1); tryNo++) {
+              if (err.fatal || Date.now() - t0 > 34000) throw err;
+              if (err.busy) await new Promise(r => setTimeout(r, tryNo * 1800 + k * 500 + Math.random() * 1500));
+              try { return await once(Math.max(8000, 52000 - (Date.now() - t0)), false); } catch (e2) { err = e2; }
+            }
+            throw err;
+          }
         }));
         const tips = [...new Set(got.flatMap(p => Array.isArray(p.tips) ? p.tips : []).map(String))].slice(0, 3);
         plan = { intro: got[0].intro || '', days: got.flatMap(p => p.days), shopping: got.flatMap(p => Array.isArray(p.shopping) ? p.shopping : []), budget_note: got[0].budget_note || '', tips };
         plan.days.forEach((d, i) => { d.label = 'Day ' + (i + 1); });
       } else {
-        plan = await callAI(instructions, input, input.mode === 'fridge' ? 3000 : 7500, 57000, sendDay);
+        try { plan = await callAI(instructions, input, input.mode === 'fridge' ? 3000 : 7500, 50000, sendDay); }
+        catch (e) { if (!e.busy || Date.now() - t0 > 25000) throw e; await new Promise(r => setTimeout(r, 2000)); plan = await callAI(instructions, input, input.mode === 'fridge' ? 3000 : 7500, Math.max(10000, 55000 - (Date.now() - t0)), null); }
       }
       send && send({ type: 'status', stage: 'checking' });
       try {
@@ -179,22 +193,27 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         let out = enrichWeek(plan, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet });
         // Days over the daily budget (server prices): the most expensive meal of the day goes to the repair pass.
         const WB = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, firstN = v => { const n = String(v || '').match(/\d+/); return n ? Number(n[0]) : 0; };
-        const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); const dt = costs.reduce((a, b) => a + b, 0); if (dt > WB * 1.05 && WB >= costs.length * 40 && dt <= WB * 2) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j); if (e) e.codes.push('over_budget'); else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [] }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
+        const withBudget = (o, iss) => { if (!WB) return iss; let idx = 0; const res = iss.map(x => ({ ...x, codes: [...x.codes] })); o.days.forEach(d => { const costs = d.meals.map(m => firstN(m.approx_cost_twd)); const dt = costs.reduce((a, b) => a + b, 0); if (dt > WB * 1.05 && WB >= costs.length * 40 && dt <= WB * 2) { const j = idx + costs.indexOf(Math.max(...costs)), e = res.find(x => x.index === j), extra = { over: dt - WB, cost: Math.max(...costs) }; if (e) { e.codes.push('over_budget'); Object.assign(e, extra); } else res.push({ index: j, codes: ['over_budget'], allergy: [], dislike: [], ...extra }); } idx += d.meals.length; }); return res.sort((a, b) => a.index - b.index); };
         let meals = out.days.flatMap(d => d.meals), issues = withBudget(out, checkMeals(meals, chk)), retried = false, rep = '';
         const tGen = Date.now() - t0;
-        // Repair pass: ask the AI again for only the flagged meals, if there is time left.
-        // Over-budget days alone rarely get cheaper in a repair, so the repair runs only for real problems (missing parts, repeats, allergies, tools).
-        if (issues.some(x => x.codes.some(c => c !== 'over_budget')) && Date.now() - t0 < 44000) {
-          send && send({ type: 'status', stage: 'retrying' });
+        // Repair pass: ask the AI again for only the flagged meals (real problems first, then the most expensive meal of each day over budget), if there is time left.
+        // Each new meal is kept only if it fixes something: fewer real problems, or the same problems and a cheaper day.
+        if (issues.length && Date.now() - t0 < 44000) {
+          send && send({ type: 'status', stage: issues.some(x => x.codes.some(c => c !== 'over_budget')) ? 'retrying' : 'budget' });
           try {
-            // Only the meals with real problems are rewritten (fewer meals = a fast repair); budget is judged after.
             const real = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
-            const fixed = await repair(raw, meals, real(issues), Math.min(20000, 55000 - (Date.now() - t0)));
-            rep = fixed ? 'worse' : 'none';
-            if (fixed) {
-              const out2 = enrichWeek(fixed, { region, minPortions: strict, have, lang: input.lang, budget: Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
-              if (score(real(issues2)) < score(real(issues))) { out = out2; meals = meals2; issues = issues2; retried = true; rep = 'ok'; }
+            const fixes = await repair(raw, meals, issues, Math.min(20000, 55000 - (Date.now() - t0)), allow, WB);
+            rep = fixes.length ? 'worse' : 'none';
+            const opts = { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet };
+            const dayCost = (o, di) => o.days[di].meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0);
+            let next = JSON.parse(JSON.stringify(raw)), kept = 0;
+            for (const f of fixes) {
+              const cand = JSON.parse(JSON.stringify(next)); cand.days[f.p[0]].meals[f.p[1]] = f.meal;
+              const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), opts), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
+              const a1 = score(real(issues)), a2 = score(real(issues2));
+              if (a2 < a1 || (a2 <= a1 && dayCost(out2, f.p[0]) < dayCost(out, f.p[0]) - 3)) { next = cand; out = out2; meals = meals2; issues = issues2; kept++; }
             }
+            if (kept) { retried = true; rep = 'ok ' + kept + '/' + fixes.length; }
           } catch (e) { rep = 'error:' + String(e?.name || e).slice(0, 30); }
         }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);

@@ -131,6 +131,8 @@ function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
 const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
 // Still over budget after the bought sides went: fruit or drink added to a filling bought meal goes next.
 // The meal stays a full meal; the fruit can come back as an optional extra. Returns the names taken out.
+// Cheap catalog items with their shop price per 100 g, so a budget retry can aim at real numbers.
+export function cheapPrices(allow=()=>true){return INGREDIENTS.filter(c=>['eggs','firm_tofu','ground_pork','chicken_breast','chicken_thigh','fish_fillet','cabbage','carrot','bok_choy','tomato','onion','daikon','enoki','white_rice','noodles_thin','sweet_potato','bread','oats'].includes(c.id)&&allow('item',c.id)).map(c=>`${c.id} NT$${Math.max(1,Math.round(c.unit_price/10))}/100g`).join(', ')}
 export function trimAddons(meals,overBy){
   let left=overBy;const gone=[];
   for(const m of meals){
