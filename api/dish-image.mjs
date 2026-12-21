@@ -26,7 +26,7 @@ export default {
           { model: 'gpt-image-1', size: '1024x1024', quality: 'low', output_format: 'jpeg', output_compression: 70 },
           { model: 'dall-e-3', size: '1024x1024', quality: 'standard', response_format: 'b64_json' }
         ];
-    let lastError = 'Image service unavailable.';
+    let lastError = 'Image service unavailable.'; const errs = [];
     for (const opts of attempts) {
       try {
         const upstream = await globalThis.fetch('https://api.openai.com/v1/images/generations', {
@@ -36,7 +36,7 @@ export default {
           body: JSON.stringify({ prompt, n: 1, ...opts })
         });
         const data = await upstream.json().catch(() => ({}));
-        if (!upstream.ok) { lastError = (opts.model + ': ' + (data?.error?.code || upstream.status)).slice(0, 120); continue; }
+        if (!upstream.ok) { errs.push((opts.model + ': ' + upstream.status + ' ' + (data?.error?.code || '') + ' ' + String(data?.error?.message || '').slice(0, 90)).trim()); lastError = errs.join(' | ').slice(0, 400); continue; }
         const b64 = data?.data?.[0]?.b64_json;
         if (!b64) { lastError = opts.model + ': no image'; continue; }
         return new Response(Buffer.from(b64, 'base64'), { status: 200, headers: {
