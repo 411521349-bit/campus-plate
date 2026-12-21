@@ -26,7 +26,7 @@ export function weekSchedule(input, allow) {
   // An item without protein (a plain rice ball, cold noodles) comes with a tea egg, a peeled egg or soy milk, so the meal passes the check.
   const egg = ['r_tea_egg', 'r_peeled_egg'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
   const rname = id => { const r = READY_BY.get(id); return r.en + ' (' + id + ')' + (!r.kinds.includes('protein') && side ? ' plus ' + side : ''); }, rok = l => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(rname);
-  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings']);
+  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri', 'r_veg_bagel']), rm = rok(['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings', 'r_veg_pasta']);
   // Half cook, half buy: one meal a day is bought (lunch when asked, as students are on campus then), the others are cooked.
   const mix = input.meal_source === 'mix', mixSlot = want('lunch') ? 'lunch' : want('breakfast') ? 'breakfast' : 'dinner', bought = k => buyAll || (mix && k === mixSlot);
   const day = d => { const i = d - 1, bits = [];
@@ -35,7 +35,7 @@ export function weekSchedule(input, allow) {
       else if (bst.length) bits.push('breakfast cooked with ' + bst[(i + off) % bst.length][1] + (bpr.length ? ' and ' + bpr[(i + Math.floor(i / Math.max(1, bst.length)) + off) % bpr.length][1] : ''));
     }
     ['lunch', 'dinner'].forEach((k, h) => { if (!want(k)) return; const slot = i * 2 + h + off;
-      if (bought(k)) { bits.push(rm.length >= 3 ? k + ' buy ' + rm[slot % rm.length] : k + ' bought ready-made'); return; }
+      if (bought(k)) { bits.push(rm.length >= 2 ? k + ' buy ' + rm[(slot + (rm.length % 2 ? 0 : i)) % rm.length] : k + ' bought ready-made'); return; }
       if (!fams.length) return; const f = fams[slot % fams.length], v = f[Math.floor(slot / fams.length) % f.length];
       bits.push(k + ' cooked, main protein ' + v[1] + (styles.length ? ', ' + styles[(slot % fams.length + Math.floor(slot / fams.length)) % styles.length] : '')); });
     return bits.length ? 'Day ' + d + ': ' + bits.join(', ') + '.' : ''; };
