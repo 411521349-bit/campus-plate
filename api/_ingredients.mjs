@@ -203,6 +203,20 @@ function shoppingFrom(itemLists,f,have=new Map()){
 // thin / egg noodles, white / brown rice), use the one they have, so the shopping list does not ask them to buy it again.
 const PANTRY_FAMILY=[['eggs','eggs_premium'],['noodles_thin','noodles_egg'],['firm_tofu','tofu'],['white_rice','brown_rice'],['chicken_thigh','chicken_breast'],['cooking_oil','olive_oil']];
 export function alignPantry(meals,pantry,allow){if(!pantry||!pantry.size)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;m.items.forEach(it=>{if(!it?.id||pantry.has(it.id))return;const fam=PANTRY_FAMILY.find(f=>f.includes(it.id));const own=fam&&fam.find(id=>id!==it.id&&pantry.has(id)&&(!allow||allow('item',id)));if(own){it.id=own;n++}})});return n}
+// Last resort for a meal that still has no protein, vegetable or staple after the AI repair: add a plain one
+// (tofu or eggs, blanched greens, rice) and say so in the meal name. Returns true if something was added.
+const TOPUP_NAMES={firm_tofu:['tofu','板豆腐','đậu phụ','tofu ferme','tofu firme'],eggs:['eggs','雞蛋','trứng','œufs','huevos'],soy_milk:['soy milk','豆漿','sữa đậu nành','lait de soja','leche de soja'],chicken_breast:['chicken breast','雞胸肉','ức gà','blanc de poulet','pechuga de pollo'],bok_choy:['blanched bok choy','燙青江菜','cải thìa luộc','pak-choï blanchi','bok choy escaldado'],cabbage:['cabbage','高麗菜','bắp cải','chou','repollo'],spinach:['spinach','燙菠菜','rau chân vịt','épinards','espinacas'],white_rice:['rice','白飯','cơm trắng','riz','arroz'],sweet_potato:['sweet potato','地瓜','khoai lang','patate douce','batata']};
+const TOPUP={no_protein:{breakfast:[['eggs',55],['soy_milk',250],['firm_tofu',100]],main:[['firm_tofu',150],['eggs',110],['chicken_breast',120]]},no_vegetables:{main:[['bok_choy',120],['cabbage',120],['spinach',120]]},no_staple:{main:[['white_rice',80],['sweet_potato',150]]}};
+const langIdx=l=>/中文|zh/i.test(l)?1:/Tiếng Việt|^vi/i.test(l)?2:/Fran|^fr/i.test(l)?3:/Espa|^es/i.test(l)?4:0;
+export function topUp(meal,codes,allow,lang='English'){
+  if(!meal||!Array.isArray(meal.items)||(Array.isArray(meal.buy)&&meal.buy.length))return false;
+  const slot=String(meal.meal||'').toLowerCase(),li=langIdx(String(lang||'')),add=[];
+  for(const c of ['no_protein','no_vegetables','no_staple']){if(!codes.includes(c))continue;const t=TOPUP[c],list=(slot==='breakfast'&&t.breakfast)||t.main;const pick=list.find(([id])=>(!allow||allow('item',id))&&!meal.items.some(i=>i?.id===id));if(pick)add.push(pick)}
+  if(!add.length)return false;
+  add.forEach(([id,g])=>{meal.items.push({id,g});if(Array.isArray(meal.ingredients))meal.ingredients.push(g+(id==='soy_milk'?' ml ':' g ')+TOPUP_NAMES[id][li])});
+  meal.name=String(meal.name||'')+' + '+add.map(([id])=>TOPUP_NAMES[id][li]).join(' + ');
+  return true;
+}
 // Small leftovers of fresh vegetables and fruit go into the meals that already use them (up to 1.5 times the portion, at most 100 g more),
 // so a pack bought is used up instead of left to spoil. Returns what was added.
 function absorb(meals,f,have,extraItems=[]){

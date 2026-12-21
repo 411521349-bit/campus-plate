@@ -1,5 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
-import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry} from './_ingredients.mjs';
+import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
@@ -200,6 +200,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const tGen = Date.now() - t0;
         // Repair pass: ask the AI again for only the flagged meals (real problems first, then the most expensive meal of each day over budget), if there is time left.
         // Each new meal is kept only if it fixes something: fewer real problems, or the same problems and a cheaper day.
+        let cur = raw;
         if (issues.length && Date.now() - t0 < 44000) {
           send && send({ type: 'status', stage: issues.some(x => x.codes.some(c => c !== 'over_budget')) ? 'retrying' : 'budget' });
           try {
@@ -215,9 +216,22 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
               const a1 = score(real(issues)), a2 = score(real(issues2));
               if (a2 < a1 || (a2 <= a1 && dayCost(out2, f.p[0]) < dayCost(out, f.p[0]) - 3)) { next = cand; out = out2; meals = meals2; issues = issues2; kept++; }
             }
+            cur = next;
             if (kept) { retried = true; rep = 'ok ' + kept + '/' + fixes.length; }
           } catch (e) { rep = 'error:' + String(e?.name || e).slice(0, 30); }
         }
+        // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
+        try {
+          const GAP = new Set(['no_protein', 'no_vegetables', 'no_staple']), realOf = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
+          const gaps = realOf(issues).filter(x => x.codes.every(c => GAP.has(c)));
+          if (gaps.length) {
+            const cand = JSON.parse(JSON.stringify(cur)), at = cand.days.flatMap(d => d.meals);
+            if (gaps.filter(x => topUp(at[x.index], x.codes, allow, input.lang)).length) {
+              const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
+              if (score(realOf(issues2)) < score(realOf(issues))) { cur = cand; out = out2; meals = meals2; issues = issues2; rep = (rep ? rep + ' ' : '') + 'topup'; }
+            }
+          }
+        } catch { }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
         markMeals(meals, issues); out.checked = { retried, flagged: issues.length, ms: { gen: tGen, total: Date.now() - t0 }, ...(rep ? { repair: rep + (repWhy.length ? ' ' + repWhy.join(',') : '') } : {}) };
         if (WB) { const over = out.days.some(d => d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0) > WB * 1.05); ['budget_note', 'intro'].forEach(k => { out[k] = scrubBudget(out[k], over, [WB]); }); }

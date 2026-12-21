@@ -1,4 +1,4 @@
-import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry} from './_ingredients.mjs';
+import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
 import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson,firstJSON} from './_stream.mjs';
 export const maxDuration = 60;
@@ -58,6 +58,9 @@ export default {async fetch(request){
       const fixes=(await Promise.allSettled(issues.slice().sort((a,b)=>(b.codes.includes('allergy')?2:b.codes.some(c=>c!=='over_budget')?1:0)-(a.codes.includes('allergy')?2:a.codes.some(c=>c!=='over_budget')?1:0)).slice(0,4).map(fixOne))).map(r=>r.status==='fulfilled'?r.value:null).filter(Boolean);
       for(const f of fixes){const cand={...plan,meals:plan.meals.slice()};cand.meals[f.i]=f.meal;const i1=allIssues(plan),t1b=dayTotal,i2=allIssues(cand),t2=dayTotal;const a1=score(real(i1)),a2=score(real(i2));if(a2<a1||(a2<=a1&&t2<t1b-3)){plan=cand;issues=i2;retried=true}else{issues=i1}}
     }catch{}}
+    // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
+    try{const GAP=new Set(['no_protein','no_vegetables','no_staple']),realOf=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),gaps=realOf(issues).filter(x=>x.codes.every(c=>GAP.has(c)));
+      if(gaps.length){const cand=JSON.parse(JSON.stringify(plan));if(gaps.filter(x=>topUp(cand.meals[x.index],x.codes,allowEarly,input.lang)).length){const i2=allIssues(cand);if(score(realOf(i2))<score(realOf(issues))){plan=cand;issues=i2;retried=true}}}}catch{}
     const allow=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});plan.meals.forEach(m=>dropUnsafeBuys(m,allow));
     // Over budget with bought meals: drop small bought sides first (they can come back as optional extras).
     if(B){try{const c=enrichPlan(JSON.parse(JSON.stringify(plan)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const t=c.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0);if(t>B*1.05){const s=trimSides(plan.meals,t-B);if(t-s>B*1.05){const gone=trimAddons(plan.meals,t-s-B);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}}}catch{}}
