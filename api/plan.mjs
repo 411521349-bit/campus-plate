@@ -39,12 +39,13 @@ export default {async fetch(request){
     if(!r.ok)throw upErr(r.status,await r.json().catch(()=>({})));const body=await r.json();return JSON.parse(firstJSON((body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text||''))};
   // One more try for a busy or broken answer, if there is time.
   const twice=async(f,limit)=>{try{return await f()}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>limit)throw e;if(e.busy)await nap(1000+Math.random()*1000);return await f()}};
+  const split={};
   const askSplit=async(emit,B,send)=>{
     const slots=wanted();
     const menuAsk=`\nTHIS CALL: first choose the day's menu only. Return only JSON {"intro":"...","budget_note":"...","menu":[{"meal":"breakfast|lunch|dinner","name":"...","description":"one short sentence","bought":false}]} with exactly one entry for each requested meal (${slots.join(', ')}), in that order. "bought" is true only for a bought ready-made meal. The full recipes are written next, one call per meal, so choose dishes that together follow every rule above (variety, budget, allergies, appliances, time).`;
     const m=await twice(()=>callJSON(instructions+menuAsk,Math.min(16000,50000-(Date.now()-t0)),900),14000);
     const menu=(Array.isArray(m?.menu)?m.menu:[]).filter(x=>x&&x.name).map(x=>({...x,meal:normSlot(x.meal),name:String(x.name).slice(0,140),description:String(x.description||'').slice(0,300)}));
-    const day=slots.map(s=>menu.find(x=>x.meal===s));if(day.some(x=>!x))throw Error('menu');
+    split.menu=Date.now()-t0;const day=slots.map(s=>menu.find(x=>x.meal===s));if(day.some(x=>!x))throw Error('menu '+JSON.stringify(menu.map(x=>x.meal)));
     if(emit){day.forEach((x,i)=>emit(x,i));send&&send({type:'status',stage:'recipes'})}
     const list=day.map(x=>x.meal+': '+x.name+(x.bought?' (bought ready-made)':'')).join('; '),w={breakfast:2,lunch:3,dinner:3},tw=day.reduce((a,x)=>a+w[x.meal],0);
     const meals=await Promise.all(day.map(x=>twice(async()=>{
@@ -61,8 +62,8 @@ export default {async fetch(request){
       // The same bought main item twice in one day (an egg crepe for breakfast and again for dinner) counts as a repeat.
       const mains=new Map();p.meals.forEach((m,i)=>{const b=Array.isArray(m?.buy)?m.buy.map(x=>x?.id).filter(Boolean):[];if(!b.length)return;const k=b.slice().sort((x,y)=>(READY_BY.get(y)?.fill||0)-(READY_BY.get(x)?.fill||0))[0];if(mains.has(k)){const o=out.find(x=>x.index===i);if(o){if(!o.codes.includes('repeat'))o.codes.push('repeat')}else out.push({index:i,codes:['repeat'],allergy:[],dislike:[]})}else mains.set(k,i)});out.sort((a,b)=>a.index-b.index);if(!B)return out;try{const c=enrichPlan(JSON.parse(JSON.stringify(p)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const costs=c.meals.map(m=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return n?Number(n[0]):0});dayTotal=costs.reduce((a,b)=>a+b,0);if(dayTotal>B*1.05&&B>=costs.length*40&&dayTotal<=B*2){const i=costs.indexOf(Math.max(...costs)),o=out.find(x=>x.index===i),extra={over:dayTotal-B,cost:costs[i]};if(o){o.codes.push('over_budget');Object.assign(o,extra)}else out.push({index:i,codes:['over_budget'],allergy:[],dislike:[],...extra})}}catch{}return out};
     // An answer that is not valid JSON (rare) gets one more try without streaming.
-    let plan,shown=false,mode='one';
-    if(!input.replace_meal&&wanted().length>=2){try{plan=await askSplit(emit&&((m,i)=>{shown=true;emit(m,i)}),B,send);mode='split'}catch(e){if(e.msg&&!e.busy)throw e;plan=null}}
+    let plan,shown=false,mode='one',why='';
+    if(!input.replace_meal&&wanted().length>=2){try{plan=await askSplit(emit&&((m,i)=>{shown=true;emit(m,i)}),B,send);mode='split'}catch(e){if(e.msg&&!e.busy)throw e;why=String(e.msg||e.name+': '+e.message).slice(0,80)+' @'+Math.round((Date.now()-t0)/1000)+'s';plan=null}}
     const tg=Date.now()-t0;
     if(!plan){const em=shown?null:emit;try{plan=await ask(instructions,Math.min(45000,56000-tg),em)}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>30000)throw e;if(e.busy)await nap(1500+Math.random()*1500);plan=await ask(instructions,Math.min(25000,55000-(Date.now()-t0)),null)}}
     const genMs=Date.now()-t0;
@@ -96,7 +97,7 @@ export default {async fetch(request){
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input),allow,pantry:pantrySet});
     // The server's own verdict on the budget (the AI is told not to claim it).
     if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05};const raw=Number(String(input.budget||'').replace(/[^0-9.]/g,''))||0,n=String(input.meals||'').split(',').filter(x=>x.trim()).length||3;['budget_note','intro'].forEach(k=>{plan[k]=scrubBudget(plan[k],plan.budget_check.over,[B,raw,Math.round(B/n)])})}
-    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{gen:genMs,total:Date.now()-t0},mode};
+    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{...split,gen:genMs,total:Date.now()-t0},mode,...(why?{why}:{})};
     return {type:'plan',plan};
   };
   if(wantStream)return ndjson(run);
