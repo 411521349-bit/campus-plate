@@ -45,3 +45,6 @@ export function ndjson(run){
   }});
   return new Response(body,{status:200,headers:{'content-type':'application/x-ndjson; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 }
+
+// The first complete JSON object in a text (an answer may carry two objects or words after the JSON).
+export function firstJSON(t) { const a = t.indexOf('{'); if (a < 0) return t; let d = 0, str = false, esc = false; for (let i = a; i < t.length; i++) { const c = t[i]; if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; } if (c === '"') str = true; else if (c === '{') d++; else if (c === '}' && --d === 0) return t.slice(a, i + 1); } return t.slice(a); }

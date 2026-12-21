@@ -1,7 +1,7 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
 import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
-import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
+import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
 import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY} from './_ready.mjs';
 export const maxDuration = 60;
@@ -21,7 +21,7 @@ export function weekSchedule(input, allow) {
   const meals = String(input.meals || '').toLowerCase(), want = k => !meals.trim() || meals.includes(k), buyAll = input.meal_source === 'buy';
   // A cooking style per slot, so a protein that comes back is cooked another way (mapo tofu, then braised tofu, then tofu soup).
   const ap = String(input.appliances || ''), stove = /stove|induction|gas|hot ?plate|pan|wok|爐|電磁|瓦斯|bếp|plaque|cuisinière|estufa|hornilla|placa/i.test(ap);
-  const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'in a sauce such as three-cup or sweet and sour'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
+  const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'three-cup style', 'sweet and sour', 'with black pepper sauce'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
   // Everything bought: the main ready-made item per meal rotates too, so the week is not the same egg crepe every morning.
   // An item without protein (a plain rice ball, cold noodles) comes with a tea egg, a peeled egg or soy milk, so the meal passes the check.
   const egg = ['r_tea_egg', 'r_peeled_egg'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
@@ -110,7 +110,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         if (!res.ok) { if ((res.status === 429 || res.status >= 500) && !x.again && Date.now() - t0 < 40000) { await new Promise(r => setTimeout(r, 1200 + Math.random() * 1200)); return fixOne({ ...x, again: true }); } throw new Error('http ' + res.status); }
         const body = await res.json();
         const text = (body.output || []).flatMap(y => y.content || []).find(y => y.type === 'output_text')?.text || '';
-        const a = text.indexOf('{'), z = text.lastIndexOf('}'), o = JSON.parse(a >= 0 && z > a ? text.slice(a, z + 1) : text);
+        const o = JSON.parse(firstJSON(text));
         const fromDays = Array.isArray(o?.days) ? (o.days.flatMap(d => Array.isArray(d?.meals) ? d.meals : []).find(m => normSlot(m?.meal) === normSlot(slot)) || null) : null;
         const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (Array.isArray(o.meals) ? o.meals[0] : null) || fromDays || (o.name ? o : null));
         if (!fx || !fx.name) return null;
@@ -143,7 +143,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         let output;
         if (onDay) { let n = 0; output = await readOpenAIStream(upstream, (t, d) => { if (!d.includes('}')) return; const it = finishedItems(t, 'days'); while (n < it.length) { onDay(it[n], n); n++; } }); }
         else { const body = await upstream.json(); output = (body.output || []).flatMap(x => x.content || []).find(x => x.type === 'output_text')?.text; }
-        const plan = JSON.parse((output || '').replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, ''));
+        const plan = JSON.parse(firstJSON(output || ''));
         if (!Array.isArray(plan.days) || !plan.days.length || !plan.days.every(d => Array.isArray(d?.meals))) throw Error('Invalid response');
         return plan;
       } catch { const e = new Error('parse'); e.msg = timeoutMsg; throw e; }

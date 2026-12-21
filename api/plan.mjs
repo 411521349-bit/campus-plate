@@ -1,6 +1,6 @@
 import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices} from './_ingredients.mjs';
 import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget} from './_check.mjs';
-import {readOpenAIStream,finishedItems,ndjson} from './_stream.mjs';
+import {readOpenAIStream,finishedItems,ndjson,firstJSON} from './_stream.mjs';
 export const maxDuration = 60;
 import {MEAL_RULES} from './_quality.mjs';
 import {readyRules,cleanBuy,fixBuy,dropUnsafeBuys,trimSides,withoutNames} from './_ready.mjs';
@@ -29,7 +29,7 @@ export default {async fetch(request){
     let output;
     if(emit){let n=0;output=await readOpenAIStream(upstream,(t,d)=>{if(!d.includes('}'))return;const it=finishedItems(t,'meals');while(n<it.length){emit(it[n],n);n++}})}
     else{const body=await upstream.json();output=(body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text}
-    const plan=JSON.parse((output||'').replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));if(!Array.isArray(plan.meals)||!Array.isArray(plan.shopping))throw Error('Invalid response');plan.meals.forEach(m=>{if(m&&typeof m==='object'){m.meal=normSlot(m.meal);fixBuy(m)}});return plan};
+    const plan=JSON.parse(firstJSON(output||''));if(!Array.isArray(plan.meals)||!Array.isArray(plan.shopping))throw Error('Invalid response');plan.meals.forEach(m=>{if(m&&typeof m==='object'){m.meal=normSlot(m.meal);fixBuy(m)}});return plan};
   const run=async send=>{
     const emit=send?(m,i)=>send({type:'meal',index:i,meal:{meal:String(m?.meal||''),name:String(m?.name||''),description:String(m?.description||''),prep_minutes:m?.prep_minutes}}):null;
     // Budget check with the server's own prices: if the day costs more than the budget (+5%), the most expensive meal is flagged for the retry.
