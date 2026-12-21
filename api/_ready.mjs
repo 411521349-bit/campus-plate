@@ -68,7 +68,9 @@ export function trimSides(meals,overBy){
   for(const m of meals){
     if(left<=0)break;if(!m||!Array.isArray(m.buy)||m.buy.length<2)continue;
     const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;let f=m.buy.reduce((a,b)=>a+fillOf(b),0);
-    const sides=m.buy.filter(b=>READY_BY.has(b?.id)&&READY_BY.get(b.id).fill<=0.5).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
+    const main=m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill||READY_BY.get(b.id).price-READY_BY.get(a.id).price)[0];
+    // Every item except the main one (a corn cob or a tea egg next to a chicken rice) can go, as long as the meal stays filling.
+    const sides=m.buy.filter(b=>b!==main&&READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
     // A side that is the meal's only protein (tea egg next to a plain rice ball) stays.
     const protOf=b=>(READY_BY.get(b.id)?.kinds||[]).includes('protein'),addonProt=(Array.isArray(m.items)?m.items:[]).some(i=>['soy_milk','milk','greek_yogurt'].includes(i?.id));
     for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;if(protOf(b)&&!addonProt&&!m.buy.some(o=>o!==b&&!bad.includes(o)&&protOf(o)))continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
@@ -76,6 +78,10 @@ export function trimSides(meals,overBy){
   }
   return saved;
 }
+// The cheapest ready-made items the student may eat, with their shop price, for budget repairs.
+export function cheapReady(allow=()=>true){const all=[...READY_BY.values()].filter(r=>allow('ready',r.id)).sort((a,b)=>a.price-b.price),f=r=>`${r.id} (${r.en}${r.fill>=1?'':', a side'}) NT$${r.price}`;return [...all.filter(r=>r.fill>=1).slice(0,6),...all.filter(r=>r.fill<1).slice(0,2)].map(f).join(', ')}
+// A bought meal cannot cost less than its cheapest filling choice; budget targets below that are not asked for.
+export function readyFloor(slot,allow=()=>true){const ok=[...READY_BY.values()].filter(r=>allow('ready',r.id)&&r.fill>=(String(slot).toLowerCase()==='breakfast'?1:1.5));return ok.length?Math.min(...ok.map(r=>r.price)):60}
 // Drops sentences that name any of these items (used when an item is taken out of a meal).
 export function withoutNames(text,names){if(typeof text!=='string')return text;const low=names.map(x=>String(x).toLowerCase()).filter(x=>x.length>=2);return text.split(/(?<=[.!?。！？])\s*/).filter(t=>!low.some(n=>t.toLowerCase().includes(n))).join(text.includes('。')?'':' ').trim()}
 function removeBuys(m,bad){

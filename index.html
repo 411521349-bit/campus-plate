@@ -1956,7 +1956,8 @@ $("fridgePhoto").addEventListener("change",async e=>{
 function enhanceBudget(){document.querySelectorAll('input[name="budget"]').forEach(inp=>{if(inp.dataset.slider)return;inp.dataset.slider="1";const sl=document.createElement("input");sl.type="range";sl.className="budget-slider";sl.min="0";sl.max="2000";sl.step="50";sl.value=Number(inp.value)||0;sl.setAttribute("aria-label",tr("Drag to set your budget"));sl.addEventListener("input",()=>{inp.value=Number(sl.value)>0?sl.value:"";inp.dispatchEvent(new Event("input",{bubbles:true}))});inp.after(sl)})}
 // A short line under each budget field: no limit, the amount per meal, or a warning when it is too low for balanced meals.
 function budgetHint(sl){const inp=sl.previousElementSibling,fm=inp&&inp.form;if(!fm)return;let h=sl.nextElementSibling;if(!h||!h.classList.contains("budget-hint")){h=el("p","budget-hint");h.setAttribute("aria-live","polite");sl.after(h)}const v=Number(inp.value)||0,bt=fm.querySelector('[name="budget_type"]:checked'),per=!!(bt&&bt.value==="per meal"),n=Math.max(1,new FormData(fm).getAll("meals").length||3),each=per?v:Math.round(v/n);
-  const t=!v?tr("No budget limit."):each<40?"⚠ "+tr("About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.").replace("{n}",each):(per?"":tr("About NT${n} a meal.").replace("{n}",each));h.textContent=t;h.hidden=!t;h.classList.toggle("low",!!v&&each<40)}
+  const src=(fm.querySelector('[name="meal_source"]')||{}).value||"cook",floor=src==="buy"?60:src==="mix"?50:40;
+  const t=!v?tr("No budget limit."):each<floor?"⚠ "+tr("About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.").replace("{n}",each):(per?"":tr("About NT${n} a meal.").replace("{n}",each));h.textContent=t;h.hidden=!t;h.classList.toggle("low",!!v&&each<floor)}
 function syncSliders(){document.querySelectorAll("input.budget-slider").forEach(sl=>{budgetHint(sl);const inp=sl.previousElementSibling;if(!inp||inp.name!=="budget")return;const fm=inp.form,per=!!(fm&&fm.querySelector('[name="budget_type"]:checked')&&fm.querySelector('[name="budget_type"]:checked').value==="per meal"),max=per?700:2000;if(Number(sl.max)!==max){sl.max=max;sl.step=per?10:50}const v=Math.min(Number(inp.value)||0,max);if(Number(sl.value)!==v)sl.value=v})}
 enhanceBudget();syncSliders();
 // The three hero tags lead to the part of the planner they describe.
@@ -1964,7 +1965,7 @@ document.querySelectorAll("[data-pill]").forEach(a=>a.addEventListener("click",e
 $("priceSearch").addEventListener("input",drawPriceTable);
 document.addEventListener("change",e=>{if(e.target.id==="siteLanguage"&&$("priceDialog").open)setTimeout(drawPriceTable,30)});
 $("shopMode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b||b.dataset.m===shopMode)return;shopMode=b.dataset.m;try{localStorage.setItem("campusPlate.shopMode.v1",shopMode)}catch{}if(redrawMainShop)redrawMainShop();else if(plan)render(plan)});
-["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type"||n==="meals")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
+["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type"||n==="meals"||n==="meal_source")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
 function showTool(name){
   document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{const on=t.dataset.tool===name;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
   ["fridge","week","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});

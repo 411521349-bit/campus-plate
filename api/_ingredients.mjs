@@ -1,4 +1,5 @@
 import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
+import {NAMES_VI_FR_ES} from './_names.mjs';
 // Ingredient price table for Campus Plate (Taiwan).
 // status "verified": checked on the date shown from a live PX Mart or Carrefour listing (user-supplied sheet).
 // status "estimate": a placeholder estimate until a real listing is entered. Replace pack_price (and unit_price) and set status to "verified".
@@ -87,7 +88,7 @@ const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Ma
 const nameKey=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim().replace(/(?<=[a-z]{3})(es|s)$/,'');
 let NAME_ID=null;
 function idForName(n){
-  if(!NAME_ID){NAME_ID=new Map();INGREDIENTS.forEach(c=>[c.en,c.zh,c.id==='tofu'?'':c.id.replace(/_/g,' ')].forEach(x=>{const k=nameKey(x);if(k&&!NAME_ID.has(k))NAME_ID.set(k,c.id)}));[['oil','cooking_oil'],['vegetable oil','cooking_oil'],['salad oil','cooking_oil'],['沙拉油','cooking_oil'],['油','cooking_oil'],['rice','white_rice'],['白飯','white_rice'],['米飯','white_rice'],['egg','eggs'],['蛋','eggs'],['雞蛋','eggs'],['tofu','firm_tofu'],['豆腐','firm_tofu'],['pak choi','bok_choy'],['baby bok choy','bok_choy'],['qing jiang cai','bok_choy'],['小白菜','bok_choy'],['油菜','bok_choy'],['leafy greens','bok_choy'],['green vegetables','bok_choy'],['greens','bok_choy'],['青菜','bok_choy'],['white radish','daikon'],['radish','daikon'],['sponge gourd','loofah'],['luffa','loofah'],['enoki','enoki'],['king oyster','king_oyster'],['eryngii','king_oyster'],['kabocha','pumpkin'],['squash','pumpkin'],['金瓜','pumpkin']].forEach(([a,b])=>NAME_ID.set(nameKey(a),b))}
+  if(!NAME_ID){NAME_ID=new Map();Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>{const k=nameKey(n);if(k&&BY.has(id)&&id!=='tofu')NAME_ID.set(k,id)});INGREDIENTS.forEach(c=>[c.en,c.zh,c.id==='tofu'?'':c.id.replace(/_/g,' ')].forEach(x=>{const k=nameKey(x);if(k&&!NAME_ID.has(k))NAME_ID.set(k,c.id)}));[['oil','cooking_oil'],['vegetable oil','cooking_oil'],['salad oil','cooking_oil'],['沙拉油','cooking_oil'],['油','cooking_oil'],['rice','white_rice'],['白飯','white_rice'],['米飯','white_rice'],['egg','eggs'],['蛋','eggs'],['雞蛋','eggs'],['tofu','firm_tofu'],['豆腐','firm_tofu'],['蒜頭','garlic'],['蒜','garlic'],['蒜末','garlic'],['薑','ginger'],['trứng','eggs'],['mì','noodles_thin'],['mì gói','noodles_thin'],['mì tôm','noodles_thin'],['thịt gà','chicken_thigh'],['gà','chicken_thigh'],['cơm','white_rice'],['cơm nguội','white_rice'],['gạo','white_rice'],['đậu hũ','firm_tofu'],['đậu phụ','firm_tofu'],['œuf','eggs'],['huevo','eggs'],['riz','white_rice'],['arroz','white_rice'],['pak choi','bok_choy'],['baby bok choy','bok_choy'],['qing jiang cai','bok_choy'],['小白菜','bok_choy'],['油菜','bok_choy'],['leafy greens','bok_choy'],['green vegetables','bok_choy'],['greens','bok_choy'],['青菜','bok_choy'],['white radish','daikon'],['radish','daikon'],['sponge gourd','loofah'],['luffa','loofah'],['enoki','enoki'],['king oyster','king_oyster'],['eryngii','king_oyster'],['kabocha','pumpkin'],['squash','pumpkin'],['金瓜','pumpkin']].forEach(([a,b])=>NAME_ID.set(nameKey(a),b))}
   return NAME_ID.get(nameKey(n));
 }
 export function cleanItems(list){
@@ -133,7 +134,10 @@ const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
 // The meal stays a full meal; the fruit can come back as an optional extra. Returns the names taken out.
 // An item the student cannot eat that has a plain twin is swapped before checking: egg tofu -> firm tofu, egg noodles -> thin noodles.
 const TWIN={tofu:'firm_tofu',noodles_egg:'noodles_thin',eggs_premium:'eggs'};
-export function swapUnsafeItems(meals,allow){if(!allow)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;m.items.forEach(it=>{const t=TWIN[it?.id];if(t&&!allow('item',it.id)&&allow('item',t)){it.id=t;n++}})});return n}
+// The meal's words follow the swap, so the name does not still say "egg tofu".
+const TWIN_WORDS={tofu:[[/雞蛋豆腐|鸡蛋豆腐|蛋豆腐/g,'板豆腐'],[/egg tofu/gi,'firm tofu'],[/đậu (?:hũ|phụ) (?:non )?trứng/gi,'đậu phụ'],[/tofu (?:aux|à l')\s?œufs?/gi,'tofu ferme'],[/tofu de huevo/gi,'tofu firme']],noodles_egg:[[/雞蛋麵|蛋麵/g,'細麵'],[/egg noodles?/gi,'thin noodles'],[/mì trứng/gi,'mì sợi'],[/nouilles aux œufs/gi,'nouilles fines'],[/fideos de huevo/gi,'fideos finos']]};
+export function swapUnsafeItems(meals,allow){if(!allow)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;const done=new Set();m.items.forEach(it=>{const t=TWIN[it?.id];if(t&&!allow('item',it.id)&&allow('item',t)){done.add(it.id);it.id=t;n++}});
+  done.forEach(id=>{const rules=TWIN_WORDS[id]||[];const fix=v=>typeof v==='string'?rules.reduce((a,[re,to])=>a.replace(re,w=>/^[A-ZÀ-Ỹ]/.test(w)?to[0].toUpperCase()+to.slice(1):to),v):v;['name','description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(m[k])m[k]=fix(m[k])});['ingredients','steps'].forEach(k=>{if(Array.isArray(m[k]))m[k]=m[k].map(fix)})})});return n}
 // Cheap catalog items with their shop price per 100 g, so a budget retry can aim at real numbers.
 export function cheapPrices(allow=()=>true){return INGREDIENTS.filter(c=>['eggs','firm_tofu','ground_pork','chicken_breast','chicken_thigh','fish_fillet','cabbage','carrot','bok_choy','tomato','onion','daikon','enoki','white_rice','noodles_thin','sweet_potato','bread','oats'].includes(c.id)&&allow('item',c.id)).map(c=>`${c.id} NT$${Math.max(1,Math.round(c.unit_price/10))}/100g`).join(', ')}
 export function trimAddons(meals,overBy){
@@ -244,9 +248,13 @@ function suggestFor(meals,left,f,allow=()=>true){
 const ZH_ONE={'蛋':['eggs','eggs_premium'],'米':['white_rice'],'飯':['white_rice']};
 export function pantryIds(text,extra=[]){
   const out=new Set((Array.isArray(extra)?extra:[]).slice(0,60).map(String).filter(id=>BY.has(id)));
-  const terms=String(text||'').toLowerCase().split(/[,，、;；\n/]+|\s+and\s+/).map(t=>t.replace(/[\d.]+\s*(g|kg|ml|l|pcs|pieces)?\b/g,' ').replace(/\b(half|a|an|one|two|three|some|box|boxes|pack|packs|bag|bags|of|bottle|can|cans|fresh)\b/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const terms=String(text||'').toLowerCase().split(/[,，、;；\n/]+|\s+and\s+/).map(t=>t.replace(/[\d.]+\s*(?:(?:g|kg|ml|l|pcs|pieces)(?![\p{L}]))?/gu,' ').replace(/(?<![\p{L}])(?:half|a|an|one|two|three|some|box|boxes|pack|packs|bag|bags|of|bottle|can|cans|fresh)(?![\p{L}])/gu,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
   terms.forEach(t=>{
     if(/[\u3400-\u9fff]/.test(t)){Object.entries(ZH_ONE).forEach(([k,ids])=>{if(t===k)ids.forEach(id=>out.add(id))});INGREDIENTS.forEach(c=>{if(c.zh&&(t.includes(c.zh)||(t.length>=2&&c.zh.includes(t))))out.add(c.id)});return}
+    // Vietnamese, French and Spanish names ("4 quả trứng", "2 gói mì", "des œufs") match the page's ingredient names.
+    const STOP=new Set(['quả','trái','gói','củ','hộp','bó','cái','con','miếng','lát','bịch','chai','lon','ít','vài','một','hai','ba','nửa','une','un','des','de','du','la','le','les','d','una','unos','unas','paquete','paquetes','bolsa','caja','medio','media']);
+    const loc=t.split(' ').filter(w=>w&&!STOP.has(w)).join(' ');
+    if(loc){const direct=idForName(loc);if(direct)out.add(direct);else Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>{const k=n.toLowerCase();if(!BY.has(id)||id==='tofu')return;if(loc===k||(k.length>=4&&loc.includes(k))||(loc.length>=2&&k.startsWith(loc+' ')))out.add(id)})}
     const sing=t.replace(/(oes|es|s)$/,m=>m==='oes'?'o':'');
     INGREDIENTS.forEach(c=>{
       const en=c.en.toLowerCase(),w=en.split(' ');

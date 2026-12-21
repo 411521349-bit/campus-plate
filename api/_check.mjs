@@ -10,7 +10,7 @@ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const wordRe=kw=>CJK.test(kw)?new RegExp(esc(kw),'giu'):new RegExp('(?<![\\p{L}\\p{N}])'+esc(kw)+'(?![\\p{L}\\p{N}])','giu');
 // "egg-free", "no peanuts", "without milk", "không trứng", "無蛋", "sin huevo" do not count as containing it.
 // Mentions of the allergy itself ("egg allergy", "allergic to eggs", "對蛋過敏", "dị ứng trứng") do not count either.
-const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*(?:free|allergy|allergies|allergic|intolerance))|(?:allerg(?:y|ies|ic)\\s+(?:to\\s+)?'+k+')|(?:(?:無|不含|免|不加|去|對)'+k+')|(?:'+k+'\\s*過敏)|(?:dị ứng\\s+(?:với\\s+)?'+k+')|(?:alergia\\s+(?:al|a la|a los|a las|a)\\s+'+k+')|(?:allergi(?:e|que|ques)\\s+(?:aux|au|à la|à l\'|à)\\s*'+k+')','giu')};
+const negRe=kw=>{const k=esc(kw);return new RegExp('(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+'+k+')|(?:'+k+'[\\s-]*(?:free|allergy|allergies|allergic|intolerance))|(?:allerg(?:y|ies|ic)\\s+(?:to\\s+)?'+k+')|(?:(?<![\\p{L}])(?:no|without|free of|free from|sans|sin|không có|không dùng|không|bỏ)\\s+[\\p{L}-]+(?:\\s+[\\p{L}-]+)?\\s+(?:and|or|nor|và|hoặc|hay|et|ou|ni|y|o)\\s+'+k+')|(?:(?:無|不含|免|不加|去|對)'+k+')|(?:(?:無|不含|免|不加|不放)[\\u3400-\\u9fff]{1,3}(?:和|或|與|跟|及|、)'+k+')|(?:'+k+'\\s*過敏)|(?:dị ứng\\s+(?:với\\s+)?'+k+')|(?:alergia\\s+(?:al|a la|a los|a las|a)\\s+'+k+')|(?:allergi(?:e|que|ques)\\s+(?:aux|au|à la|à l\'|à)\\s*'+k+')','giu')};
 
 // Note: the catalog's tofu is egg tofu (中華雞蛋豆腐), so it counts for egg as well as soy.
 const ALLERGENS={
@@ -63,7 +63,11 @@ const KINDS={
 function kinds(it){
   const c=BY.get(it.id),out=new Set();
   if(c){if(c.id==='potato'||c.id==='sweet_potato'){out.add('staple');return out}const k={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Staples:'staple'}[c.cat];if(k)out.add(k);return out}
-  for(const [k,re] of Object.entries(KINDS))if(re.test(String(it.name||'')))out.add(k);
+  const n=String(it.name||'');
+  // Red beans and mung beans are a staple in Taiwan's food guide, not a protein.
+  if(/red beans?|mung beans?|adzuki|紅豆|红豆|綠豆|绿豆|đậu đỏ|đậu xanh|haricots? rouges?|frijoles? rojos?|judías? rojas?/i.test(n)&&!/tofu|豆腐|豆干|soy|黃豆|黑豆/i.test(n)){out.add('staple');return out}
+  if(/黑豆|黃豆|黄豆|大豆|天貝|鷹嘴豆|扁豆|豆皮|豆包|素雞|đậu đen|đậu gà|lentilles?|pois chiches|garbanzos?|lentejas?|soybeans?|black soy/i.test(n))out.add('protein');
+  for(const [k,re] of Object.entries(KINDS))if(re.test(n))out.add(k);
   return out;
 }
 const norm=s=>String(s||'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
