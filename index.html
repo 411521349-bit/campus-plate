@@ -88,7 +88,7 @@ section.blk{padding:56px 0 8px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}}
 label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
-label span{font-weight:400;opacity:.6;font-size:13px}
+label span{font-weight:400;opacity:.78;font-size:13px}
 input,select,textarea{font:inherit;color:var(--ink);background:#FBFFFC;border:2.5px solid var(--ink);border-radius:12px;padding:11px 14px}
 input::placeholder,textarea::placeholder{color:#7a8f84}
 .full{grid-column:1/-1}
@@ -331,7 +331,7 @@ section.blk{padding:44px 0 8px}
 .meal>p{color:#52665d;font-size:13px;line-height:1.55}
 .meal .cues{display:grid;gap:7px;width:100%;margin-top:1px}
 .meal .cue{display:grid;grid-template-columns:88px minmax(0,1fr);align-items:start;gap:8px;padding:7px 10px;border:1px solid rgba(23,51,42,.08);border-radius:11px;background:rgba(255,255,255,.58);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
-.meal .cue b{margin:0;color:#61786b;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.meal .cue b{margin:0;color:#4f6558;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .meal .meal-facts{gap:8px;margin-top:2px}
 .meal .meal-facts span{padding:6px 10px;font-size:12px}
 .meal .meal-badges span{padding:4px 9px;color:#536c5f;background:rgba(255,255,255,.67);font-size:11px}
@@ -508,7 +508,7 @@ button.cue.open .cue-hint{background:#4fae6b}
 .tool-card h3{font-size:21px;margin:0 0 4px}
 .tool-form{display:grid;gap:16px;margin-top:14px}
 .tool-form label{display:flex;flex-direction:column;gap:6px;font-weight:700}
-.tool-form label span{font-weight:500;font-size:13px;opacity:.7}
+.tool-form label span{font-weight:500;font-size:13px;opacity:.78}
 .tool-form .checks label{flex-direction:row;font-weight:500}
 .tool-form .inline-check{flex-direction:row;align-items:center;gap:10px;font-weight:600}
 .tool-form .inline-check input{width:20px;height:20px;accent-color:#4fae6b;padding:0}
@@ -738,7 +738,7 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
 
 <div class="strip" aria-label="Food icons">
  <div class="food-track">
-  <div class="food-set" role="list">
+  <div class="food-set" role="group" aria-label="Student food in Taiwan">
    <div class="chip food-chip" role="img" data-food="chipEgg" aria-label="egg crepe" title="egg crepe"><span aria-hidden="true">🥞</span></div>
    <div class="chip food-chip" role="img" data-food="chipRice" aria-label="rice ball" title="rice ball"><span aria-hidden="true">🍙</span></div>
    <div class="chip food-chip" role="img" data-food="chipPorkRice" aria-label="braised pork rice" title="braised pork rice"><span aria-hidden="true">🍚</span></div>
@@ -1126,6 +1126,10 @@ Object.assign(TEXT["中文（繁體）"],{"Many people are using the AI right no
 Object.assign(TEXT["Tiếng Việt"],{"Many people are using the AI right now. Please try again in a minute.": "Lúc này nhiều người đang dùng AI. Bạn thử lại sau khoảng một phút nhé."});
 Object.assign(TEXT["Français"],{"Many people are using the AI right now. Please try again in a minute.": "Beaucoup de personnes utilisent l’IA en ce moment. Réessayez dans une minute."});
 Object.assign(TEXT["Español"],{"Many people are using the AI right now. Please try again in a minute.": "Mucha gente está usando la IA ahora mismo. Vuelve a intentarlo en un minuto."});
+Object.assign(TEXT["中文（繁體）"],{"You are offline. Check your internet connection and try again.": "你目前離線，請檢查網路連線後再試一次。", "Can't reach the server. Check your internet connection and try again.": "連不上伺服器，請檢查網路連線後再試一次。"});
+Object.assign(TEXT["Tiếng Việt"],{"You are offline. Check your internet connection and try again.": "Bạn đang mất mạng. Kiểm tra kết nối Internet rồi thử lại nhé.", "Can't reach the server. Check your internet connection and try again.": "Không kết nối được máy chủ. Kiểm tra kết nối Internet rồi thử lại nhé."});
+Object.assign(TEXT["Français"],{"You are offline. Check your internet connection and try again.": "Vous êtes hors ligne. Vérifiez votre connexion internet puis réessayez.", "Can't reach the server. Check your internet connection and try again.": "Impossible de joindre le serveur. Vérifiez votre connexion internet puis réessayez."});
+Object.assign(TEXT["Español"],{"You are offline. Check your internet connection and try again.": "Estás sin conexión. Revisa tu conexión a internet e inténtalo de nuevo.", "Can't reach the server. Check your internet connection and try again.": "No se puede conectar con el servidor. Revisa tu conexión a internet e inténtalo de nuevo."});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label)});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1232,10 +1236,12 @@ function startCooking(m){
 }
 function cookButton(m){if(!stepsOf(m).length)return null;const b=el("button","btn sm cook-btn","👩‍🍳 "+tr("Start cooking"));b.type="button";b.addEventListener("click",()=>startCooking(m));return b}
 /* ---- streaming: show each meal or day as soon as the AI has written it ---- */
+// fetch that turns "no connection" into a sentence a student understands.
+async function postJSON(url,body){try{return await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}catch(e){throw new Error(tr(navigator.onLine===false?"You are offline. Check your internet connection and try again.":"Can't reach the server. Check your internet connection and try again."))}}
 async function apiStream(url,body,onEvent){
   if(!window.ReadableStream||!window.TextDecoder)return api(url,body);
-  const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,stream:true})});
-  if(!r.ok||!(r.headers.get("content-type")||"").includes("ndjson")){const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(tr(d.error||"Something went wrong. Try again."));return d}
+  const r=await postJSON(url,{...body,stream:true});
+  if(!r.ok||!(r.headers.get("content-type")||"").includes("ndjson")){const d=await r.json().catch(()=>null);if(!r.ok)throw new Error(tr((d&&d.error)||"Something went wrong. Try again."));if(!d||typeof d!=="object")throw new Error(tr("The AI service is unavailable right now."));return d}
   const rd=r.body.getReader(),dec=new TextDecoder();let buf="",final=null;
   const line=l=>{l=l.trim();if(!l)return;let ev;try{ev=JSON.parse(l)}catch{return}if(ev.type==="plan")final={plan:ev.plan};else if(ev.type==="error")throw new Error(tr(ev.error||"Something went wrong. Try again."));else{try{onEvent&&onEvent(ev)}catch{}}};
   for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf("\n"))>=0){const l=buf.slice(0,i);buf=buf.slice(i+1);line(l)}}
@@ -1256,9 +1262,10 @@ const slotOf=m=>Math.max(0,["breakfast","lunch","dinner"].indexOf(String(m?.meal
 function draftMealCard(m){const k=slotOf(m),c=el("div","card draft-card m"+k);c.append(el("span","dm-type",tr(LABEL[k])),el("h4","",(Array.isArray(m.buy)&&m.buy.length?"🛒 ":"")+(m.name||"")));if(m.description)c.append(el("p","",m.description));c.append(el("small","draft-wait","⏳ "+tr("Pricing…")));return c}
 function draftDayCard(d,i){const c=el("div","card draft-card");c.dataset.idx=String(i);c.append(el("h4","",dayLabel(d,i)));const ul=el("ul");(d.meals||[]).forEach(m=>ul.append(el("li","",tr(LABEL[slotOf(m)])+": "+(m.name||""))));c.append(ul);return c}
 async function api(url, body) {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-  const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(tr(d.error || "Something went wrong. Try again."));
+  const r = await postJSON(url, body);
+  const d = await r.json().catch(() => null);
+  if (!r.ok) throw new Error(tr((d && d.error) || "Something went wrong. Try again."));
+  if (!d || typeof d !== "object") throw new Error(tr("The AI service is unavailable right now."));
   return d;
 }
 
@@ -1642,6 +1649,7 @@ $("form").addEventListener("submit", async (e) => {
   try {
     dr=draftUI($("draftArea"),String(f.meals||"").split(",").filter(x=>x.trim()).length,"main","The AI is writing your meals…");
     const nextPlan = (await apiStream("/api/plan", {...f,dislikes:mergeDislikes(f.dislikes),...(f.pantry?{pantry_ids:pantryIdsFrom(f.pantry)}:{})}, ev=>{if(ev.type==="meal")dr.add(draftMealCard(ev.meal));else if(ev.type==="status")dr.stage(ev.stage)})).plan;
+    if(!nextPlan||!Array.isArray(nextPlan.meals))throw new Error(tr("The AI service is unavailable right now."));
     dr.done();
     if(scheduleOptIn)nextPlan.meal_schedule=buildMealSchedule(f.meals,wakeTime,bedtime,activities);
     nextPlan.made_lang=$("siteLanguage")?.value||"";plan=nextPlan;addRecent(plan,f);
@@ -1897,6 +1905,7 @@ async function runTool(form,mode,goBtn,errBox,out,extra){
     if(!body.meals)throw new Error(tr("Choose at least one meal to get ideas for."));
     Object.assign(body,extra?extra(fd):{});
     const plan=(await apiStream("/api/week",body,ev=>{if(ev.type==="day")dr.add(draftDayCard(ev.day,ev.index));else if(ev.type==="status")dr.stage(ev.stage)})).plan;
+    if(!plan||!Array.isArray(plan.days))throw new Error(tr("The AI service is unavailable right now."));
     plan.made_lang=$("siteLanguage")?.value||"";renderTools(out,plan,mode,Number(body.budget)||0);
   }catch(x){out.replaceChildren();errBox.textContent=x.message;errBox.hidden=false}
   goBtn.disabled=false;goBtn.textContent=old;
