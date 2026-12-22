@@ -82,10 +82,9 @@ export default {async fetch(request){
     const firstIssues=issues.map(x=>(plan.meals[x.index]?.meal||x.index)+':'+x.codes.join('+')).join(',');
     // Quick server fixes first, with no extra AI call (saves 8-12 s): a day a little over budget gets smaller meat portions and
     // more of its cheapest vegetable; a meal missing only a vegetable, protein or staple gets a plain one. The AI repairs the rest.
-    try{const realOnly=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length);
-      if(issues.length&&B&&input.meal_source!=='buy'&&!realOnly(issues).length){allIssues(plan);const over=dayTotal-B;if(over>0&&over<=B*0.15){const cand=JSON.parse(JSON.stringify(plan));if(trimMeat(cand.meals,over)){const i2=allIssues(cand);if(!i2.length){plan=cand;issues=i2;split.quick='trim'}}}}
-      const GAPS=new Set(['no_protein','no_vegetables','no_staple']);
-      if(issues.length&&issues.every(x=>x.codes.every(c=>GAPS.has(c)))){const cand=JSON.parse(JSON.stringify(plan));const ok=issues.every(x=>{const m=cand.meals[x.index];return Array.isArray(m?.buy)&&m.buy.length?topUpBuy(m,x.codes,allowEarly):topUp(m,x.codes,allowEarly,input.lang)});if(ok){const i2=allIssues(cand);if(!i2.length){plan=cand;issues=i2;split.quick='topup'}}}}catch{}
+    try{const realOnly=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),GAPS=new Set(['no_protein','no_vegetables','no_staple']);
+      const gaps=realOnly(issues);if(gaps.length&&gaps.every(x=>x.codes.every(c=>GAPS.has(c)))){const cand=JSON.parse(JSON.stringify(plan));const ok=gaps.every(x=>{const m=cand.meals[x.index];return Array.isArray(m?.buy)&&m.buy.length?topUpBuy(m,x.codes,allowEarly):topUp(m,x.codes,allowEarly,input.lang)});if(ok){const i2=allIssues(cand);if(!realOnly(i2).length){plan=cand;issues=i2;split.quick='topup'}}}
+      if(issues.length&&B&&input.meal_source!=='buy'&&!realOnly(issues).length){allIssues(plan);const over=dayTotal-B;if(over>0&&over<=B*0.15){const cand=JSON.parse(JSON.stringify(plan));if(trimMeat(cand.meals,over)){const i2=allIssues(cand);if(!i2.length){plan=cand;issues=i2;split.quick=(split.quick?split.quick+'+':'')+'trim'}}}}}catch{}
     send&&send({type:'status',stage:'checking'});
     // Repair: each flagged meal is rewritten by its own small AI call (all at the same time), and a new meal is kept only if it
     // fixes something: fewer real problems, or the same problems and a cheaper day. Much faster than writing the whole day again.
