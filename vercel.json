@@ -1,5 +1,0 @@
-{
-  "functions": {
-    "api/price-probe.mjs": { "regions": ["hnd1"] }
-  }
-}
