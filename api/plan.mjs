@@ -36,7 +36,7 @@ export default {async fetch(request){
   // is written by its own call at the same time. If anything goes wrong, the old one-call way is used instead.
   const wanted=()=>{const ms=String(input.meals||'').toLowerCase(),want=k=>!ms.trim()||ms.includes(k);return ['breakfast','lunch','dinner'].filter(want)};
   const callJSON=async(instr,ms,maxTok,sig)=>{const r=await globalThis.fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},signal:sig?AbortSignal.any([sig,AbortSignal.timeout(ms)]):AbortSignal.timeout(ms),body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:instr,input:JSON.stringify(input),max_output_tokens:maxTok})});
-    if(!r.ok)throw upErr(r.status,await r.json().catch(()=>({})));const body=await r.json();return JSON.parse(firstJSON((body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text||''))};
+    if(!r.ok)throw upErr(r.status,await r.json().catch(()=>({})));const body=await r.json();const u=body.usage||{};tok.in+=u.input_tokens||0;tok.cached+=u.input_tokens_details?.cached_tokens||0;tok.out+=u.output_tokens||0;return JSON.parse(firstJSON((body.output||[]).flatMap(x=>x.content||[]).find(x=>x.type==='output_text')?.text||''))};
   // One more try for a busy or broken answer, if there is time.
   const twice=async(f,limit)=>{try{return await f()}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>limit)throw e;if(e.busy)await nap(1000+Math.random()*1000);return await f()}};
   // A call that is slow (the AI service sometimes takes 3x longer than usual) gets a twin started after `after` ms;
@@ -48,7 +48,7 @@ export default {async fetch(request){
       if(started<2&&Date.now()-t0<limit){if(e.busy)await nap(800+Math.random()*800);if(!done&&started<2)go();return}
       if(failed>=started){finish();rej(last)}})};
     const tm=setTimeout(()=>{if(!done&&started<2&&Date.now()-t0<limit)go()},after);go()});
-  const split={};
+  const split={},tok={in:0,cached:0,out:0};
   const askSplit=async(emit,B,send)=>{
     const slots=wanted();
     const menuAsk=`\nTHIS CALL: first choose the day's menu only. Return only JSON {"intro":"...","budget_note":"...","menu":[{"meal":"breakfast|lunch|dinner","name":"...","description":"one short sentence","bought":false}]} with exactly one entry for each requested meal (${slots.join(', ')}), in that order. "bought" is true only for a bought ready-made meal. The full recipes are written next, one call per meal, so choose dishes that together follow every rule above (variety, budget, allergies, appliances, time).`;
@@ -82,18 +82,20 @@ export default {async fetch(request){
     send&&send({type:'status',stage:'checking'});
     // Repair: each flagged meal is rewritten by its own small AI call (all at the same time), and a new meal is kept only if it
     // fixes something: fewer real problems, or the same problems and a cheaper day. Much faster than writing the whole day again.
-    if(issues.length&&Date.now()-t0<40000){send&&send({type:'status',stage:issues.some(x=>x.codes.some(c=>c!=='over_budget'))?'retrying':'budget'});try{
+    // Up to two repair rounds: the second one only when the day is still over budget and there is time left.
+    for(let round=0;round<2&&issues.length&&Date.now()-t0<(round?33000:40000);round++){if(round&&!issues.every(x=>x.codes.every(c=>c==='over_budget')))break;send&&send({type:'status',stage:issues.some(x=>x.codes.some(c=>c!=='over_budget'))?'retrying':'budget'});try{
       const real=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),cheap=cheapPrices(allowEarly),others=plan.meals.map(m=>m?.name).join(', ').slice(0,600),ms=Math.min(18000,55000-(Date.now()-t0));
       const fixOne=async x=>{const old=plan.meals[x.index];if(!old)return null;const slot=old.meal,rc=x.codes.filter(c=>c!=='over_budget');
         const isBuy=Array.isArray(old.buy)&&old.buy.length>0,floor=isBuy?readyFloor(slot,allowEarly):35;
         const money=x.over?` By our shop prices this meal costs about NT$${x.cost} and the day is NT$${Math.round(x.over)} over the budget of NT$${B}, so the new meal should cost at most NT$${Math.max(floor,Math.round(x.cost-x.over))}.${isBuy?` Keep it a bought ready-made meal with a buy array; the cheapest ready-made items are: ${cheapReady(allowEarly)}.`:` Our prices: ${cheap}.`}`:'';
         const ask=`\nSERVER CHECK: ${rc.length?`the ${slot} was rejected because ${describe(plan.meals,[{...x,codes:rc}])}.`:`the ${slot} is too expensive.`}${money} Write one new ${slot} that fixes this, is still filling, follows every rule above and does not repeat the other meals (${others}). This answer is NOT the whole plan: return only JSON {"fix":{...one meal object in the same shape as the meals above, with "meal":"${slot}"}}.`;
         const r=await globalThis.fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:instructions+ask,input:JSON.stringify(input),max_output_tokens:1800})});
-        if(!r.ok)return null;const body=await r.json(),text=(body.output||[]).flatMap(y=>y.content||[]).find(y=>y.type==='output_text')?.text||'';const o=JSON.parse(firstJSON(text));
+        if(!r.ok)return null;const body=await r.json(),uu=body.usage||{};tok.in+=uu.input_tokens||0;tok.cached+=uu.input_tokens_details?.cached_tokens||0;tok.out+=uu.output_tokens||0;const text=(body.output||[]).flatMap(y=>y.content||[]).find(y=>y.type==='output_text')?.text||'';const o=JSON.parse(firstJSON(text));
         const fx=o&&(o.fix||(Array.isArray(o.meals)?o.meals.find(m=>normSlot(m?.meal)===normSlot(slot))||o.meals[0]:null)||(o.name?o:null));if(!fx||!fx.name)return null;fx.meal=slot;fixBuy(fx);swapUnsafeItems([fx],allowEarly);return {i:x.index,meal:fx}};
       const fixes=(await Promise.allSettled(issues.slice().sort((a,b)=>(b.codes.includes('allergy')?2:b.codes.some(c=>c!=='over_budget')?1:0)-(a.codes.includes('allergy')?2:a.codes.some(c=>c!=='over_budget')?1:0)).slice(0,4).map(fixOne))).map(r=>r.status==='fulfilled'?r.value:null).filter(Boolean);
-      for(const f of fixes){const cand={...plan,meals:plan.meals.slice()};cand.meals[f.i]=f.meal;const i1=allIssues(plan),t1b=dayTotal,i2=allIssues(cand),t2=dayTotal;const a1=score(real(i1)),a2=score(real(i2));if(a2<a1||(a2<=a1&&t2<t1b-3)){plan=cand;issues=i2;retried=true}else{issues=i1}}
-    }catch{}}
+      let kept=0;for(const f of fixes){const cand={...plan,meals:plan.meals.slice()};cand.meals[f.i]=f.meal;const i1=allIssues(plan),t1b=dayTotal,i2=allIssues(cand),t2=dayTotal;const a1=score(real(i1)),a2=score(real(i2));if(a2<a1||(a2<=a1&&t2<t1b-3)){plan=cand;issues=i2;retried=true;kept++}else{issues=i1}}
+      split.rounds=round+1;if(!kept)break;
+    }catch{break}}
     // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
     try{const GAP=new Set(['no_protein','no_vegetables','no_staple']),realOf=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),gaps=realOf(issues).filter(x=>x.codes.every(c=>GAP.has(c)));
       if(gaps.length){const cand=JSON.parse(JSON.stringify(plan));if(gaps.filter(x=>topUp(cand.meals[x.index],x.codes,allowEarly,input.lang)).length){const i2=allIssues(cand);if(score(realOf(i2))<score(realOf(issues))){plan=cand;issues=i2;retried=true}}}}catch{}
@@ -107,7 +109,7 @@ export default {async fetch(request){
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input),allow,pantry:pantrySet});
     // The server's own verdict on the budget (the AI is told not to claim it).
     if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05};const raw=Number(String(input.budget||'').replace(/[^0-9.]/g,''))||0,n=String(input.meals||'').split(',').filter(x=>x.trim()).length||3;['budget_note','intro'].forEach(k=>{plan[k]=scrubBudget(plan[k],plan.budget_check.over,[B,raw,Math.round(B/n)])})}
-    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{...split,gen:genMs,total:Date.now()-t0},mode,...(why?{why}:{})};
+    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{...split,gen:genMs,total:Date.now()-t0},mode,...(tok.in?{tokens:tok}:{}),...(why?{why}:{})};
     return {type:'plan',plan};
   };
   if(wantStream)return ndjson(run);
