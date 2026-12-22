@@ -207,16 +207,19 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const tGen = Date.now() - t0;
         // Repair pass: ask the AI again for only the flagged meals (real problems first, then the most expensive meal of each day over budget), if there is time left.
         // Each new meal is kept only if it fixes something: fewer real problems, or the same problems and a cheaper day.
+        // Up to two rounds: the second one only for days still over budget, when there is time left.
         let cur = raw;
-        if (issues.length && Date.now() - t0 < 44000) {
+        for (let round = 0; round < 2 && issues.length && Date.now() - t0 < (round ? 34000 : 44000); round++) {
+          if (round && !issues.every(x => x.codes.every(c => c === 'over_budget'))) break;
           send && send({ type: 'status', stage: issues.some(x => x.codes.some(c => c !== 'over_budget')) ? 'retrying' : 'budget' });
+          let kept = 0;
           try {
             const real = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
-            const fixes = await repair(raw, meals, issues, Math.min(24000, 55000 - (Date.now() - t0)), allow, WB);
-            rep = fixes.length ? 'worse' : 'none';
+            const fixes = await repair(cur, meals, issues, Math.min(24000, 55000 - (Date.now() - t0)), allow, WB);
+            const tag = fixes.length ? 'worse' : 'none'; rep = round ? rep + ' | r2 ' + tag : tag;
             const opts = { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet };
             const dayCost = (o, di) => o.days[di].meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0);
-            let next = JSON.parse(JSON.stringify(raw)), kept = 0;
+            let next = JSON.parse(JSON.stringify(cur));
             for (const f of fixes) {
               const cand = JSON.parse(JSON.stringify(next)); cand.days[f.p[0]].meals[f.p[1]] = f.meal;
               const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), opts), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
@@ -224,8 +227,9 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
               if (a2 < a1 || (a2 <= a1 && dayCost(out2, f.p[0]) < dayCost(out, f.p[0]) - 3)) { next = cand; out = out2; meals = meals2; issues = issues2; kept++; }
             }
             cur = next;
-            if (kept) { retried = true; rep = 'ok ' + kept + '/' + fixes.length; }
-          } catch (e) { rep = 'error:' + String(e?.name || e).slice(0, 30); }
+            if (kept) { retried = true; rep = round ? rep.replace(/ \| r2 \w+$/, '') + ' | r2 ok ' + kept + '/' + fixes.length : 'ok ' + kept + '/' + fixes.length; }
+          } catch (e) { rep = (round ? rep + ' | r2 ' : '') + 'error:' + String(e?.name || e).slice(0, 30); break; }
+          if (!kept) break;
         }
         // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
         try {
