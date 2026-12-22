@@ -1412,7 +1412,7 @@ async function api(url, body) {
 const PHOTO_IMGS=new Map();
 function photoImg(url){let i=PHOTO_IMGS.get(url);if(!i){i=new Image();i.decoding="async";i.src=url;PHOTO_IMGS.set(url,i);if(PHOTO_IMGS.size>60)PHOTO_IMGS.delete(PHOTO_IMGS.keys().next().value)}return i}
 function prefetchPhoto(m){try{const name=String(m?.name||"").trim();if(name.length<2||(Array.isArray(m.buy)&&m.buy.length)||location.protocol==="file:")return;photoImg(photoSrc(name,false,0))}catch{}}
-function photoSrc(pname,bought,r){return "/api/dish-image?name="+encodeURIComponent(String(pname).slice(0,80))+(bought?"&t=b":"")+"&v=6"+(r?"&r="+r:"")}
+function photoSrc(pname,bought,r){return "/api/dish-image?name="+encodeURIComponent(String(pname).slice(0,80))+(bought?"&t=b":"")+"&v=7"+(r?"&r="+r:"")}
 function dishPhoto(m,k){
   const art=el("div","meal-visual loading");
   const name=String(m.name||"").trim(),bought=Array.isArray(m.buy)&&m.buy.length>0;
