@@ -131,7 +131,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
   const parsed=parseAllergies(allergies),dis=terms(dislikes),seen=new Set(norm(avoid).length?String(avoid).split(',').map(norm).filter(Boolean):[]),out=[];
   meals.forEach((m,i)=>{
     const codes=[],slot=String(m?.meal||'').toLowerCase(),items=cleanItems(m?.items),buy=(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id));
-    if(buy.length){const k=new Set(buy.flatMap(b=>READY_BY.get(b.id).kinds));items.forEach(it=>kinds(it).forEach(x=>k.add(x)));if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('staple'))codes.push('no_staple')}else if(slot==='breakfast'&&!k.has('protein'))codes.push('no_protein')}
+    if(buy.length){const k=new Set(buy.flatMap(b=>READY_BY.get(b.id).kinds));items.forEach(it=>kinds(it).forEach(x=>k.add(x)));if(slot==='lunch'||slot==='dinner'){if(!k.has('protein'))codes.push('no_protein');if(!k.has('vegetables'))codes.push('no_vegetables');if(!k.has('staple'))codes.push('no_staple')}else if(slot==='breakfast'&&!k.has('protein'))codes.push('no_protein')}
     else if(!items.length)codes.push('no_items');
     else if(strict){
       const k=new Set();items.forEach(it=>kinds(it).forEach(x=>k.add(x)));
@@ -197,3 +197,8 @@ export function scrubBudget(text,over,budgets=[]){
   const kept=parts.filter(t=>!(AMOUNT.test(t)&&!RAISE.test(t)&&(!onlyBudget(t)||(over&&LIMIT.test(t))))&&!(over&&FITS.test(t)));
   return kept.join(text.includes('。')?'':' ').trim();
 }
+
+// A tight budget (under about NT$60 a meal when cooking): name the cheap foods so the AI does not start from shrimp or salmon.
+export function tightRule(inp){const src=inp.meal_source||'cook';if(src==='buy')return '';const v=Number(String(inp.budget||'').replace(/[^0-9.]/g,''))||0;if(!v)return '';
+  const ms=String(inp.meals||'').toLowerCase(),n=Math.max(1,['breakfast','lunch','dinner'].filter(k=>!ms.trim()||ms.includes(k)).length),each=/per meal/i.test(String(inp.budget_type||''))?v:v/n;if(each>=60)return '';
+  return `\nTIGHT BUDGET (about NT$${Math.round(each)} a meal): build cooked meals from the cheapest foods: eggs, firm tofu, soy milk, minced pork or chicken breast (meat at most once a day, about 100-120 g), cabbage, carrot, bok choy, onion, daikon, rice, noodles or bread. No shrimp, salmon, beef, pork belly or other costly items. A plain dish (tomato egg stir-fry, braised tofu with cabbage, minced pork with daikon) is fine, as long as every lunch and dinner still has a protein, a vegetable and rice, noodles or bread.`}
