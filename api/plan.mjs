@@ -1,5 +1,5 @@
 import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
-import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule} from './_check.mjs';
+import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson,firstJSON} from './_stream.mjs';
 export const maxDuration = 60;
 import {MEAL_RULES} from './_quality.mjs';
@@ -77,7 +77,7 @@ export default {async fetch(request){
     if(!plan&&tg>32000){const e=new Error('slow');e.msg='Many people are using the AI right now. Please try again in a minute.';throw e}
     if(!plan){const em=shown?null:emit;try{plan=await ask(instructions,Math.min(45000,56000-tg),em)}catch(e){if((e.msg&&!e.busy)||Date.now()-t0>30000)throw e;if(e.busy)await nap(1500+Math.random()*1500);plan=await ask(instructions,Math.min(25000,55000-(Date.now()-t0)),null)}}
     const genMs=Date.now()-t0;
-    const allowEarly=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});swapUnsafeItems(plan.meals,allowEarly);alignPantry(plan.meals,pantrySet,allowEarly);
+    const allowEarly=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});swapUnsafeItems(plan.meals,allowEarly);cheapTwins(plan.meals,input,allowEarly);alignPantry(plan.meals,pantrySet,allowEarly);
     let issues=allIssues(plan),retried=false;
     send&&send({type:'status',stage:'checking'});
     // Repair: each flagged meal is rewritten by its own small AI call (all at the same time), and a new meal is kept only if it
@@ -91,7 +91,7 @@ export default {async fetch(request){
         const ask=`\nSERVER CHECK: ${rc.length?`the ${slot} was rejected because ${describe(plan.meals,[{...x,codes:rc}])}.`:`the ${slot} is too expensive.`}${money} Write one new ${slot} that fixes this, is still filling, follows every rule above and does not repeat the other meals (${others}). This answer is NOT the whole plan: return only JSON {"fix":{...one meal object in the same shape as the meals above, with "meal":"${slot}"}}.`;
         const r=await globalThis.fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},signal:AbortSignal.timeout(ms),body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:instructions+ask,input:JSON.stringify(input),max_output_tokens:1800})});
         if(!r.ok)return null;const body=await r.json(),uu=body.usage||{};tok.in+=uu.input_tokens||0;tok.cached+=uu.input_tokens_details?.cached_tokens||0;tok.out+=uu.output_tokens||0;const text=(body.output||[]).flatMap(y=>y.content||[]).find(y=>y.type==='output_text')?.text||'';const o=JSON.parse(firstJSON(text));
-        const fx=o&&(o.fix||(Array.isArray(o.meals)?o.meals.find(m=>normSlot(m?.meal)===normSlot(slot))||o.meals[0]:null)||(o.name?o:null));if(!fx||!fx.name)return null;fx.meal=slot;fixBuy(fx);swapUnsafeItems([fx],allowEarly);return {i:x.index,meal:fx}};
+        const fx=o&&(o.fix||(Array.isArray(o.meals)?o.meals.find(m=>normSlot(m?.meal)===normSlot(slot))||o.meals[0]:null)||(o.name?o:null));if(!fx||!fx.name)return null;fx.meal=slot;fixBuy(fx);swapUnsafeItems([fx],allowEarly);cheapTwins([fx],input,allowEarly);return {i:x.index,meal:fx}};
       const fixes=(await Promise.allSettled(issues.slice().sort((a,b)=>(b.codes.includes('allergy')?2:b.codes.some(c=>c!=='over_budget')?1:0)-(a.codes.includes('allergy')?2:a.codes.some(c=>c!=='over_budget')?1:0)).slice(0,4).map(fixOne))).map(r=>r.status==='fulfilled'?r.value:null).filter(Boolean);
       let kept=0;for(const f of fixes){const cand={...plan,meals:plan.meals.slice()};cand.meals[f.i]=f.meal;const i1=allIssues(plan),t1b=dayTotal,i2=allIssues(cand),t2=dayTotal;const a1=score(real(i1)),a2=score(real(i2));if(a2<a1||(a2<=a1&&t2<t1b-3)){plan=cand;issues=i2;retried=true;kept++}else{issues=i1}}
       split.rounds=round+1;if(!kept)break;

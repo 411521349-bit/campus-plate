@@ -1,6 +1,6 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
 import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
-import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule} from './_check.mjs';
+import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
 import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY,cheapReady,readyFloor} from './_ready.mjs';
@@ -123,7 +123,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const fromDays = Array.isArray(o?.days) ? (o.days.flatMap(d => Array.isArray(d?.meals) ? d.meals : []).find(m => normSlot(m?.meal) === normSlot(slot)) || null) : null;
         const fx = o && (o.fix || (Array.isArray(o.fixes) ? o.fixes[0] : null) || (Array.isArray(o.meals) ? o.meals[0] : null) || fromDays || (o.name ? o : null));
         if (!fx || !fx.name) return null;
-        const { day, ...meal } = fx; fixBuy(meal); swapUnsafeItems([meal], allow); return { p, meal: { ...meal, meal: slot }, x };
+        const { day, ...meal } = fx; fixBuy(meal); swapUnsafeItems([meal], allow); cheapTwins([meal], input, allow); return { p, meal: { ...meal, meal: slot }, x };
       };
       const settled = await Promise.allSettled(list.map(fixOne));
       repWhy = settled.map(r => r.status === 'fulfilled' ? (r.value ? 'ok' : 'empty') : String(r.reason?.message || r.reason?.name || 'error').slice(0, 24));
@@ -194,7 +194,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
         const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source, diet: input.diet, time: input.time };
         const allow = makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes });
-        plan.days.forEach(d => { d.meals.forEach(m => dropUnsafeBuys(m, allow)); swapUnsafeItems(d.meals, allow); alignPantry(d.meals, pantrySet, allow); });
+        plan.days.forEach(d => { d.meals.forEach(m => dropUnsafeBuys(m, allow)); swapUnsafeItems(d.meals, allow); cheapTwins(d.meals, input, allow); alignPantry(d.meals, pantrySet, allow); });
         const budgetDay = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0;
         // Days over budget with bought meals: drop small bought sides first.
         if (budgetDay) { try { const c = enrichWeek(JSON.parse(JSON.stringify(plan)), { region, minPortions: strict, have, lang: input.lang }); c.days.forEach((d, i) => { const t = d.meals.reduce((a, m) => { const n = String(m.approx_cost_twd || '').match(/\d+/); return a + (n ? Number(n[0]) : 0); }, 0); if (t > budgetDay * 1.05 && plan.days[i]) { const sv = trimSides(plan.days[i].meals, t - budgetDay); if (t - sv > budgetDay * 1.05) trimAddons(plan.days[i].meals, t - sv - budgetDay); } }); } catch { } }
