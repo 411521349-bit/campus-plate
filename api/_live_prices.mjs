@@ -6,7 +6,8 @@ export const LIVE={
  "window": null,
  "source": "MOA wholesale market trades (農產品交易行情)",
  "notes": [
-  "wholesale data not reached: fetch failed"
+  "wholesale data not reached: fetch failed (UND_ERR_CONNECT_TIMEOUT)",
+  "curl failed: curl: (28) Connection timed out after 30000 milliseconds"
  ],
  "items": {}
 };
