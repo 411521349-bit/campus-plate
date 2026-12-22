@@ -28,7 +28,7 @@ export const INGREDIENTS=[
   {"id":"shrimp","en":"Shrimp","zh":"蝦仁","cat":"Seafood","pack":350,"liq":false,"pack_price":159,"unit_price":454.3,"status":"verified","store":"PX Mart","date":"2026","product":"嚴選鮮凍白蝦仁 350g"},
   {"id":"fish_fillet","en":"Fish fillet","zh":"魚片","cat":"Seafood","pack":300,"liq":false,"pack_price":119,"unit_price":396.7,"status":"verified","store":"PX Mart","date":"2026","product":"台灣鯛魚腹片(中) 300g"},
   {"id":"broccoli","en":"Broccoli","zh":"花椰菜","cat":"Vegetables","pack":220,"liq":false,"pack_price":49,"unit_price":222.7,"status":"verified","store":"PX Mart","date":"2026-12","product":"台灣青花菜 約220g/粒 (原價49)"},
-  {"id":"carrot","en":"Carrot","zh":"紅蘿蔔","cat":"Vegetables","pack":600,"liq":false,"pack_price":45,"unit_price":75.0,"status":"verified","store":"PX Mart","date":"2026-09","product":"紅蘿蔔(產銷履歷) 約600g/包 (原價45)"},
+  {"id":"carrot","en":"Carrot","zh":"紅蘿蔔","cat":"Vegetables","pack":600,"liq":false,"pack_price":45,"unit_price":75.0,"status":"news","store":"PX Mart","date":"2026-11","product":"台灣紅蘿蔔 約600g/包, regular price NT$45 (大全聯, NOWnews 2026-11-27); same as the September shelf price"},
   {"id":"tomato","en":"Tomato","zh":"番茄","cat":"Vegetables","pack":600,"liq":false,"pack_price":65,"unit_price":108.3,"promo":true,"status":"verified","store":"PX Mart","date":"2026-12","product":"台灣牛蕃茄 約600g/盒"},
   {"id":"potato","en":"Potato","zh":"馬鈴薯","cat":"Vegetables","pack":600,"liq":false,"pack_price":59,"unit_price":98.3,"status":"verified","store":"PX Mart","date":"2026-09","product":"馬鈴薯 約600g (原價59)"},
   {"id":"onion","en":"Onion","zh":"洋蔥","cat":"Vegetables","pack":500,"liq":false,"pack_price":39,"unit_price":78.0,"promo":true,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"日本北海道洋蔥約500g"},
