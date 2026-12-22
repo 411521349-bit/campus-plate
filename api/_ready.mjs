@@ -73,7 +73,9 @@ export function trimSides(meals,overBy){
     const sides=m.buy.filter(b=>b!==main&&READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
     // A side that is the meal's only protein (tea egg next to a plain rice ball) stays.
     const protOf=b=>(READY_BY.get(b.id)?.kinds||[]).includes('protein'),addonProt=(Array.isArray(m.items)?m.items:[]).some(i=>['soy_milk','milk','greek_yogurt'].includes(i?.id));
-    for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;if(protOf(b)&&!addonProt&&!m.buy.some(o=>o!==b&&!bad.includes(o)&&protOf(o)))continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
+    // So does a lunch or dinner side that is the meal's only vegetable (roasted corn next to a rice ball).
+    const vegOf=b=>(READY_BY.get(b.id)?.kinds||[]).includes('vegetables'),mainMeal=need>1;
+    for(const b of sides){if(left<=0)break;if(f-fillOf(b)<need)continue;if(protOf(b)&&!addonProt&&!m.buy.some(o=>o!==b&&!bad.includes(o)&&protOf(o)))continue;if(mainMeal&&vegOf(b)&&!m.buy.some(o=>o!==b&&!bad.includes(o)&&vegOf(o)))continue;bad.push(b);f-=fillOf(b);const c=READY_BY.get(b.id).price*(Number(b.qty)||1);left-=c;saved+=c}
     removeBuys(m,bad);
   }
   return saved;
