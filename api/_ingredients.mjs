@@ -219,6 +219,17 @@ export function topUp(meal,codes,allow,lang='English'){
   meal.name=String(meal.name||'')+' + '+add.map(([id])=>TOPUP_NAMES[id][li]).join(' + ');
   return true;
 }
+// Still over budget after the AI repairs: make the meat or fish portion of cooked meals smaller (never under 100 g) and put the
+// same weight back as the cheapest vegetable already in that meal, so the dish and the portion size stay the same.
+// The most expensive meal goes first. Returns the NT$ saved (by our unit prices).
+const MEAT=new Set(['chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet']);
+export function trimMeat(meals,overBy){let left=overBy,saved=0;const cost=m=>(m.items||[]).reduce((a,it)=>a+(BY.get(it?.id)?.unit_price||0)*(Number(it?.g)||0)/1000,0);
+  const cooked=(meals||[]).filter(m=>m&&Array.isArray(m.items)&&!(Array.isArray(m.buy)&&m.buy.length)).sort((a,b)=>cost(b)-cost(a));
+  for(const m of cooked){if(left<=0.5)break;const veg=m.items.filter(it=>BY.get(it?.id)?.cat==='Vegetables'&&!['potato','sweet_potato'].includes(it.id)).sort((a,b)=>BY.get(a.id).unit_price-BY.get(b.id).unit_price)[0];if(!veg)continue;
+    for(const it of m.items.filter(it=>MEAT.has(it?.id)&&Number(it.g)>100).sort((a,b)=>BY.get(b.id).unit_price-BY.get(a.id).unit_price)){
+      const per=(BY.get(it.id).unit_price-BY.get(veg.id).unit_price)/1000;if(per<=0)continue;const dg=Math.min(Number(it.g)-100,Math.ceil(left/per/5)*5);if(dg<=0)continue;
+      it.g=Number(it.g)-dg;veg.g=Number(veg.g)+dg;left-=dg*per;saved+=dg*per;if(left<=0.5)break}}
+  return Math.round(saved)}
 // Small leftovers of fresh vegetables and fruit go into the meals that already use them (up to 1.5 times the portion, at most 100 g more),
 // so a pack bought is used up instead of left to spoil. Returns what was added.
 function absorb(meals,f,have,extraItems=[]){

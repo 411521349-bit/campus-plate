@@ -1,4 +1,4 @@
-import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
+import {catalogText,regionById,enrichPlan,cleanItems,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp,trimMeat} from './_ingredients.mjs';
 import {checkMeals,describe,score,markMeals,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson,firstJSON} from './_stream.mjs';
 export const maxDuration = 60;
@@ -103,6 +103,8 @@ export default {async fetch(request){
     try{const nbs=issues.filter(x=>x.codes.includes('not_bought')&&plan.meals[x.index]);if((input.meal_source==='mix'||input.meal_source==='buy')&&nbs.length){const cand=JSON.parse(JSON.stringify(plan)),used=new Set(cand.meals.flatMap(m=>Array.isArray(m?.buy)?m.buy.map(b=>b?.id):[]));
       let n=0;nbs.forEach(x=>{const m=cand.meals[x.index],cap=B?Math.max(String(m.meal).toLowerCase()==='breakfast'?35:69,Math.round(B*(String(m.meal).toLowerCase()==='breakfast'?2:3)/8)):99;if(makeBought(m,allowEarly,cap,used)){n++;m.buy.forEach(b=>used.add(b.id))}});
       if(n){const i2=allIssues(cand),r=is=>score(is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length));if(r(i2)<r(issues)){plan=cand;issues=i2;retried=true}}}}catch{}
+    // Cook or half-and-half still over budget: smaller meat portions, more of the cheapest vegetable (same dish, same weight).
+    try{if(B&&input.meal_source!=='buy'){allIssues(plan);if(dayTotal>B*1.05){const cand=JSON.parse(JSON.stringify(plan));if(trimMeat(cand.meals,dayTotal-B)){const before=dayTotal,i2=allIssues(cand);if(dayTotal<before&&score(i2.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length))<=score(issues.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length))){plan=cand;issues=i2;split.trim=before-dayTotal}}}}}catch{}
     const allow=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});plan.meals.forEach(m=>dropUnsafeBuys(m,allow));
     // Over budget with bought meals: drop small bought sides first (they can come back as optional extras).
     if(B){try{const c=enrichPlan(JSON.parse(JSON.stringify(plan)),{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang});const t=c.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0);if(t>B*1.05){let rest=t-trimSides(plan.meals,t-B);if(rest>B*1.05){const gone=[];rest-=cheapenBuys(plan.meals,rest-B,allow,gone);if(rest>B*1.05)rest-=cheapenCombos(plan.meals,rest-B,allow,gone);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}if(rest>B*1.05){const gone=trimAddons(plan.meals,rest-B);if(gone.length)['intro','budget_note'].forEach(k=>{plan[k]=withoutNames(plan[k],gone)})}}}catch{}}

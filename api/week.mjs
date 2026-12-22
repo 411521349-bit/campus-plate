@@ -1,5 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
-import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp} from './_ingredients.mjs';
+import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp,trimMeat} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
@@ -240,6 +240,16 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
               const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
               if (score(realOf(issues2)) < score(realOf(issues))) { cur = cand; out = out2; meals = meals2; issues = issues2; rep = (rep ? rep + ' ' : '') + 'topup'; }
             }
+          }
+        } catch { }
+        // Days still over budget (cook or half-and-half): smaller meat portions, more of the cheapest vegetable (same dish, same weight).
+        try {
+          if (WB && input.meal_source !== 'buy') {
+            const realOf = is => is.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
+            const cand = JSON.parse(JSON.stringify(cur)); let n = 0;
+            out.days.forEach((d, di) => { const t = d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0); if (t > WB * 1.05 && cand.days[di]) n += trimMeat(cand.days[di].meals, t - WB); });
+            if (n) { const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
+              if (score(realOf(issues2)) <= score(realOf(issues))) { cur = cand; out = out2; meals = meals2; issues = issues2; rep = (rep ? rep + ' ' : '') + 'trim ' + n; } }
           }
         } catch { }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
