@@ -94,7 +94,7 @@ export default {async fetch(request){
         const fx=o&&(o.fix||(Array.isArray(o.meals)?o.meals.find(m=>normSlot(m?.meal)===normSlot(slot))||o.meals[0]:null)||(o.name?o:null));if(!fx||!fx.name)return null;fx.meal=slot;fixBuy(fx);swapUnsafeItems([fx],allowEarly);cheapTwins([fx],input,allowEarly);return {i:x.index,meal:fx}};
       const fixes=(await Promise.allSettled(issues.slice().sort((a,b)=>(b.codes.includes('allergy')?2:b.codes.some(c=>c!=='over_budget')?1:0)-(a.codes.includes('allergy')?2:a.codes.some(c=>c!=='over_budget')?1:0)).slice(0,4).map(fixOne))).map(r=>r.status==='fulfilled'?r.value:null).filter(Boolean);
       let kept=0;for(const f of fixes){const cand={...plan,meals:plan.meals.slice()};cand.meals[f.i]=f.meal;const i1=allIssues(plan),t1b=dayTotal,i2=allIssues(cand),t2=dayTotal;const a1=score(real(i1)),a2=score(real(i2));if(a2<a1||(a2<=a1&&t2<t1b-3)){plan=cand;issues=i2;retried=true;kept++}else{issues=i1}}
-      split.rounds=round+1;if(!kept)break;
+      split.rounds=round+1;split.kept=(split.kept||0)+kept;
     }catch{break}}
     // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
     try{const GAP=new Set(['no_protein','no_vegetables','no_staple']),realOf=is=>is.map(x=>({...x,codes:x.codes.filter(c=>c!=='over_budget')})).filter(x=>x.codes.length),gaps=realOf(issues).filter(x=>x.codes.every(c=>GAP.has(c)));

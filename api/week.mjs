@@ -229,7 +229,6 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
             cur = next;
             if (kept) { retried = true; rep = round ? rep.replace(/ \| r2 \w+$/, '') + ' | r2 ok ' + kept + '/' + fixes.length : 'ok ' + kept + '/' + fixes.length; }
           } catch (e) { rep = (round ? rep + ' | r2 ' : '') + 'error:' + String(e?.name || e).slice(0, 30); break; }
-          if (!kept) break;
         }
         // A meal still missing only a protein, vegetable or staple: the server adds a plain one (tofu, greens, rice) instead of leaving a warning.
         try {
