@@ -79,6 +79,7 @@ export default {async fetch(request){
     const genMs=Date.now()-t0;
     const allowEarly=makeAllow({allergies:input.allergies,diet:input.diet,dislikes:input.dislikes});swapUnsafeItems(plan.meals,allowEarly);cheapTwins(plan.meals,input,allowEarly);alignPantry(plan.meals,pantrySet,allowEarly);
     let issues=allIssues(plan),retried=false;
+    const firstIssues=issues.map(x=>(plan.meals[x.index]?.meal||x.index)+':'+x.codes.join('+')).join(',');
     send&&send({type:'status',stage:'checking'});
     // Repair: each flagged meal is rewritten by its own small AI call (all at the same time), and a new meal is kept only if it
     // fixes something: fewer real problems, or the same problems and a cheaper day. Much faster than writing the whole day again.
@@ -111,7 +112,7 @@ export default {async fetch(request){
     plan=enrichPlan(plan,{region,keepItems,minPortions:strict,have,keepBuys,lang:input.lang,budget:dayBudget(input),allow,pantry:pantrySet});
     // The server's own verdict on the budget (the AI is told not to claim it).
     if(B){const lo=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[0]):0)},0),hi=plan.meals.reduce((a,m)=>{const n=String(m.approx_cost_twd||'').match(/\d+/g);return a+(n?Number(n[n.length-1]):0)},0);plan.budget_check={budget:B,lo,hi,over:lo>B*1.05};const raw=Number(String(input.budget||'').replace(/[^0-9.]/g,''))||0,n=String(input.meals||'').split(',').filter(x=>x.trim()).length||3;['budget_note','intro'].forEach(k=>{plan[k]=scrubBudget(plan[k],plan.budget_check.over,[B,raw,Math.round(B/n)])})}
-    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{...split,gen:genMs,total:Date.now()-t0},mode,...(tok.in?{tokens:tok}:{}),...(why?{why}:{})};
+    const final=checkMeals(plan.meals,chk);markMeals(plan.meals,final);plan.checked={retried,flagged:final.length,ms:{...split,gen:genMs,total:Date.now()-t0},mode,...(tok.in?{tokens:tok}:{}),...(why?{why}:{}),...(firstIssues?{first:firstIssues}:{})};
     return {type:'plan',plan};
   };
   if(wantStream)return ndjson(run);
