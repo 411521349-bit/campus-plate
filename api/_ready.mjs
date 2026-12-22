@@ -99,6 +99,32 @@ export function cheapenBuys(meals,overBy,allow=()=>true,gone=[]){
   }
   return saved;
 }
+// Ready-made sets for one meal that pass the check: rice, noodles or bread and a protein, filling enough for the time of day, and for lunch
+// and dinner vegetables too whenever such a set exists. A set's main item (the most filling one) is not one already eaten that day.
+export function comboOptions(slot,allow=()=>true,used=new Set()){
+  const need=slot==='breakfast'?1:1.5,items=[...READY_BY.values()].filter(r=>allow('ready',r.id)),out=[];
+  // Corn counts as a vegetable side here: every set also has rice, noodles or bread.
+  const CORN=new Set(['r_corn','r_roast_corn']),MORNING=new Set(['r_egg_crepe']);
+  const add=list=>{if(slot!=='breakfast'&&list.some(r=>MORNING.has(r.id)))return;const fill=list.reduce((a,r)=>a+r.fill,0),k=new Set(list.flatMap(r=>r.kinds));if(fill<need||!list.some(r=>r.kinds.includes('staple')&&!CORN.has(r.id))||!k.has('protein'))return;
+    const main=list.slice().sort((a,b)=>b.fill-a.fill||b.price-a.price)[0];if(used.has(main.id))return;
+    out.push({buy:list.map(r=>({id:r.id,qty:1})),price:list.reduce((a,r)=>a+r.price,0),veg:k.has('vegetables'),n:list.length,main:main.id})};
+  for(let i=0;i<items.length;i++){add([items[i]]);for(let j=i+1;j<items.length;j++){add([items[i],items[j]]);for(let l=j+1;l<items.length;l++)add([items[i],items[j],items[l]])}}
+  const veg=out.filter(o=>o.veg);return (slot!=='breakfast'&&veg.length?veg:out).sort((a,b)=>a.price-b.price||a.n-b.n);
+}
+// Still over budget after the single swaps: each bought meal, most expensive first, becomes the best ready-made set that brings
+// the day under budget (or the cheapest set if none does). Returns NT$ saved; names of removed items go in gone.
+export function cheapenCombos(meals,overBy,allow=()=>true,gone=[]){
+  let left=overBy,saved=0;const cost=m=>m.buy.reduce((a,b)=>a+(READY_BY.get(b.id)?.price||0)*(Number(b.qty)||1),0);
+  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).map(b=>READY_BY.get(b.id)).sort((a,b)=>b.fill-a.fill||b.price-a.price)[0];
+  const bought=meals.filter(m=>m&&Array.isArray(m.buy)&&m.buy.length&&mainOf(m)).sort((a,b)=>cost(b)-cost(a));
+  for(const m of bought){if(left<=0)break;const cur=cost(m),used=new Set(meals.filter(x=>x!==m&&Array.isArray(x?.buy)&&x.buy.length&&mainOf(x)).map(x=>mainOf(x).id));
+    const opts=comboOptions(String(m.meal||'').toLowerCase(),allow,used).filter(o=>o.price<cur);if(!opts.length)continue;
+    const pick=opts.slice().reverse().find(o=>cur-o.price>=left)||opts[0],old=m.buy.map(b=>READY_BY.get(b.id)).filter(Boolean);
+    m.buy=pick.buy;old.filter(r=>!pick.buy.some(b=>b.id===r.id)).forEach(r=>gone.push(r.en,r.zh,...r.names));
+    ['description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(k in m)m[k]=''});m.steps=[];m.ingredients=[];delete m.nutrition;
+    left-=cur-pick.price;saved+=cur-pick.price}
+  return saved;
+}
 // Half cook / half buy and the AI still cooked everything: the server turns that meal into a bought ready-made meal
 // (protein and staple, vegetables when possible, filling enough, within maxPrice when it can). Returns true if it did.
 export function makeBought(m,allow=()=>true,maxPrice=99,usedIds=new Set()){
