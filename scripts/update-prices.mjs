@@ -56,6 +56,8 @@ async function main(){
   let now;try{now=await trades(start,end);}catch(e){now=null;notes.push('wholesale data not reached: '+String(e.message||e).slice(0,80)+(e.cause?' ('+String(e.cause.code||e.cause.message||e.cause).slice(0,120)+')':''));
     if(!sample)try{const {execFileSync}=await import('node:child_process');notes.push('curl: '+execFileSync('curl',['-sS','-o','/dev/null','-w','%{http_code} %{ssl_verify_result} %{remote_ip}','--max-time','30',API+'?$top=1'],{encoding:'utf8'}).trim());}catch(c){notes.push('curl failed: '+String(c.stderr||c.message).trim().slice(0,160));}}
   if(now&&now.length<200){notes.push('only '+now.length+' trades this week');now=null;}
+  // No data this week (the site only answers computers in Taiwan): keep last week's prices and change nothing.
+  if(!now){console.log('No wholesale data, prices unchanged:',notes.join(' | '));return;}
   const baseCache=new Map();
   for(const id of Object.keys(MAP)){
     const c=cat.find(x=>x.id===id);if(!c)continue;
