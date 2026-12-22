@@ -26,7 +26,7 @@ export const WEEK_FOCUS=[
 export function langHint(lang){
   const l=String(lang||'');
   if(/中文|繁體|zh/i.test(l))return ' Write in Traditional Chinese as used in Taiwan (高麗菜, 馬鈴薯, 番茄, 豆漿, 便當, 電鍋), never Simplified characters or mainland terms.';
-  if(/Français|French|fr/i.test(l))return ' In French, address the student as vous and write every step in the imperative (Coupez, Faites cuire, Servez); write petit-déjeuner with a hyphen.';
+  if(/Français|French|fr/i.test(l))return ' In French, address the student as vous and write every step in the imperative (Coupez, Faites cuire, Servez); write petit-déjeuner with a hyphen, cuiseur à riz (not rice cooker) and résidence étudiante (not dortoir).';
   if(/Español|Spanish|es/i.test(l))return ' In Spanish, address the student as tú and write every step in the tú imperative (Corta, Cocina, Sirve); use the words soja (not soya), patata (not papa) and crepe de huevo for 蛋餅.';
   return '';
 }
