@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Campus Plate gives students in Taiwan meal ideas that fit their budget, dorm kitchen, time and allergies, with ingredient prices, a shopping list and a weekly plan.">
 <title>Campus Plate — Eat well, your way</title>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -693,6 +694,19 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
 @media(max-width:560px){.top nav{flex-wrap:wrap;overflow:visible;justify-content:center;row-gap:4px}.top nav a{white-space:nowrap}}
 @media(max-width:340px){.top .brand{font-size:16px!important}.top .brand img{height:30px!important}}
 @media(max-width:400px){.top .brand{font-size:19px;gap:6px}.top .brand img{height:36px}.language-picker select{min-width:0;font-size:13px;padding:6px 24px 6px 8px}}
+
+/* Phones: the Quick / Advanced switch fits on one line in every language */
+@media (max-width:480px){.mode-switch{display:flex;width:100%;box-sizing:border-box;gap:4px}.mode-btn{flex:1 1 auto;justify-content:center;white-space:nowrap;padding:9px 10px;font-size:13px;gap:4px;min-height:40px}}
+@media (max-width:360px){.mode-btn>span[aria-hidden]{display:none}}
+/* Touch screens: small buttons keep their look but get a finger-sized tap area (about 44px) */
+@media (pointer:coarse){
+.btn.sm,.have-toggle,.advisor-close,.link-btn,.footer-link,.fav-btn,.nope-btn,.cue,.edit-budget,.nav-home{position:relative}
+.btn.sm::after,.cue::after,.edit-budget::after,.nav-home::after{content:"";position:absolute;inset:-5px 0}
+.have-toggle::after{content:"";position:absolute;inset:-7px -3px}
+.advisor-close::after,.fav-btn::after,.nope-btn::after{content:"";position:absolute;inset:-5px}
+.link-btn::after,.footer-link::after{content:"";position:absolute;inset:-11px -4px}
+#siteLanguage{min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -708,7 +722,7 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
 
 <div class="wrap">
   <header class="top" id="top">
-    <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.png" alt=""><span>campus plate</span></a>
+    <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></a>
     <label class="language-picker"><span class="field-title" data-i18n="language">Language</span><select id="siteLanguage" aria-label="Website language"><option value="Tiếng Việt" selected>Tiếng Việt</option><option value="中文（繁體）">中文（繁體）</option><option value="English">English</option><option value="Français">Français</option><option value="Español">Español</option></select></label>
     <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tools">Kitchen tools</a><a href="#how" data-i18n="navHow">How it works</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
   </header>
@@ -722,7 +736,7 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
     <div class="hero-side">
       <div class="art" aria-hidden="true">
         <div class="sunburst"></div>
-        <img class="hero-logo" src="hero-logo.png" alt="">
+        <img class="hero-logo" src="hero-logo.webp" width="420" height="360" alt="" fetchpriority="high">
       </div>
       <div class="card hero-sample" id="sample">
         <div class="hs-head"><strong data-i18n="Example day">Example day</strong><span data-i18n="Rough estimates">Rough estimates</span></div>
@@ -951,7 +965,7 @@ dialog.price-dialog{width:min(760px,calc(100% - 20px))}.price-body{padding:14px 
 </div>
 
 <footer>
-  <div class="wrap"><div class="footer-brand"><img src="logo-mark.png" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button></div>
+  <div class="wrap"><div class="footer-brand"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button></div>
 </footer>
 
 <script>
