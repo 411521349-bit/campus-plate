@@ -53,7 +53,8 @@ function baseWindow(date){const full=/^\d{4}-\d{2}-\d{2}$/.test(date),d=new Date
 async function main(){
   const cat=catalog(),prev=previous(),items={},notes=[];
   const end=addDays(new Date(iso(today)+'T00:00:00Z'),-1),start=addDays(end,-6);
-  let now;try{now=await trades(start,end);}catch(e){now=null;notes.push('wholesale data not reached: '+String(e.message||e).slice(0,120));}
+  let now;try{now=await trades(start,end);}catch(e){now=null;notes.push('wholesale data not reached: '+String(e.message||e).slice(0,80)+(e.cause?' ('+String(e.cause.code||e.cause.message||e.cause).slice(0,120)+')':''));
+    if(!sample)try{const {execFileSync}=await import('node:child_process');notes.push('curl: '+execFileSync('curl',['-sS','-o','/dev/null','-w','%{http_code} %{ssl_verify_result} %{remote_ip}','--max-time','30',API+'?$top=1'],{encoding:'utf8'}).trim());}catch(c){notes.push('curl failed: '+String(c.stderr||c.message).trim().slice(0,160));}}
   if(now&&now.length<200){notes.push('only '+now.length+' trades this week');now=null;}
   const baseCache=new Map();
   for(const id of Object.keys(MAP)){
