@@ -734,6 +734,29 @@ body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
 .dock-count,.unread-badge{top:1px;right:calc(50% - 30px)}
 #chat.advisor-window{bottom:calc(74px + env(safe-area-inset-bottom));max-height:calc(100dvh - 90px)}
 }
+
+/* Advisor on every screen: only as tall as the conversation (up to the old height), no big empty box */
+#chat.advisor-window{height:auto;max-height:min(560px,calc(100dvh - 36px))}
+#chat .log{flex:1 1 auto;min-height:0}
+/* ===== Phones (round 2): one-row header menu, compact advisor ===== */
+@media (max-width:560px){
+/* Header menu: the four sections in one even row; Home and Saved live in the bottom bar */
+.top nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px;overflow:visible;border-radius:16px}
+.top nav a.nav-home,.top nav a.saved-nav{display:none!important}
+.top nav a{min-height:42px;padding:6px 3px;font-size:12px;line-height:1.15;white-space:normal;text-align:center;border-radius:11px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:anywhere}
+/* Advisor: a light sheet only as tall as the conversation */
+#chat.advisor-window{left:8px;right:8px;bottom:calc(65px + env(safe-area-inset-bottom));width:auto;height:auto;max-height:min(62dvh,520px);border-radius:18px;box-shadow:0 -6px 28px rgba(23,51,42,.18)}
+#chat .log{flex:1 1 auto;min-height:0;padding:10px 10px 4px}
+.advisor-head{padding:8px 8px 8px 12px}
+.advisor-title{gap:8px}
+.advisor-avatar{width:28px;height:28px;font-size:15px;border-width:1.5px}
+.advisor-title h2{font-size:15px}
+.advisor-title p{display:none}
+.advisor-close{width:30px;height:30px;font-size:19px}
+#chat .chips{padding:6px 10px 2px}
+#chat .row{padding:8px 10px 10px}
+#chat .log .b{padding:8px 12px;border-width:1.5px;border-radius:14px;font-size:14px;line-height:1.4}
+}
 </style>
 </head>
 <body>
@@ -1334,7 +1357,7 @@ async function api(url, body) {
 const PHOTO_IMGS=new Map();
 function photoImg(url){let i=PHOTO_IMGS.get(url);if(!i){i=new Image();i.decoding="async";i.src=url;PHOTO_IMGS.set(url,i);if(PHOTO_IMGS.size>60)PHOTO_IMGS.delete(PHOTO_IMGS.keys().next().value)}return i}
 function prefetchPhoto(m){try{const name=String(m?.name||"").trim();if(name.length<2||(Array.isArray(m.buy)&&m.buy.length)||location.protocol==="file:")return;photoImg(photoSrc(name,false,0))}catch{}}
-function photoSrc(pname,bought,r){return "/api/dish-image?name="+encodeURIComponent(String(pname).slice(0,80))+(bought?"&t=b":"")+"&v=5"+(r?"&r="+r:"")}
+function photoSrc(pname,bought,r){return "/api/dish-image?name="+encodeURIComponent(String(pname).slice(0,80))+(bought?"&t=b":"")+"&v=6"+(r?"&r="+r:"")}
 function dishPhoto(m,k){
   const art=el("div","meal-visual loading");
   const name=String(m.name||"").trim(),bought=Array.isArray(m.buy)&&m.buy.length>0;
