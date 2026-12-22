@@ -87,7 +87,7 @@ const AIRFRY=/air[- ]?fr(y|ied|ying|yer)|氣炸|chiên không dầu|nồi chiên
 // Other appliances a recipe may ask for; flagged when the student listed appliances and this one is not among them.
 const TOOLS={rice_cooker:/rice[- ]?cooker|電鍋|電子鍋|nồi cơm|cuiseur à riz|arrocera/i,oven:/\boven\b|烤箱|lò nướng|au four|horno/i,air_fryer:/air[- ]?fr(y|ied|ying|yer)|氣炸|chiên không dầu|friteuse à air|freidora de aire/i};
 // Foods that must be cooked before eating (for "No cooking" plans).
-const COOK_IDS=new Set(['chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet','eggs','eggs_premium','white_rice','brown_rice','pasta','noodles_egg','noodles_thin','potato','sweet_potato','spinach','broccoli','mushroom','bok_choy','daikon','loofah','enoki','king_oyster','pumpkin']);
+const COOK_IDS=new Set(['lentils','edamame','chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet','eggs','eggs_premium','white_rice','brown_rice','pasta','noodles_egg','noodles_thin','potato','sweet_potato','spinach','broccoli','mushroom','bok_choy','daikon','loofah','enoki','king_oyster','pumpkin']);
 // Diet: meat and fish, and (for vegan) eggs and dairy.
 const MEAT_IDS=new Set(['chicken_breast','chicken_thigh','chicken_wings','pork_loin','pork_belly','ground_pork','beef','ground_beef','salmon','shrimp','fish_fillet']);
 const ANIMAL_IDS=new Set(['eggs','eggs_premium','noodles_egg','tofu','milk','greek_yogurt']);
