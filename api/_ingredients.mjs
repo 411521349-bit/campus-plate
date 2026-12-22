@@ -1,5 +1,6 @@
 import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
 import {NAMES_VI_FR_ES} from './_names.mjs';
+import {LIVE} from './_live_prices.mjs';
 // Ingredient price table for Campus Plate (Taiwan).
 // status "verified": checked on the date shown from a live PX Mart or Carrefour listing (user-supplied sheet).
 // status "estimate": a placeholder estimate until a real listing is entered. Replace pack_price (and unit_price) and set status to "verified".
@@ -58,6 +59,11 @@ export const INGREDIENTS=[
   {"id":"ginger","en":"Ginger","zh":"薑","cat":"Other","pack":300,"liq":false,"pack_price":59,"unit_price":196.7,"status":"verified","store":"Carrefour","date":"2025","product":"履歷老薑 約300g"},
   {"id":"eggs","en":"Eggs","zh":"雞蛋","cat":"Dairy & Eggs","pack":630,"liq":false,"pack_price":104,"unit_price":165.1,"status":"verified","store":"PX Mart","date":"2026-12-14","product":"味全木崗高品質雞蛋 10入"}
 ];
+// Vegetables and fruit follow the wholesale market every week (scripts/update-prices.mjs). The hand-checked
+// shelf price stays the anchor; a factor is used only while it is fresh and was worked out for this shelf price.
+export const LIVE_DATE=LIVE&&LIVE.updated&&Date.now()-Date.parse(LIVE.updated)<21*864e5?LIVE.updated:null;
+if(LIVE_DATE)INGREDIENTS.forEach(i=>{const l=LIVE.items?.[i.id];if(!l||l.base_date!==i.date||!(l.factor>=0.7&&l.factor<=1.8)||l.factor===1)return;
+  i.shelf_price=i.pack_price;i.unit_price=Math.round(i.unit_price*l.factor*10)/10;i.pack_price=Math.round(i.pack_price*l.factor);i.market={date:LIVE_DATE,change:Math.round((l.factor-1)*100)};});
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
 const KIND={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Fruits:'vegetables',Staples:'staple'};
 const SHOP={protein:'protein',vegetables:'vegetables',staple:'staples',other:'other'};
@@ -138,7 +144,10 @@ const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
 const TWIN={tofu:'firm_tofu',noodles_egg:'noodles_thin',eggs_premium:'eggs'};
 // The meal's words follow the swap, so the name does not still say "egg tofu".
 const TWIN_WORDS={tofu:[[/雞蛋豆腐|鸡蛋豆腐|蛋豆腐/g,'板豆腐'],[/egg tofu/gi,'firm tofu'],[/đậu (?:hũ|phụ) (?:non )?trứng/gi,'đậu phụ'],[/tofu (?:aux|à l')\s?œufs?/gi,'tofu ferme'],[/tofu de huevo/gi,'tofu firme']],noodles_egg:[[/雞蛋麵|蛋麵/g,'細麵'],[/egg noodles?/gi,'thin noodles'],[/mì trứng/gi,'mì sợi'],[/nouilles aux œufs/gi,'nouilles fines'],[/fideos de huevo/gi,'fideos finos']]};
-export function swapUnsafeItems(meals,allow){if(!allow)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;const done=new Set();m.items.forEach(it=>{const t=TWIN[it?.id];if(t&&!allow('item',it.id)&&allow('item',t)){done.add(it.id);it.id=t;n++}});
+// The model sometimes picks egg tofu (id "tofu") for a dish it calls firm tofu: follow the dish's own words.
+const FIRM_TOFU=/firm tofu|板豆腐|老豆腐|tofu (ferme|firme|duro)|đậu phụ (cứng|chiên|rán)|đậu hũ (cứng|chiên)/i,EGG_TOFU=/egg tofu|雞蛋豆腐|tofu (aux|à l’|à l')œufs?|tofu de huevo|đậu (phụ|hũ) trứng/i;
+export function matchTofu(meals){let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;const t=[m.name,m.description,m.protein].join(' ');if(!FIRM_TOFU.test(t)||EGG_TOFU.test(t)||m.items.some(it=>it?.id==='firm_tofu'))return;m.items.forEach(it=>{if(it?.id==='tofu'){it.id='firm_tofu';n++}})});return n;}
+export function swapUnsafeItems(meals,allow){matchTofu(meals);if(!allow)return 0;let n=0;(meals||[]).forEach(m=>{if(!m||!Array.isArray(m.items))return;const done=new Set();m.items.forEach(it=>{const t=TWIN[it?.id];if(t&&!allow('item',it.id)&&allow('item',t)){done.add(it.id);it.id=t;n++}});
   // The AI may pick the safe item but still write "egg tofu" in the name: fix the words too.
   Object.entries(TWIN).forEach(([bad,good])=>{if(!allow('item',bad)&&m.items.some(it=>it?.id===good))done.add(bad)});
   done.forEach(id=>{const rules=TWIN_WORDS[id]||[];const fix=v=>typeof v==='string'?rules.reduce((a,[re,to])=>a.replace(re,w=>/^[A-ZÀ-Ỹ]/.test(w)?to[0].toUpperCase()+to.slice(1):to),v):v;['name','description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(m[k])m[k]=fix(m[k])});['ingredients','steps'].forEach(k=>{if(Array.isArray(m[k]))m[k]=m[k].map(fix)})})});return n}

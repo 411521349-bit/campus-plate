@@ -1,0 +1,38 @@
+name: Update vegetable and fruit prices
+# Every Monday 09:17 Taiwan time, and whenever the price script itself changes.
+on:
+  schedule:
+    - cron: '17 1 * * 1'
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/update-prices.mjs'
+      - '.github/workflows/update-prices.yml'
+permissions:
+  contents: write
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read this week's wholesale prices
+        run: node scripts/update-prices.mjs
+      - name: Check the site still loads the prices
+        run: node -e "import('./api/_ingredients.mjs').then(m=>console.log('ingredients ok',m.LIVE_DATE))"
+      - name: Save the new prices
+        run: |
+          if git diff --quiet; then echo "No change"; exit 0; fi
+          git config user.name "campus-plate-prices[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add api/_live_prices.mjs
+          git commit -m "Weekly vegetable and fruit prices from the MOA wholesale market"
+          git pull --rebase origin main
+          git push origin HEAD:main
