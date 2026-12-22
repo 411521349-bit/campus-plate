@@ -3,7 +3,7 @@ import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddon
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS} from './_quality.mjs';
-import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY,cheapReady,readyFloor} from './_ready.mjs';
+import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY,cheapReady,readyFloor, topUpBuy} from './_ready.mjs';
 export const maxDuration = 60;
 // Days written per parallel AI call: [[1,2],[3,4],[5,6],[7,7]].
 // One day per AI call, all at the same time: a 7-day plan takes about as long as one day.
@@ -236,7 +236,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           const gaps = realOf(issues).filter(x => x.codes.every(c => GAP.has(c)));
           if (gaps.length) {
             const cand = JSON.parse(JSON.stringify(cur)), at = cand.days.flatMap(d => d.meals);
-            if (gaps.filter(x => topUp(at[x.index], x.codes, allow, input.lang)).length) {
+            if (gaps.filter(x => { const m = at[x.index]; return Array.isArray(m?.buy) && m.buy.length ? topUpBuy(m, x.codes, allow) : topUp(m, x.codes, allow, input.lang); }).length) {
               const out2 = enrichWeek(JSON.parse(JSON.stringify(cand)), { region, minPortions: strict, have, lang: input.lang, budget: WB, allow, pantry: pantrySet }), meals2 = out2.days.flatMap(d => d.meals), issues2 = withBudget(out2, checkMeals(meals2, chk));
               if (score(realOf(issues2)) < score(realOf(issues))) { cur = cand; out = out2; meals = meals2; issues = issues2; rep = (rep ? rep + ' ' : '') + 'topup'; }
             }

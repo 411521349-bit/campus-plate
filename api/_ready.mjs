@@ -125,6 +125,10 @@ export function cheapenCombos(meals,overBy,allow=()=>true,gone=[]){
     left-=cur-pick.price;saved+=cur-pick.price}
   return saved;
 }
+// A bought lunch or dinner without vegetables: add the cheapest allowed ready-made vegetable side (roasted corn, a corn cob).
+// Other gaps of a bought meal are left to the AI repair. Returns true if it added something.
+export function topUpBuy(m,codes,allow=()=>true){if(!m||!Array.isArray(m.buy)||!codes.includes('no_vegetables'))return false;
+  const side=['r_roast_corn','r_corn','r_egg_salad'].find(id=>READY_BY.has(id)&&allow('ready',id)&&!m.buy.some(b=>b.id===id));if(!side)return false;m.buy.push({id:side,qty:1});return true}
 // Half cook / half buy and the AI still cooked everything: the server turns that meal into a bought ready-made meal
 // (protein and staple, vegetables when possible, filling enough, within maxPrice when it can). Returns true if it did.
 export function makeBought(m,allow=()=>true,maxPrice=99,usedIds=new Set()){
