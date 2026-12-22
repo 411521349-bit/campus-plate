@@ -166,9 +166,10 @@ export const score=issues=>issues.reduce((a,x)=>a+(x.codes.includes('allergy')?1
 export function markMeals(meals,issues){meals.forEach(m=>{if(m){delete m.check;delete m.allergy_hits;delete m.dislike_hits}});issues.forEach(x=>{const m=meals[x.index];if(!m)return;m.check=x.codes;if(x.allergy.length)m.allergy_hits=x.allergy;if(x.dislike.length)m.dislike_hits=x.dislike});}
 
 // Extra planner rule from the appliances the student listed: what is missing must not be used.
-export function applianceRule(appliances){
+export function applianceRule(appliances,mode){
   const a=String(appliances||'').trim();
-  if(!a)return '';
+  // Quick mode never asks about the kitchen, so an empty list there means "not asked", not "none".
+  if(!a)return mode==='quick'?'\nAPPLIANCES: not asked (quick mode). Assume a basic shared dorm kitchen: a rice cooker (電鍋), a microwave, an electric kettle and one pan on an induction cooker. Keep cooking simple, and never tell the student they have no appliances or no kitchen.':'';
   const names={rice_cooker:'a rice cooker (電鍋)',oven:'an oven',air_fryer:'an air fryer'},miss=Object.entries(TOOLS).filter(([,re])=>!re.test(a)).map(([k])=>names[k]);
   let r=`\nAPPLIANCES: the student has only: ${a}.${miss.length?' Do not use '+miss.join(', ')+'.':''}`;
   if(!STOVE_OK.test(a)){const uses=[];if(TOOLS.rice_cooker.test(a))uses.push('the rice cooker steams meat, fish, eggs, tofu and vegetables, cooks rice, congee and one-pot rice, and braises');if(/microwave|微波|vi sóng|micro-ondes|microondas/i.test(a))uses.push('the microwave steams vegetables and eggs, cooks microwave rice and reheats');if(/kettle|熱水壺|ấm|bouilloire|hervidor/i.test(a))uses.push('the kettle makes oats or instant noodles');if(TOOLS.air_fryer.test(a))uses.push('the air fryer makes crispy air-fried food (call it air-fried)');
