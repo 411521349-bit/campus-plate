@@ -791,6 +791,9 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 .advisor-title p{display:block;margin:1px 0 0;font-size:11.5px}
 .advisor-close{color:#3d5249}
 }
+
+/* Dish photos are 3:2: show the whole picture so no bowl, plate or glass is cut off */
+.meal .meal-visual:not(.fallback),.dm-body .meal-visual:not(.fallback){height:auto!important;aspect-ratio:3/2}
 </style>
 </head>
 <body>
