@@ -52,7 +52,7 @@ export default {async fetch(request){
   const askSplit=async(emit,B,send)=>{
     const slots=wanted();
     const menuAsk=`\nTHIS CALL: first choose the day's menu only. Return only JSON {"intro":"...","budget_note":"...","menu":[{"meal":"breakfast|lunch|dinner","name":"...","description":"one short sentence","bought":false}]} with exactly one entry for each requested meal (${slots.join(', ')}), in that order. "bought" is true only for a bought ready-made meal. The full recipes are written next, one call per meal, so choose dishes that together follow every rule above (variety, budget, allergies, appliances, time).`;
-    const m=await hedge(sig=>callJSON(instructions+menuAsk,Math.min(16000,50000-(Date.now()-t0)),900,sig),8000,18000);
+    const m=await hedge(sig=>callJSON(instructions+menuAsk,Math.min(16000,50000-(Date.now()-t0)),900,sig),6500,18000);
     const menu=(Array.isArray(m?.menu)?m.menu:[]).filter(x=>x&&x.name).map(x=>({...x,meal:normSlot(x.meal),name:String(x.name).slice(0,140),description:String(x.description||'').slice(0,300)}));
     split.menu=Date.now()-t0;const day=slots.map(s=>menu.find(x=>x.meal===s));if(day.some(x=>!x))throw Error('menu '+JSON.stringify(menu.map(x=>x.meal)));
     if(emit){day.forEach((x,i)=>emit(x,i));send&&send({type:'status',stage:'recipes'})}
@@ -61,7 +61,7 @@ export default {async fetch(request){
       const one=`\nTHIS CALL: the day's menu is already chosen: ${list}. Write ONLY the full ${x.meal}: "${x.name}"${x.bought?', a bought ready-made meal with a buy array':''}. Keep that dish and its name.${B?` Aim for about NT$${Math.round(B*w[x.meal]/tw)} for this meal.`:''} Return only JSON {"meal":{one meal object in the shape above, with "meal":"${x.meal}"}}.`;
       const o=await callJSON(instructions+one,Math.min(24000,52000-(Date.now()-t0)),1800,sig);
       const fx=o&&(o.meal&&typeof o.meal==='object'?o.meal:Array.isArray(o.meals)?o.meals[0]:(o.name?o:null));if(!fx||!fx.name)throw Error('meal');
-      fx.meal=x.meal;fx.name=x.name;fixBuy(fx);return fx},12000,34000)));
+      fx.meal=x.meal;fx.name=x.name;fixBuy(fx);return fx},8500,34000)));
     return {intro:String(m.intro||''),budget_note:String(m.budget_note||''),meals,shopping:[]}};
   const run=async send=>{
     const emit=send?(m,i)=>send({type:'meal',index:i,meal:{meal:String(m?.meal||''),name:String(m?.name||''),description:String(m?.description||''),prep_minutes:m?.prep_minutes}}):null;
