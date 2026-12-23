@@ -795,6 +795,26 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 /* Dish photos are 3:2: show the whole picture so no bowl, plate or glass is cut off */
 .meal .meal-visual:not(.fallback),.dm-body .meal-visual:not(.fallback){height:auto!important;aspect-ratio:3/2}
 .pr-live{color:#1d6b45;font-weight:600}
+
+/* How the AI works: four steps under the tutorial */
+.ai-flow-wrap{margin-top:34px}
+.ai-flow-title{margin:0;font:800 clamp(21px,2.4vw,26px)/1.2 "Bricolage Grotesque",sans-serif;letter-spacing:-.01em}
+.ai-flow-sub{margin:8px 0 18px}
+.steps.ai-flow{grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.steps.ai-flow:before{display:none}
+.ai-flow .step h4{margin:0;font-size:17px;line-height:1.35;letter-spacing:-.01em}
+.ai-flow .step:nth-child(1) .step-art{background:#fff4cf}.ai-flow .step:nth-child(2) .step-art{background:#e4f6eb}.ai-flow .step:nth-child(3) .step-art{background:#ffebe4}.ai-flow .step:nth-child(4) .step-art{background:#e8eefc}
+@media (max-width:980px){.steps.ai-flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){
+.ai-flow-wrap{margin-top:26px}
+.steps.ai-flow{grid-template-columns:1fr;gap:10px}
+.ai-flow .step{display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:start;padding:12px 14px}
+.ai-flow .step .step-top{grid-row:1/span 2;margin:0;flex-direction:column;gap:6px}
+.ai-flow .step .step-art{width:44px;height:44px;font-size:23px;border-radius:12px}
+.ai-flow .step .n{display:none}
+.ai-flow .step h4{font-size:15.5px}
+.ai-flow .step p{margin-top:3px}
+}
 </style>
 </head>
 <body>
@@ -1028,6 +1048,16 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
       <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🔄</div><div class="n">04</div></div><h3>Change what you do not like</h3><p>Press Replace this meal for a new dish, or open the chat button to ask the advisor.</p></div>
       <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🛒</div><div class="n">05</div></div><h3>Go shopping</h3><p>Tap each item to cross it out. Copy or print the list for the shop.</p></div>
       <div class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">📌</div><div class="n">06</div></div><h3>Keep it for later</h3><p>Save this menu, find old plans in Recent menus, or try Kitchen tools for your fridge and the whole week.</p></div>
+    </div>
+    <div class="ai-flow-wrap">
+      <h3 class="ai-flow-title" id="aiFlowTitle" data-i18n="aiFlowTitle">How the AI works</h3>
+      <p class="sub ai-flow-sub" data-i18n="aiFlowSub">The AI suggests, and the rules decide. That is why every meal comes with a check.</p>
+      <ol class="steps ai-flow" aria-labelledby="aiFlowTitle">
+        <li class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧑‍🎓</div><div class="n">1</div></div><h4 data-i18n="aiF1t">You answer</h4><p data-i18n="aiF1">Budget, meals, kitchen, time and allergies.</p></li>
+        <li class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🤖</div><div class="n">2</div></div><h4 data-i18n="aiF2t">The AI drafts</h4><p data-i18n="aiF2">A language model picks dishes from a list of real Taiwan ingredients and writes the steps.</p></li>
+        <li class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">✅</div><div class="n">3</div></div><h4 data-i18n="aiF3t">The server checks</h4><p data-i18n="aiF3">Every meal is tested against rules: protein, vegetables, staple, portion, allergies, budget and kitchen tools.</p></li>
+        <li class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧾</div><div class="n">4</div></div><h4 data-i18n="aiF4t">Fix and price</h4><p data-i18n="aiF4">A meal that fails is fixed or rewritten. Prices are added up from real shelf prices, never guessed by the AI.</p></li>
+      </ol>
     </div>
   </section>
 
@@ -1266,6 +1296,12 @@ TEXT["Español"]["Follows the wholesale market: {p} since the shelf check, updat
 TEXT["Tiếng Việt"].navTools="Công cụ nhà bếp";TEXT["中文（繁體）"].navTools="廚房小工具";TEXT.Français.navTools="Outils de cuisine";TEXT.Español.navTools="Utilidades";
 Object.assign(TEXT.English,{"Saved on this device. Open it from Saved menu in the top bar.": "Saved on this device. Open it any time from Saved menu."});
 for(const k in TEXT.Français){const v=TEXT.Français[k];if(typeof v==='string'&&v.includes("'"))TEXT.Français[k]=v.replace(/(\p{L})'(\p{L})/gu,'$1’$2')}
+
+/* How the AI works strip */
+Object.assign(TEXT["Tiếng Việt"],{"aiFlowTitle": "AI hoạt động thế nào", "aiFlowSub": "AI gợi ý, còn quy tắc mới là thứ quyết định. Vì vậy bữa nào cũng được kiểm tra.", "aiF1t": "Bạn trả lời", "aiF1": "Ngân sách, các bữa, bếp, thời gian và dị ứng.", "aiF2t": "AI viết nháp", "aiF2": "Một mô hình ngôn ngữ chọn món từ danh sách nguyên liệu thật ở Đài Loan và viết cách làm.", "aiF3t": "Máy chủ kiểm tra", "aiF3": "Từng bữa được kiểm tra theo quy tắc: đạm, rau, tinh bột, khẩu phần, dị ứng, ngân sách và dụng cụ bếp.", "aiF4t": "Sửa và tính giá", "aiF4": "Bữa nào không đạt sẽ được sửa hoặc viết lại. Giá được cộng từ giá thật ở siêu thị, AI không tự đoán."});
+Object.assign(TEXT["中文（繁體）"],{"aiFlowTitle": "AI 如何運作", "aiFlowSub": "AI 負責提案，規則負責把關。所以每一餐都附上檢查結果。", "aiF1t": "你填寫需求", "aiF1": "預算、餐別、廚具、時間與過敏原。", "aiF2t": "AI 擬菜單", "aiF2": "語言模型從台灣真實食材清單中挑選菜色，並寫出做法。", "aiF3t": "伺服器檢查", "aiF3": "每一餐都要通過規則檢查：蛋白質、蔬菜、主食、份量、過敏原、預算與廚具。", "aiF4t": "修正並計價", "aiF4": "沒通過的餐會被修正或重寫。價格由真實賣場售價加總，不讓 AI 猜。"});
+Object.assign(TEXT["Français"],{"aiFlowTitle": "Comment fonctionne l’IA", "aiFlowSub": "L’IA propose, les règles décident. C’est pourquoi chaque repas est contrôlé.", "aiF1t": "Vous répondez", "aiF1": "Budget, repas, cuisine, temps et allergies.", "aiF2t": "L’IA rédige", "aiF2": "Un modèle de langage choisit des plats parmi de vrais ingrédients de Taïwan et écrit les étapes.", "aiF3t": "Le serveur vérifie", "aiF3": "Chaque repas est contrôlé selon des règles : protéines, légumes, féculent, portion, allergies, budget et équipement.", "aiF4t": "Correction et prix", "aiF4": "Un repas qui échoue est corrigé ou réécrit. Les prix viennent de vrais prix en magasin, jamais devinés par l’IA."});
+Object.assign(TEXT["Español"],{"aiFlowTitle": "Cómo funciona la IA", "aiFlowSub": "La IA propone y las reglas deciden. Por eso cada comida pasa un control.", "aiF1t": "Tú respondes", "aiF1": "Presupuesto, comidas, cocina, tiempo y alergias.", "aiF2t": "La IA hace un borrador", "aiF2": "Un modelo de lenguaje elige platos de una lista de ingredientes reales de Taiwán y escribe los pasos.", "aiF3t": "El servidor revisa", "aiF3": "Cada comida pasa un control con reglas: proteína, verduras, base, ración, alergias, presupuesto y utensilios.", "aiF4t": "Corrección y precio", "aiF4": "Si una comida falla, se corrige o se reescribe. Los precios salen de precios reales en tienda; la IA nunca los adivina."});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label);if(n.closest(".floating-dock"))n.title=label});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
