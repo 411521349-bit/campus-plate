@@ -31,7 +31,9 @@ const ALLERGENS={
 const GROUP_WORDS={fish:['seafood','海鮮','hải sản','fruits de mer','marisco','mariscos'],shellfish:['seafood','海鮮','hải sản','fruits de mer','marisco','mariscos','甲殼'],tree_nut:['hạt'],milk:['lactose']};
 const COMPILED=Object.fromEntries(Object.entries(ALLERGENS).map(([k,a])=>[k,{...a,re:a.words.map(w=>[wordRe(w),negRe(w)])}]));
 const has=(text,re)=>{re.lastIndex=0;return re.test(text)};
-function strip(text,a){let t=' '+text.toLowerCase()+' ';a.skip.forEach(s=>{t=t.split(s.toLowerCase()).join(' ')});a.re.forEach(([,neg])=>{t=t.replace(neg,' ')});return t}
+// Chinese phrases that name an allergen without the food being there: "無蛋奶" (no egg or milk), "豬肉蛋白" (pork protein, not egg white).
+const ZH_NOT=/(?:無|无|不含|沒有|没有|不加|不使用|免)(?:蛋奶|奶蛋|蛋(?:類)?[、與和及或]奶(?:類)?|奶(?:類)?[、與和及或]蛋(?:類)?)|(?:肉|魚肉|優質|植物性?|動物性?|大豆|黃豆|豆類|豐富|完整)蛋白(?!質)/g;
+function strip(text,a){let t=' '+text.toLowerCase().replace(ZH_NOT,' ')+' ';a.skip.forEach(s=>{t=t.split(s.toLowerCase()).join(' ')});a.re.forEach(([,neg])=>{t=t.replace(neg,' ')});return t}
 // Split on punctuation only: a dish name such as "egg pancake with soy milk and banana" stays one phrase.
 const terms=s=>String(s||'').toLowerCase().split(/[,，、;；/\n]/).map(x=>x.trim().replace(/^(?:no|avoid|không ăn|không|tránh|不吃|不要)\s+/,'')).filter(x=>x.length>=2&&x.length<=60);
 
@@ -101,7 +103,7 @@ function dietHit(m,diet){
   if(buy.length&&buy.length===(Array.isArray(m.buy)?m.buy.length:0))return diet==='vegan'&&(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'));
   // Chinese mock meat (素肉, 素雞...) and "vegetarian ..." names are not meat.
   // 雞蛋 (egg), 牛奶 (milk), 牛蒡 (burdock), 牛油果 (avocado), 牛肝菌 (porcini) and 魚腥草 contain a meat character but are not meat.
-  const text=' '+mealText(m).replace(/蛋白質|蛋白质|高蛋白|雞蛋|鸡蛋|牛奶|牛乳|牛蒡|牛油果|牛肝菌|魚腥草|鴨蛋|鸭蛋/g,' ').replace(/素[\u3400-\u9fff]{0,3}/g,' ').replace(/(vegetarian|vegan|plant-based|chay|végétarien|vegetariano|mock|faux|imitation|meatless)\s+\S+/gi,' ').toLowerCase()+' ';
+  const text=' '+mealText(m).replace(ZH_NOT,' ').replace(/蛋白質|蛋白质|高蛋白|雞蛋|鸡蛋|牛奶|牛乳|牛蒡|牛油果|牛肝菌|魚腥草|鴨蛋|鸭蛋/g,' ').replace(/素[\u3400-\u9fff]{0,3}/g,' ').replace(/(vegetarian|vegan|plant-based|chay|végétarien|vegetariano|mock|faux|imitation|meatless)\s+\S+/gi,' ').toLowerCase()+' ';
   if(MEAT_WORDS.some(re=>has(text,re)))return true;
   if(diet==='vegan'){if(ids.some(id=>ANIMAL_IDS.has(id))||buy.some(r=>r.diet!=='vegan'))return true;const t2=text.replace(/soy milk|sữa đậu nành|豆漿|豆奶|lait de soja|leche de soja|peanut butter/gi,' ');if(VEGAN_WORDS.some(re=>has(t2,re)))return true}
   return false;
