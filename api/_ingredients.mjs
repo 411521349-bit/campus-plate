@@ -115,7 +115,8 @@ const EXTRA=[
  [/starch|太白粉|地瓜粉|玉米粉|bột (bắp|năng|khoai)|fécule|maïzena|maicena|almidón/i,80,'other'],
  [/flour|麵粉|bột mì|farine|harina/i,50,'staple'],
  [/sugar|(^|[^花])糖|đường|sucre|azúcar/i,50,'other'],
- [/papaya|mango|pineapple|grapes?\b|kiwi|pear\b|watermelon|木瓜|芒果|鳳梨|葡萄|奇異果|西瓜|đu đủ|xoài|(^|\s)(ổi|cam|táo|dứa|nho)($|\s)|papaye|mangue|ananas|raisin|piña|uvas?\b/i,90,'vegetables'],
+ [/red beans?|mung beans?|紅豆|綠豆|薏仁|đậu (đỏ|xanh)|haricots? rouges?|azuki/i,130,'staple'],
+ [/(^|\s)fruits?($|\s)|水果|trái cây|(^|\s)frutas?($|\s)|papaya|mango|pineapple|grapes?\b|kiwi|pear\b|watermelon|木瓜|芒果|鳳梨|葡萄|奇異果|西瓜|đu đủ|xoài|(^|\s)(ổi|cam|táo|dứa|nho)($|\s)|papaye|mangue|ananas|raisin|piña|uvas?\b/i,90,'vegetables'],
  [/cheese|起司|乳酪|phô mai|fromage|queso/i,500,'protein'],
  [/soy sauce|醬油|nước tương|sauce soja|salsa de soja|tamari|vinegar|醋|giấm|vinaigre|vinagre/i,200,'other'],
 ];

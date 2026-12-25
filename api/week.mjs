@@ -257,6 +257,8 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
           }
         } catch { }
         issues = issues.map(x => ({ ...x, codes: x.codes.filter(c => c !== 'over_budget') })).filter(x => x.codes.length);
+        // Fridge chef lists only what to buy in items, so its grams do not cover the whole dish: no nutrition rather than a wrong one.
+        if (input.mode === 'fridge') meals.forEach(m => { if ((m.uses_pantry || []).length && (m.items || []).length < (m.ingredients || []).length - 1) delete m.nutrition; });
         markMeals(meals, issues); out.checked = { retried, flagged: issues.length, ms: { gen: tGen, total: Date.now() - t0 }, ...(rep ? { repair: rep + (repWhy.length ? ' ' + repWhy.join(',') : '') } : {}) };
         if (WB) { const over = out.days.some(d => d.meals.reduce((a, m) => a + firstN(m.approx_cost_twd), 0) > WB * 1.05); ['budget_note', 'intro'].forEach(k => { out[k] = scrubBudget(out[k], over, [WB]); }); }
         return { type: 'plan', plan: out };
