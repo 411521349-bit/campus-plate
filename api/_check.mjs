@@ -49,8 +49,8 @@ function mealText(m){
 }
 function allergyHits(m,parsed){
   const text=mealText(m),ids=new Set((Array.isArray(m.items)?m.items:[]).map(i=>i?.id)),tags=new Set((Array.isArray(m.buy)?m.buy:[]).flatMap(b=>READY_BY.get(b?.id)?.allergens||[])),hits=[];
-  parsed.keys.forEach(k=>{const a=COMPILED[k];if(a.ids.some(id=>ids.has(id))||tags.has(k)){hits.push(k);return}const t=strip(text,a);if(a.re.some(([re])=>has(t,re)))hits.push(k)});
-  parsed.custom.forEach(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});if(has(t,wordRe(w)))hits.push(w)});
+  parsed.keys.forEach(k=>{const a=COMPILED[k];if(a.ids.some(id=>ids.has(id))||tags.has(k)||tags.has('any')){hits.push(k);return}const t=strip(text,a);if(a.re.some(([re])=>has(t,re)))hits.push(k)});
+  parsed.custom.forEach(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});if(tags.has('any')||has(t,wordRe(w)))hits.push(w)});
   return hits;
 }
 function wordHits(m,list){const text=mealText(m);return list.filter(w=>{const t=strip(text,{skip:[],re:[[null,negRe(w)]]});return has(t,wordRe(w))})}
@@ -111,12 +111,12 @@ const ALT_NAMES=new Map();Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>ALT_N
 const DISLIKE_GROUPS=[[/pork|豬|猪|cerdo|porc|\bheo\b|lợn/i,['pork_loin','pork_belly','ground_pork']],[/beef|牛肉|ternera|\bres\b|bœuf|boeuf|\bbò\b/i,['beef','ground_beef']],[/chicken|雞|鸡|pollo|poulet|\bgà\b/i,['chicken_breast','chicken_thigh','chicken_wings']],[/fish|魚|鱼|pescado|poisson|\bcá\b/i,['fish_fillet','salmon']],[/shrimp|蝦|虾|camar[oó]n|gamba|crevette|\btôm\b/i,['shrimp']]];
 // Which items the student can be offered as optional extras (allergies, diet and dislikes respected).
 export function makeAllow({allergies='',diet='',dislikes=''}={}){
-  const keys=parseAllergies(allergies).keys,d=dietOf(diet),dis=terms(dislikes);
+  const parsed=parseAllergies(allergies),keys=parsed.keys,d=dietOf(diet),dis=terms(dislikes),anyAllergy=keys.length||parsed.custom.length;
   const bad=new Set(keys.flatMap(k=>COMPILED[k].ids));
   // A disliked meat in any language ("thịt heo", "cerdo", "豬肉") rules out every cut of it.
   dis.forEach(w=>DISLIKE_GROUPS.forEach(([re,ids])=>{if(re.test(w))ids.forEach(id=>bad.add(id))}));
   return (type,id)=>{
-    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh+' '+(r.names||[]).join(' ')).toLowerCase()+' ',wordRe(w)))}
+    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)||(a==='any'&&anyAllergy)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh+' '+(r.names||[]).join(' ')).toLowerCase()+' ',wordRe(w)))}
     const c=BY.get(id);if(!c||bad.has(id))return false;if(d&&MEAT_IDS.has(id))return false;if(d==='vegan'&&ANIMAL_IDS.has(id))return false;
     return !dis.some(w=>has(' '+(c.en+' '+c.zh+' '+(ALT_NAMES.get(id)||'')).toLowerCase()+' ',wordRe(w)));
   };
@@ -177,10 +177,19 @@ export function applianceRule(appliances,mode){
   return r;
 }
 
+// "No cooking" means bought ready-made meals. The shop list has no complete vegan meal, so a vegan who does not cook (or buys
+// everything) gets ready-to-eat groceries instead: cold tofu, bread, soy milk, raw vegetables.
+export function sourceFor(input){
+  const none=/no cooking/i.test(String(input.time||'')),vegan=dietOf(input.diet)==='vegan';
+  if(vegan&&(none||input.meal_source==='buy')){input.meal_source='cook';input.time='No cooking'}else if(none)input.meal_source='buy';
+}
+// Food the student already has but must not eat (kimchi with a shrimp allergy) is left out before the AI plans with it.
+export function safePantry(text,allergies){const parsed=parseAllergies(allergies);if(!parsed.keys.length&&!parsed.custom.length)return String(text||'');return String(text||'').split(/[,，、;；\n]/).map(x=>x.trim()).filter(x=>x&&!allergyHits({name:x},parsed).length).join(', ')}
 // Extra planner rule when the student chose "No cooking".
-export function timeRule(time){
+export function timeRule(time,diet){
   if(!/no cooking/i.test(String(time||'')))return '';
-  return '\nNO COOKING: the student will not cook at all. Every meal that is not bought ready-made must be ready to eat without any cooking: for example bread, banana, apple, yogurt, milk, soy milk, cucumber, tomato and oats soaked in milk. Never use raw meat, fish, eggs, rice, noodles, pasta or potatoes in items. Prefer ready-made meals from the list when one is given.';
+  const vegan=dietOf(diet)==='vegan'?' VEGAN NO-COOK: the protein is firm_tofu straight from the pack (served cold), canned chickpeas or soy_milk (at least 300 ml); the staple is bread or oats soaked in soy milk; the vegetables are tomato, cucumber, lettuce, or finely sliced raw cabbage and carrot (at least 150 g for lunch and dinner). No yogurt, milk or honey.':'';
+  return '\nNO COOKING: the student will not cook at all. Every meal that is not bought ready-made must be ready to eat without any cooking: for example bread, banana, apple, yogurt, milk, soy milk, cucumber, tomato and oats soaked in milk. Never use raw meat, fish, eggs, rice, noodles, pasta or potatoes in items. Prefer ready-made meals from the list when one is given.'+vegan;
 }
 
 // The AI does not see the server's prices, so its own sentences about what the plan costs or whether it fits the budget can be wrong.

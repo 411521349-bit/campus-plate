@@ -1,10 +1,10 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
 import {overLimit,LIMIT_TEXT} from './_limit.mjs';
 import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp,trimMeat} from './_ingredients.mjs';
-import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
+import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins,sourceFor,safePantry} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
 import {MEAL_RULES,GOALS,WEEK_FOCUS,langHint} from './_quality.mjs';
-import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY,cheapReady,readyFloor, topUpBuy} from './_ready.mjs';
+import {readyRules,fixBuy,dropUnsafeBuys,trimSides,READY_BY,cheapReady,readyFloor, topUpBuy,swapUnsafeBuys} from './_ready.mjs';
 export const maxDuration = 60;
 // Days written per parallel AI call: [[1,2],[3,4],[5,6],[7,7]].
 // One day per AI call, all at the same time: a 7-day plan takes about as long as one day.
@@ -74,12 +74,12 @@ export default {
       input = Object.fromEntries(Object.entries(fields).map(([k, n]) => [k, String(form?.[k] || '').slice(0, n)]));
       input.mode = form?.mode === 'fridge' ? 'fridge' : 'week';
       if (input.mode === 'fridge' || !['cook', 'buy', 'mix'].includes(input.meal_source)) input.meal_source = 'cook';
-      // "No cooking" means every meal is bought ready-made (fridge chef keeps using what the student has).
-      if (input.mode !== 'fridge' && /no cooking/i.test(input.time)) input.meal_source = 'buy';
+      if (input.mode !== 'fridge') sourceFor(input); // fridge chef keeps using what the student has
       input.weeks = Math.min(4, Math.max(1, Math.round(Number(form?.weeks)) || 1)); input.week_no = Math.min(input.weeks, Math.max(1, Math.round(Number(form?.week_no)) || 1));
       if (!GOALS[input.goal]) input.goal = '';
       input.days = input.mode === 'fridge' ? 1 : Math.min(7, Math.max(2, Math.round(Number(form?.days)) || 5));
       have = input.mode === 'fridge' ? new Map() : cleanHave(form?.have); if (have.size) input.leftovers = haveText(have);
+      input.pantry = safePantry(input.pantry, input.allergies);
       pantrySet = pantryIds(input.pantry || '', form?.pantry_ids);
       wantStream = form?.stream === true;
     } catch { return json({ error: 'Invalid request.' }, 400); }
@@ -91,7 +91,7 @@ Make exactly input.days day objects (labels "Day 1", "Day 2", ... translated int
 If pantry is not empty, build meals around those ingredients first, list them in uses_pantry, and do not put them in shopping unless more is needed. In mode "fridge" the dishes must mainly use the pantry and shopping must contain only the few extra items required. Never claim the student has something they did not list.
 Use affordable familiar Taiwan ingredients. Costs are computed by the server from each meal's items and the catalog unit prices below, so choose cost-effective ingredients that suit the budget without shrinking portions (see rule 6 below). These are estimates, not live store quotes. If budget is given it is per day. The server adds up the real prices and tells the student which days fit, so in budget_note do not state totals or say that the plan fits; give saving tips, and if the budget looks too small for balanced meals, say so and suggest a realistic adjustment.
 Aim for balanced meals guided by Taiwan's general My Plate advice: vegetables, a staple and protein; favor variety and beans/soy. For a vegetarian or vegan student, each meal's protein item is tofu, dried tofu, soy milk, edamame, tempeh, black soybeans, chickpeas or lentils (eggs and milk too if only vegetarian); red beans and mung beans count as the staple, not as the protein. This is general food guidance, not medical advice; never guarantee health benefits or prescribe calories, weight loss, body-shape goals, supplements or nutrition totals. Mention briefly in budget_note that individual needs differ.
-The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"<ingredient name in the language in lang>","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server computes all prices and the shopping list from items, so do not write prices or a shopping list. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).${langHint(input.lang)}${readyRules(input.meal_source, { week: true })}${tightRule(input)}${applianceRule(input.appliances,input.planner_mode)}${timeRule(input.time)}`;
+The allergies field is strict: exclude listed allergens and likely sources, never promise allergen safety, and remind the student to check labels and cross-contact. Respect dislikes. Lean towards likes and favorites. Match appliances exactly; if none are listed, offer no-cook or minimal-cook meals and never require an unavailable appliance. Respect the time limit. Every meal must have an items array covering every ingredient to buy for ONE serving: {"id":"<catalog id>","g":grams or ml}. Portions follow the meal quality rules below (an egg is about 55 g). Use catalog ids when one matches; otherwise {"name":"<ingredient name in the language in lang>","g":80,"price_per_kg":300} with a cautious estimate. Leave pantry items the student already owns out of items. The server computes all prices and the shopping list from items, so do not write prices or a shopping list. ${MEAL_RULES}${extra}\nIngredient catalog with Taiwan unit prices (NT$ per kg or L): ${catalogText()}. Student region: ${region?region.en:'not given (Taiwan average)'}; they shop at PX Mart or Carrefour, whose shelf prices are the same nationwide. Use the language in lang (default English).${langHint(input.lang)}${readyRules(input.meal_source, { week: true })}${tightRule(input)}${applianceRule(input.appliances,input.planner_mode)}${timeRule(input.time,input.diet)}`;
     const timeoutMsg = 'Could not generate a plan in time. Try fewer days or meals and try again.';
     // send(event) gets each day as soon as the AI has finished writing it (streaming); without send the answer comes in one piece.
     const t0 = Date.now();
@@ -198,7 +198,7 @@ The allergies field is strict: exclude listed allergens and likely sources, neve
         const strict = !input.pantry.trim() && input.mode !== 'fridge';
         const chk = { allergies: input.allergies, dislikes: input.dislikes, strict, appliances: input.appliances, source: input.meal_source, diet: input.diet, time: input.time };
         const allow = makeAllow({ allergies: input.allergies, diet: input.diet, dislikes: input.dislikes });
-        plan.days.forEach(d => { d.meals.forEach(m => dropUnsafeBuys(m, allow)); swapUnsafeItems(d.meals, allow); cheapTwins(d.meals, input, allow); alignPantry(d.meals, pantrySet, allow); });
+        plan.days.forEach((d, di) => { swapUnsafeBuys(d.meals, allow, di); d.meals.forEach(m => dropUnsafeBuys(m, allow)); swapUnsafeItems(d.meals, allow); cheapTwins(d.meals, input, allow); alignPantry(d.meals, pantrySet, allow); });
         const budgetDay = input.mode === 'fridge' ? 0 : Number(String(input.budget || '').replace(/[^0-9.]/g, '')) || 0;
         // Days over budget with bought meals: drop small bought sides first.
         if (budgetDay) { try { const c = enrichWeek(JSON.parse(JSON.stringify(plan)), { region, minPortions: strict, have, lang: input.lang }); c.days.forEach((d, i) => { const t = d.meals.reduce((a, m) => { const n = String(m.approx_cost_twd || '').match(/\d+/); return a + (n ? Number(n[0]) : 0); }, 0); if (t > budgetDay * 1.05 && plan.days[i]) { const sv = trimSides(plan.days[i].meals, t - budgetDay); if (t - sv > budgetDay * 1.05) trimAddons(plan.days[i].meals, t - sv - budgetDay); } }); } catch { } }
