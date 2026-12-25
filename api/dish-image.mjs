@@ -10,6 +10,7 @@ export default {
     const ref = request.headers.get('referer') || request.headers.get('origin') || '';
     try { if (!ref || new URL(ref).origin !== url.origin) return fail(403, 'Invalid request origin.'); } catch { return fail(403, 'Invalid request origin.'); }
     // Best-effort abuse guard (per server instance): cap generations per visitor and overall per hour.
+    // 100 per address, because a whole class can share the campus Wi-Fi address.
     const now = Date.now(); globalThis.__dishHits = (globalThis.__dishHits || []).filter(h => now - h.t < 3600e3);
     const ip = (request.headers.get('x-forwarded-for') || 'anon').split(',')[0].trim();
     const apiKey = process.env.OPENAI_API_KEY || process.env.CampusPlate;
@@ -17,7 +18,7 @@ export default {
     // Keep only letters, digits, spaces and a few punctuation marks; short names only.
     const name = (url.searchParams.get('name') || '').normalize('NFKC').replace(/[^\p{L}\p{N} ,'()&+\-·]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (name.length < 2) return fail(400, 'Missing dish name.');
-    if (globalThis.__dishHits.length >= 300 || globalThis.__dishHits.filter(h => h.ip === ip).length >= 40) return fail(429, 'Too many photo requests. Try again later.');
+    if (globalThis.__dishHits.length >= 300 || globalThis.__dishHits.filter(h => h.ip === ip).length >= 100) return fail(429, 'Too many photo requests. Try again later.');
     globalThis.__dishHits.push({ t: now, ip });
     // Variety: each dish gets its own table, dish and camera angle, picked from its name, so a plan does not look like one photo three times.
     const bought = url.searchParams.get('t') === 'b';
