@@ -6,6 +6,16 @@
 <meta name="description" content="Campus Plate gives students in Taiwan meal ideas that fit their budget, dorm kitchen, time and allergies, with ingredient prices, a shopping list and a weekly plan.">
 <title>Campus Plate — Eat well, your way</title>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Campus Plate">
+<meta property="og:title" content="Campus Plate — Eat well, your way">
+<meta property="og:description" content="AI meal ideas for students in Taiwan that fit a small budget, a dorm kitchen and their allergies.">
+<meta property="og:url" content="https://campus-plate-six.vercel.app/">
+<meta property="og:image" content="https://campus-plate-six.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -1298,6 +1308,10 @@ Object.assign(TEXT.English,{"Saved on this device. Open it from Saved menu in th
 for(const k in TEXT.Français){const v=TEXT.Français[k];if(typeof v==='string'&&v.includes("'"))TEXT.Français[k]=v.replace(/(\p{L})'(\p{L})/gu,'$1’$2')}
 
 /* How the AI works strip */
+TEXT["Tiếng Việt"]["You have used the AI a lot in the past hour. Please try again a little later."]="Bạn đã dùng AI khá nhiều trong một giờ qua. Lát nữa thử lại nhé.";
+TEXT["中文（繁體）"]["You have used the AI a lot in the past hour. Please try again a little later."]="過去一小時內使用 AI 的次數較多，請稍後再試。";
+TEXT["Français"]["You have used the AI a lot in the past hour. Please try again a little later."]="Vous avez beaucoup utilisé l’IA depuis une heure. Réessayez un peu plus tard.";
+TEXT["Español"]["You have used the AI a lot in the past hour. Please try again a little later."]="Has usado mucho la IA en la última hora. Inténtalo de nuevo más tarde.";
 Object.assign(TEXT["Tiếng Việt"],{"aiFlowTitle": "AI hoạt động thế nào", "aiFlowSub": "AI gợi ý, còn quy tắc mới là thứ quyết định. Vì vậy bữa nào cũng được kiểm tra.", "aiF1t": "Bạn trả lời", "aiF1": "Ngân sách, các bữa, bếp, thời gian và dị ứng.", "aiF2t": "AI viết nháp", "aiF2": "Một mô hình ngôn ngữ chọn món từ danh sách nguyên liệu thật ở Đài Loan và viết cách làm.", "aiF3t": "Máy chủ kiểm tra", "aiF3": "Từng bữa được kiểm tra theo quy tắc: đạm, rau, tinh bột, khẩu phần, dị ứng, ngân sách và dụng cụ bếp.", "aiF4t": "Sửa và tính giá", "aiF4": "Bữa nào không đạt sẽ được sửa hoặc viết lại. Giá được cộng từ giá thật ở siêu thị, AI không tự đoán."});
 Object.assign(TEXT["中文（繁體）"],{"aiFlowTitle": "AI 如何運作", "aiFlowSub": "AI 負責提案，規則負責把關。所以每一餐都附上檢查結果。", "aiF1t": "你填寫需求", "aiF1": "預算、餐別、廚具、時間與過敏原。", "aiF2t": "AI 擬菜單", "aiF2": "語言模型從台灣真實食材清單中挑選菜色，並寫出做法。", "aiF3t": "伺服器檢查", "aiF3": "每一餐都要通過規則檢查：蛋白質、蔬菜、主食、份量、過敏原、預算與廚具。", "aiF4t": "修正並計價", "aiF4": "沒通過的餐會被修正或重寫。價格由真實賣場售價加總，不讓 AI 猜。"});
 Object.assign(TEXT["Français"],{"aiFlowTitle": "Comment fonctionne l’IA", "aiFlowSub": "L’IA propose, les règles décident. C’est pourquoi chaque repas est contrôlé.", "aiF1t": "Vous répondez", "aiF1": "Budget, repas, cuisine, temps et allergies.", "aiF2t": "L’IA rédige", "aiF2": "Un modèle de langage choisit des plats parmi de vrais ingrédients de Taïwan et écrit les étapes.", "aiF3t": "Le serveur vérifie", "aiF3": "Chaque repas est contrôlé selon des règles : protéines, légumes, féculent, portion, allergies, budget et équipement.", "aiF4t": "Correction et prix", "aiF4": "Un repas qui échoue est corrigé ou réécrit. Les prix viennent de vrais prix en magasin, jamais devinés par l’IA."});
@@ -2123,8 +2137,8 @@ $("fridgePhoto").addEventListener("change",async e=>{
 function enhanceBudget(){document.querySelectorAll('input[name="budget"]').forEach(inp=>{if(inp.dataset.slider)return;inp.dataset.slider="1";const sl=document.createElement("input");sl.type="range";sl.className="budget-slider";sl.min="0";sl.max="2000";sl.step="50";sl.value=Number(inp.value)||0;sl.setAttribute("aria-label",tr("Drag to set your budget"));sl.addEventListener("input",()=>{inp.value=Number(sl.value)>0?sl.value:"";inp.dispatchEvent(new Event("input",{bubbles:true}))});inp.after(sl)})}
 // A short line under each budget field: no limit, the amount per meal, or a warning when it is too low for balanced meals.
 function budgetHint(sl){const inp=sl.previousElementSibling,fm=inp&&inp.form;if(!fm)return;let h=sl.nextElementSibling;if(!h||!h.classList.contains("budget-hint")){h=el("p","budget-hint");h.setAttribute("aria-live","polite");sl.after(h)}const v=Number(inp.value)||0,bt=fm.querySelector('[name="budget_type"]:checked'),per=!!(bt&&bt.value==="per meal"),n=Math.max(1,new FormData(fm).getAll("meals").length||3),each=per?v:Math.round(v/n);
-  const src=(fm.querySelector('[name="meal_source"]')||{}).value||"cook",floor=src==="buy"?58:src==="mix"?50:40;
-  const t=!v?tr("No budget limit."):src==="buy"&&each<floor?"⚠ "+tr("About NT${n} a meal. Buying every meal ready-made with rice and vegetables costs at least about NT$58 a meal, so this plan will go a little over. Choose “Cook everything” to stay within this budget.").replace("{n}",each):each<floor?"⚠ "+tr("About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.").replace("{n}",each):(per?"":tr("About NT${n} a meal.").replace("{n}",each));h.textContent=t;h.hidden=!t;h.classList.toggle("low",!!v&&each<floor)}
+  const nocook=(fm.querySelector('[name="time"]')||{}).value==="No cooking",src=(fm.querySelector('[name="meal_source"]')||{}).value||"cook",floor=src==="buy"||nocook?58:src==="mix"?50:40;
+  const t=!v?tr("No budget limit."):src==="buy"&&!nocook&&each<floor?"⚠ "+tr("About NT${n} a meal. Buying every meal ready-made with rice and vegetables costs at least about NT$58 a meal, so this plan will go a little over. Choose “Cook everything” to stay within this budget.").replace("{n}",each):each<floor?"⚠ "+tr("About NT${n} a meal. Balanced meals usually cost more, so the plan will likely go over. We will show by how much.").replace("{n}",each):(per?"":tr("About NT${n} a meal.").replace("{n}",each));h.textContent=t;h.hidden=!t;h.classList.toggle("low",!!v&&each<floor)}
 function syncSliders(){document.querySelectorAll("input.budget-slider").forEach(sl=>{budgetHint(sl);const inp=sl.previousElementSibling;if(!inp||inp.name!=="budget")return;const fm=inp.form,per=!!(fm&&fm.querySelector('[name="budget_type"]:checked')&&fm.querySelector('[name="budget_type"]:checked').value==="per meal"),max=per?700:2000;if(Number(sl.max)!==max){sl.max=max;sl.step=per?10:50}const v=Math.min(Number(inp.value)||0,max);if(Number(sl.value)!==v)sl.value=v})}
 enhanceBudget();syncSliders();
 // The three hero tags lead to the part of the planner they describe.
@@ -2132,7 +2146,7 @@ document.querySelectorAll("[data-pill]").forEach(a=>a.addEventListener("click",e
 $("priceSearch").addEventListener("input",drawPriceTable);
 document.addEventListener("change",e=>{if(e.target.id==="siteLanguage"&&$("priceDialog").open)setTimeout(drawPriceTable,30)});
 $("shopMode").addEventListener("click",e=>{const b=e.target.closest("button[data-m]");if(!b||b.dataset.m===shopMode)return;shopMode=b.dataset.m;try{localStorage.setItem("campusPlate.shopMode.v1",shopMode)}catch{}if(redrawMainShop)redrawMainShop();else if(plan)render(plan)});
-["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type"||n==="meals"||n==="meal_source")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
+["input","change"].forEach(t=>document.addEventListener(t,e=>{const n=e.target&&e.target.name;if(n==="budget"||n==="budget_type"||n==="meals"||n==="meal_source"||n==="time")syncSliders()}));document.addEventListener("click",()=>setTimeout(syncSliders,60));
 function showTool(name){
   document.querySelectorAll(".tool-tabs [role=tab]").forEach(t=>{const on=t.dataset.tool===name;t.setAttribute("aria-selected",String(on));t.tabIndex=on?0:-1});
   ["fridge","week","favs"].forEach(n=>{$("panel"+n[0].toUpperCase()+n.slice(1)).hidden=n!==name});

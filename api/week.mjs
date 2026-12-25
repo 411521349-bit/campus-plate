@@ -1,4 +1,5 @@
 // POST /api/week  ->  multi-day plan or a "fridge chef" plan built around ingredients the student already has.
+import {overLimit,LIMIT_TEXT} from './_limit.mjs';
 import {catalogText,regionById,enrichWeek,cleanHave,haveText,pantryIds,trimAddons,cheapPrices,swapUnsafeItems,alignPantry,topUp,trimMeat} from './_ingredients.mjs';
 import {checkMeals,markMeals,describe,score,applianceRule,timeRule,normSlot,makeAllow,scrubBudget,tightRule,cheapTwins} from './_check.mjs';
 import {readOpenAIStream,finishedItems,ndjson, firstJSON} from './_stream.mjs';
@@ -62,6 +63,7 @@ export default {
     if (!origin || origin !== new URL(request.url).origin) return json({ error: 'Invalid request origin.' }, 403);
     const apiKey = process.env.OPENAI_API_KEY || process.env.CampusPlate;
     if (!apiKey) return json({ error: 'AI is not connected yet.' }, 503);
+    if (overLimit(request, 'week')) return json({ error: LIMIT_TEXT }, 429);
     if (Number(request.headers.get('content-length') || 0) > 12000) return json({ error: 'Input is too long.' }, 413);
     let input,have=new Map(),pantrySet=new Set(),wantStream=false;
     try {
@@ -72,6 +74,8 @@ export default {
       input = Object.fromEntries(Object.entries(fields).map(([k, n]) => [k, String(form?.[k] || '').slice(0, n)]));
       input.mode = form?.mode === 'fridge' ? 'fridge' : 'week';
       if (input.mode === 'fridge' || !['cook', 'buy', 'mix'].includes(input.meal_source)) input.meal_source = 'cook';
+      // "No cooking" means every meal is bought ready-made (fridge chef keeps using what the student has).
+      if (input.mode !== 'fridge' && /no cooking/i.test(input.time)) input.meal_source = 'buy';
       input.weeks = Math.min(4, Math.max(1, Math.round(Number(form?.weeks)) || 1)); input.week_no = Math.min(input.weeks, Math.max(1, Math.round(Number(form?.week_no)) || 1));
       if (!GOALS[input.goal]) input.goal = '';
       input.days = input.mode === 'fridge' ? 1 : Math.min(7, Math.max(2, Math.round(Number(form?.days)) || 5));

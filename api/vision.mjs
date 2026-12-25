@@ -1,5 +1,6 @@
 // POST /api/vision {image:"data:image/jpeg;base64,...", lang} -> {items:["2 eggs", ...], note}
 // Looks at one photo of a fridge, shelf or counter and lists the food it can see. The photo is not stored.
+import {overLimit,LIMIT_TEXT} from './_limit.mjs';
 const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 export const maxDuration = 40;
 export default {async fetch(request){
@@ -8,6 +9,7 @@ export default {async fetch(request){
   if(!origin||origin!==new URL(request.url).origin)return json({error:'Invalid request origin.'},403);
   const apiKey=process.env.OPENAI_API_KEY||process.env.CampusPlate;
   if(!apiKey)return json({error:'AI is not connected yet.'},503);
+  if(overLimit(request,'vision'))return json({error:LIMIT_TEXT},429);
   if(Number(request.headers.get('content-length')||0)>1600000)return json({error:'Photo is missing or too large.'},413);
   let image,lang;
   try{

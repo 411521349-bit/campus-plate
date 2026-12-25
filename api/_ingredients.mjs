@@ -96,18 +96,41 @@ const num=(v,lo,hi)=>{const n=Number(v);return Number.isFinite(n)?Math.min(hi,Ma
 const nameKey=t=>String(t||'').toLowerCase().replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim().replace(/(?<=[a-z]{3})(es|s)$/,'');
 let NAME_ID=null;
 function idForName(n){
-  if(!NAME_ID){NAME_ID=new Map();Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>{const k=nameKey(n);if(k&&BY.has(id)&&id!=='tofu')NAME_ID.set(k,id)});INGREDIENTS.forEach(c=>[c.en,c.zh,c.id==='tofu'?'':c.id.replace(/_/g,' ')].forEach(x=>{const k=nameKey(x);if(k&&!NAME_ID.has(k))NAME_ID.set(k,c.id)}));[['oil','cooking_oil'],['vegetable oil','cooking_oil'],['salad oil','cooking_oil'],['沙拉油','cooking_oil'],['油','cooking_oil'],['rice','white_rice'],['白飯','white_rice'],['米飯','white_rice'],['egg','eggs'],['蛋','eggs'],['雞蛋','eggs'],['tofu','firm_tofu'],['豆腐','firm_tofu'],['毛豆','edamame'],['bánh mì','bread'],['bánh mì nướng','bread'],['bánh mì gối','bread'],['bánh mì sandwich','bread'],['toast','bread'],['吐司','bread'],['麵包','bread'],['pain','bread'],['pain de mie','bread'],['pan','bread'],['pan de molde','bread'],['pan tostado','bread'],['lentils','lentils'],['lentil','lentils'],['red lentils','lentils'],['dry lentils','lentils'],['小扁豆','lentils'],['紅扁豆','lentils'],['紅扁豆（小扁豆）','lentils'],['đậu lăng','lentils'],['đậu lăng đỏ','lentils'],['lentilles','lentils'],['lentilles corail','lentils'],['lentejas','lentils'],['lentejas rojas','lentils'],['毛豆仁','edamame'],['edamame','edamame'],['shelled edamame','edamame'],['đậu nành nhật','edamame'],['đậu edamame','edamame'],['蒜頭','garlic'],['蒜','garlic'],['蒜末','garlic'],['薑','ginger'],['trứng','eggs'],['mì','noodles_thin'],['mì gói','noodles_thin'],['mì tôm','noodles_thin'],['thịt gà','chicken_thigh'],['gà','chicken_thigh'],['cơm','white_rice'],['cơm nguội','white_rice'],['gạo','white_rice'],['đậu hũ','firm_tofu'],['đậu phụ','firm_tofu'],['œuf','eggs'],['huevo','eggs'],['riz','white_rice'],['arroz','white_rice'],['pak choi','bok_choy'],['baby bok choy','bok_choy'],['qing jiang cai','bok_choy'],['小白菜','bok_choy'],['油菜','bok_choy'],['leafy greens','bok_choy'],['green vegetables','bok_choy'],['greens','bok_choy'],['青菜','bok_choy'],['white radish','daikon'],['radish','daikon'],['sponge gourd','loofah'],['luffa','loofah'],['enoki','enoki'],['king oyster','king_oyster'],['eryngii','king_oyster'],['kabocha','pumpkin'],['squash','pumpkin'],['金瓜','pumpkin']].forEach(([a,b])=>NAME_ID.set(nameKey(a),b))}
+  if(!NAME_ID){NAME_ID=new Map();Object.entries(NAMES_VI_FR_ES).forEach(([n,id])=>{const k=nameKey(n);if(k&&BY.has(id)&&id!=='tofu')NAME_ID.set(k,id)});INGREDIENTS.forEach(c=>[c.en,c.zh,c.id==='tofu'?'':c.id.replace(/_/g,' ')].forEach(x=>{const k=nameKey(x);if(k&&!NAME_ID.has(k))NAME_ID.set(k,c.id)}));[['oil','cooking_oil'],['vegetable oil','cooking_oil'],['salad oil','cooking_oil'],['沙拉油','cooking_oil'],['油','cooking_oil'],['rice','white_rice'],['白飯','white_rice'],['米飯','white_rice'],['egg','eggs'],['蛋','eggs'],['雞蛋','eggs'],['tofu','firm_tofu'],['豆腐','firm_tofu'],['毛豆','edamame'],['bánh mì','bread'],['bánh mì nướng','bread'],['bánh mì gối','bread'],['bánh mì sandwich','bread'],['toast','bread'],['吐司','bread'],['麵包','bread'],['pain','bread'],['pain de mie','bread'],['pan','bread'],['pan de molde','bread'],['pan tostado','bread'],['lentils','lentils'],['lentil','lentils'],['red lentils','lentils'],['dry lentils','lentils'],['小扁豆','lentils'],['紅扁豆','lentils'],['紅扁豆（小扁豆）','lentils'],['đậu lăng','lentils'],['đậu lăng đỏ','lentils'],['lentilles','lentils'],['lentilles corail','lentils'],['lentejas','lentils'],['lentejas rojas','lentils'],['毛豆仁','edamame'],['edamame','edamame'],['shelled edamame','edamame'],['đậu nành nhật','edamame'],['đậu edamame','edamame'],['tỏi','garlic'],['tỏi băm','garlic'],['minced garlic','garlic'],['ail','garlic'],['ail haché','garlic'],['ajo','garlic'],['ajo picado','garlic'],['gừng','ginger'],['gừng băm','ginger'],['minced ginger','ginger'],['gingembre','ginger'],['jengibre','ginger'],['蒜頭','garlic'],['蒜','garlic'],['蒜末','garlic'],['薑','ginger'],['trứng','eggs'],['mì','noodles_thin'],['mì gói','noodles_thin'],['mì tôm','noodles_thin'],['thịt gà','chicken_thigh'],['gà','chicken_thigh'],['cơm','white_rice'],['cơm nguội','white_rice'],['gạo','white_rice'],['đậu hũ','firm_tofu'],['đậu phụ','firm_tofu'],['œuf','eggs'],['huevo','eggs'],['riz','white_rice'],['arroz','white_rice'],['pak choi','bok_choy'],['baby bok choy','bok_choy'],['qing jiang cai','bok_choy'],['小白菜','bok_choy'],['油菜','bok_choy'],['leafy greens','bok_choy'],['green vegetables','bok_choy'],['greens','bok_choy'],['青菜','bok_choy'],['white radish','daikon'],['radish','daikon'],['sponge gourd','loofah'],['luffa','loofah'],['enoki','enoki'],['king oyster','king_oyster'],['eryngii','king_oyster'],['kabocha','pumpkin'],['squash','pumpkin'],['金瓜','pumpkin']].forEach(([a,b])=>NAME_ID.set(nameKey(a),b))}
   return NAME_ID.get(nameKey(n));
 }
+// Foods students' plans often use that are not in the price table: a fixed estimate in NT$ per kg, set by hand (not by the AI).
+// Checked against shop pages in 2026: peppers NT$69 per 300 g on offer (大全聯), kimchi NT$129-170 per 600 g (全聯),
+// canned tuna NT$179 for 3 x 185 g (Yahoo). The others, and the group prices at the end, are rough estimates.
+const EXTRA=[
+ [/(^|[\s(])(salt|muối|sel|sal)($|[\s),])|鹽/i,30,'other'],
+ [/chickpea|鷹嘴豆|đậu gà|pois chiche|garbanzo/i,200,'protein'],
+ [/tuna|鮪魚|cá ngừ|(^|\s)thon($|\s)|atún/i,320,'protein'],
+ [/kimchi|kim chi|泡菜/i,250,'vegetables'],
+ [/wood ear|black fungus|木耳|mộc nhĩ|nấm mèo|champignons? noirs?|oreja de madera/i,300,'vegetables'],
+ [/black pepper|white pepper|pepper powder|ground pepper|胡椒|(^|\s)tiêu($|\s)|poivre|pimienta|powder|粉末|五香|spice|seasoning|gia vị|bột (tỏi|ớt|nghệ|cà ri)|épices|especias|香料|調味/i,800,'other'],
+ [/bell pepper|capsicum|sweet pepper|甜椒|彩椒|青椒|ớt chuông|poivron|pimiento/i,250,'vegetables'],
+ [/chil+i|辣椒|(^|\s)ớt($|\s)|piment|guindilla/i,300,'other'],
+ [/cooked rice|leftover rice|cơm nguội|剩飯|riz cuit|arroz cocido/i,40,'staple'],
+ [/starch|太白粉|地瓜粉|玉米粉|bột (bắp|năng|khoai)|fécule|maïzena|maicena|almidón/i,80,'other'],
+ [/flour|麵粉|bột mì|farine|harina/i,50,'staple'],
+ [/sugar|(^|[^花])糖|đường|sucre|azúcar/i,50,'other'],
+ [/papaya|mango|pineapple|grapes?\b|kiwi|pear\b|watermelon|木瓜|芒果|鳳梨|葡萄|奇異果|西瓜|đu đủ|xoài|(^|\s)(ổi|cam|táo|dứa|nho)($|\s)|papaye|mangue|ananas|raisin|piña|uvas?\b/i,90,'vegetables'],
+ [/cheese|起司|乳酪|phô mai|fromage|queso/i,500,'protein'],
+ [/soy sauce|醬油|nước tương|sauce soja|salsa de soja|tamari|vinegar|醋|giấm|vinaigre|vinagre/i,200,'other'],
+];
+const EXTRA_KIND=[['protein',/thịt|(^|\s)(gà|heo|bò|cá|tôm|mực)($|\s)|trứng|đậu (hũ|phụ)|poulet|porc|bœuf|boeuf|poisson|crevette|œuf|oeuf|pollo|cerdo|ternera|pescado|huevo|bean|豆/i],['vegetables',/rau|(^|\s)cải|cà (chua|rốt)|dưa|hành|nấm|giá đỗ|măng|(^|\s)bí($|\s)|quả|trái|légume|chou|épinard|tomate|carotte|champignon|oignon|verdura|espinaca|zanahoria|cebolla|seta|fruta|蔥|椒|芹|茄/i],['staple',/cơm|gạo|(^|\s)(mì|bún|phở)($|\s)|bánh mì|khoai|cháo|riz|pâtes|pain|nouille|arroz|fideos|patata|tortilla|粉/i]];
+const GROUP_PRICE={protein:300,vegetables:130,staple:90,other:400};
+function extraOf(name){const n=String(name||''),x=EXTRA.find(([re])=>re.test(n));if(x)return x;const k=(NAME_KIND.find(([,re])=>re.test(n))||EXTRA_KIND.find(([,re])=>re.test(n))||['other'])[0];return [null,GROUP_PRICE[k],k];}
 export function cleanItems(list){
   if(!Array.isArray(list))return [];
   return list.slice(0,14).map(x=>{
     const g=num(x?.g,1,1500);if(!g)return null;
     const cat=BY.get(String(x?.id||''))||BY.get(idForName(x?.name));
     if(cat)return {id:cat.id,g:Math.round(g)};
-    // Prices the AI guesses for other items are capped: nothing a student buys costs more than about NT$1000 a kg.
-    const name=String(x?.name||'').slice(0,40).trim(),nk=(NAME_KIND.find(([,re])=>re.test(name))||[])[0],p=num(x?.price_per_kg,1,nk==='vegetables'?250:nk==='staple'?250:1000);
-    return name&&p?{name,g:Math.round(g),price_per_kg:Math.round(p)}:null;
+    // Foods outside the table get a fixed server estimate; the price the AI writes is never used.
+    const name=String(x?.name||'').slice(0,40).trim();
+    return name?{name,g:Math.round(g),price_per_kg:extraOf(name)[1]}:null;
   }).filter(Boolean);
 }
 const price=(it,f)=>{const c=BY.get(it.id);return (c?c.unit_price:it.price_per_kg)*f*it.g/1000;};
@@ -115,7 +138,7 @@ const price=(it,f)=>{const c=BY.get(it.id);return (c?c.unit_price:it.price_per_k
 const STAPLE_IDS=new Set(['potato','sweet_potato']);
 // Items the AI named itself (no catalog id) are sorted by their name.
 const NAME_KIND=[['protein',/chicken|pork|beef|lamb|duck|fish|salmon|tuna|shrimp|squid|clam|crab|egg|tofu|bean curd|edamame|lentil|chickpea|ham\b|sausage|雞|豬|牛|羊|鴨|魚|蝦|魷|蛤|蟹|蛋|豆腐|豆干|毛豆/i],['staple',/rice|noodle|bread|toast|bun|pasta|udon|ramen|vermicelli|potato|oat|tortilla|dumpling|taro|飯|米|麵|饅頭|吐司|地瓜|馬鈴薯|芋頭|燕麥/i],['vegetables',/cabbage|choy|greens|lettuce|spinach|kale|broccoli|cauliflower|carrot|tomato|cucumber|onion|scallion|pepper|eggplant|zucchini|squash|pumpkin|mushroom|sprout|corn|peas\b|okra|celery|radish|bamboo|seaweed|kelp|asparagus|bean|fruit|apple|banana|orange|guava|melon|菜|花椰|蘿蔔|番茄|瓜|菇|豆芽|玉米|筍|海帶|蘋果|香蕉|橘|芭樂/i]];
-const kind=it=>{const c=BY.get(it.id);if(c)return STAPLE_IDS.has(c.id)?'staple':(KIND[c.cat]||'other');const n=String(it.name||'');const k=NAME_KIND.find(([,re])=>re.test(n));return k?k[0]:'other';};
+const kind=it=>{const c=BY.get(it.id);if(c)return STAPLE_IDS.has(c.id)?'staple':(KIND[c.cat]||'other');return extraOf(it.name)[2];};
 const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 // Compute cost fields of one meal from its items. Returns true when items were usable.
 // Raw food a proper meal needs at minimum (g). Guards against token portions when the model shrinks a meal to hit a budget.
