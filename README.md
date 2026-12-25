@@ -85,6 +85,7 @@ If a problem is left after the repairs, the card shows it in red instead of hidi
 ### Prices and nutrition
 
 * Shelf prices for 51 ingredients come from PX Mart (全聯), Carrefour (家樂福), Costco and online shops, each with its pack size, shop and date (`api/_ingredients.mjs`). 19 ready-made store items (onigiri, tea eggs, bento, egg crepes and so on) come from chain announcements and news (`api/_ready.mjs`).
+* Foods outside these tables (kimchi, bell pepper, flour...) use a fixed estimate per kg set by hand in the code. The price the AI writes is never used.
 * The server multiplies grams by the unit price, adds NT$3–5 for oil and seasoning, and builds the shopping list with whole pack prices.
 * Rough nutrition uses the Health Promotion Administration's food exchange table (國健署食物代換表). It is a reference, not a target.
 * Vegetables and fruit can follow the Ministry of Agriculture wholesale market data every week (section 8).
@@ -95,10 +96,10 @@ Tested on the live site with the real AI, December 2026.
 
 | Test | Result |
 |---|---|
-| 10 simulated students (different ages, genders, budgets, diets, allergies, kitchens, languages) | All 10 plans returned, **0 meals failed the check** |
-| Tight budget, NT$150 a day, cook everything | Days of NT$139, 148 and 165; every lunch and dinner had vegetables and rice |
+| 20 simulated students (budgets NT$150–500, vegetarian and vegan, 8 kinds of allergy, no cooking, ready-made only, 5 languages), 25 December 2026 | All 20 plans returned. **57 of 59 meals passed every rule**; the other 2 (one needed a stove, one needed cooking) were marked in red. **No allergy or diet problem was left** |
+| Tight budget, NT$150 a day, cook everything | Days of NT$134, 140 and 168; every lunch and dinner had a protein, vegetables and a staple |
 | Tight budget, NT$150 a day, 5-day plan | Average NT$150–154 a day |
-| Time for a one-day plan | About 15–18 s (average 17.6 s over 5 runs); the dish names appear after about 5 s |
+| Time for a one-day plan | 11 s on average over those 20 plans, 21 s at most (it depends on how busy the AI service is); the dish names appear after about 5 s |
 | Time for a 7-day plan / fridge chef | About 10–18 s / 6–9 s |
 | AI cost | About NT$0.2–0.4 for a one-day plan; about US$0.006 per dish photo, made once per dish and cached |
 | Accessibility (axe-core, WCAG 2.2 AA) | **0 violations** on phone, home, results and chat, in all 5 languages |
@@ -109,11 +110,11 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 
 ## 5. Responsible AI, safety and privacy
 
-* **Allergies are strict exclusions**, checked by the server in five languages, not left to the AI. The site still tells students to read labels, because packaged food can change.
+* **Allergies are strict exclusions**, checked by the server in five languages, not left to the AI. Hidden sources count too (kimchi for fish and shellfish, soy sauce for soy and wheat), and shop food whose content varies, such as rice balls and bentos, is never offered to a student with an allergy. The site still tells students to read labels, because packaged food can change.
 * **Food safety**: the AI must cook every raw meat, fish and egg item through and say how; raw chicken in a cold salad is not allowed.
 * **No medical advice**: nutrition is shown as a rough reference.
 * **The OpenAI key stays on the server** (a Vercel environment variable). It is never in the page or in this repository.
-* **Cost limits**: requests only from this site, a cap on photos per visitor and per hour, photos cached for a year, and a spending limit on the AI account.
+* **Cost limits**: requests only from this site, a cap per visitor and per hour on plans, advisor questions and photos (best effort, kept in each server's memory), photos cached for a year, and a spending limit on the AI account.
 * **Privacy**: no account, no name, no email. Plans and favorites stay in the browser on the student's own device. A fridge photo is read once and not stored.
 * **Honest numbers**: prices are labelled as estimates with their date and shop; a meal that still has a problem says so.
 
@@ -124,6 +125,10 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 | The AI made tiny meals (one cost NT$5) and guessed prices | Meal rules (protein + vegetables + staple), minimum portions, and server prices from real shelf data |
 | Plans could take close to a minute, and sometimes failed when the AI was busy | Menu first, then the three recipes in parallel; a backup request when the AI is slow; small problems fixed by the server without another AI call |
 | NT$150 a day went over budget | Per-meal money targets, cheap ingredient choices, smaller meat portions with more vegetables |
+| "No cooking" still gave raw meat: all 6 meals of a 3-day plan failed the check | "No cooking" now means ready-made meals from the shop list; vegans get ready-to-eat groceries |
+| A convenience store bento passed the check for a student allergic to egg | Items whose content varies are treated as unsafe for any allergy, and the server swaps them |
+| Flour was priced at NT$300 a kg because the AI had written that price | Fixed estimates replace every price the AI writes |
+| The advisor quoted a different chicken price from the price table | The advisor now answers from the same table |
 | A "cold chicken wrap" used raw chicken with no cooking step | Food-safety rule: every raw protein is cooked through |
 | In quick mode the AI said "no appliances needed" and then used a pan | Quick mode now tells the AI it is a basic dorm kitchen |
 | A steamed fish photo looked like tofu; banana was drawn on top of eggs | The photo prompt describes how each food must look and keeps fruit on its own plate |
@@ -135,6 +140,7 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 * Prices are estimates from a dated list, not live shop prices.
 * Ready-made meals with rice and vegetables cost at least about NT$58 each, so "buy everything" cannot fit NT$150 a day; the site says so and suggests cooking.
 * The site needs the internet and the AI service; if OpenAI is slow, plans are slow.
+* The shop list has few choices without wheat and no complete vegan meal, so those students get simpler plans when they do not cook.
 * Phone tests used the WebKit engine, not every real iPhone and Android model.
 
 ## 8. Vegetable and fruit prices
@@ -164,6 +170,7 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 | `api/vision.mjs` | Reads a fridge photo |
 | `api/dish-image.mjs` | Dish photos (cached at the CDN) |
 | `api/_check.mjs` | The meal check rules |
+| `api/_limit.mjs` | Caps on AI requests per visitor and per hour |
 | `api/_quality.mjs` | Meal quality and food-safety rules given to the AI |
 | `api/_ingredients.mjs`, `api/_ready.mjs` | Ingredient and store-item price tables, nutrition, shopping list |
 | `api/ingredients.mjs`, `api/reprice.mjs` | Price table for the page; repricing without an AI call |
