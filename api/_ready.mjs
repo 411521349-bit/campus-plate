@@ -137,11 +137,14 @@ export function topUpBuy(m,codes,allow=()=>true){if(!m||!Array.isArray(m.buy))re
   if(codes.includes('no_staple'))add(['r_veg_onigiri','r_onigiri']);
   return n>0}
 // One day of meals: a bought meal the student must not eat (allergy, diet, dislike), or the same bought dish twice in the day,
-// becomes another ready-made set at about the same price. Meals with no safe set are left for the check to flag.
+// or too little food, becomes another ready-made set at about the same price. Meals with no safe set are left for the check to flag.
 export function swapUnsafeBuys(meals,allow=()=>true,seed=0){
   const real=m=>(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id)),mainOf=bs=>bs.slice().sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill)[0]?.id;
   const used=new Set(),todo=[];let n=0;
-  (meals||[]).forEach(m=>{const bs=real(m);if(!bs.length)return;const main=mainOf(bs);if(!allow('ready',main)||used.has(main))todo.push(m);else used.add(main)});
+  (meals||[]).forEach(m=>{const bs=real(m);if(!bs.length)return;const main=mainOf(bs),need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
+    // Too little to be a meal (only a banana, only a corn cob); a drink or fruit from the grocery list counts as half a portion.
+    const fill=bs.reduce((a,b)=>a+READY_BY.get(b.id).fill*(Number(b.qty)||1),0)+(Array.isArray(m.items)&&m.items.length?0.5:0),small=fill<need||(bs.every(b=>READY_BY.get(b.id).side));
+    if(!allow('ready',main)||used.has(main)||small)todo.push(m);else used.add(main)});
   todo.forEach(m=>{const bs=real(m),was=bs.reduce((a,b)=>a+READY_BY.get(b.id).price*(Number(b.qty)||1),0),opts=comboOptions(String(m.meal||'').toLowerCase(),allow,used).filter(o=>o.price<=was+20).sort((a,b)=>Math.abs(a.price-was)-Math.abs(b.price-was)||a.n-b.n).slice(0,3);
     const o=opts[seed%Math.max(1,opts.length)]||comboOptions(String(m.meal||'').toLowerCase(),allow,used)[0];if(!o)return;
     m.buy=o.buy.map(b=>({...b}));m.items=[];m.bought=true;['description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(k in m)m[k]=''});m.steps=[];m.ingredients=[];delete m.nutrition;delete m.prep_minutes;used.add(o.main);n++});
