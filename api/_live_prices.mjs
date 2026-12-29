@@ -10,6 +10,7 @@ export const LIVE={
  ],
  "source": "MOA wholesale market trades (農產品交易行情)",
  "notes": [
+  "FamilyMart food safety site not read: HTTP 403",
   "mushroom: no trades"
  ],
  "items": {
@@ -478,6 +479,38 @@ export const LIVE={
     "now": 105.82,
     "group": "129醬油",
     "base_date": "2026"
+   }
+  }
+ },
+ "ready": {
+  "checked": "2026-12-29",
+  "source": "7-Eleven food list and FamilyMart food safety site",
+  "items": {
+   "r_corn": {
+    "price": 49,
+    "kcal": 264
+   },
+   "r_dumplings": {
+    "price": 59
+   },
+   "r_fit_box": {
+    "price": 99
+   },
+   "r_garlic_box": {
+    "price": 99,
+    "kcal": 374
+   },
+   "r_chicken_rice": {
+    "price": 99,
+    "kcal": 639
+   },
+   "r_curry": {
+    "price": 89,
+    "kcal": 653
+   },
+   "r_tofu_noodles": {
+    "price": 89,
+    "kcal": 470
    }
   }
  }
