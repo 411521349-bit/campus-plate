@@ -1,5 +1,6 @@
 // Written every week by scripts/update-prices.mjs (GitHub Actions). Do not edit by hand.
 // factor = how much each vegetable or fruit shelf price in _ingredients.mjs moves with this week's wholesale market.
+// retail = the official retail price index for everything else (index) and, for eggs, this week's farm price (factor).
 export const LIVE={
  "updated": "2026-12-29",
  "checked": "2026-12-29",
@@ -225,6 +226,259 @@ export const LIVE={
     "青花苔-進口",
     "青花苔-青花筍"
    ]
+  }
+ },
+ "retail": {
+  "month": "2026-11",
+  "checked": "2026-12-29",
+  "source": "DGBAS consumer price index by item group (主計總處 消費者物價項目群指數); eggs also MOA farm price (農業部 家禽交易行情)",
+  "items": {
+   "white_rice": {
+    "index": 1,
+    "base": 110.96,
+    "now": 110.96,
+    "group": "1米",
+    "base_date": "2026-12-14"
+   },
+   "brown_rice": {
+    "index": 1.016,
+    "base": 109.22,
+    "now": 110.96,
+    "group": "1米",
+    "base_date": "2026"
+   },
+   "noodles_egg": {
+    "index": 1,
+    "base": 112.45,
+    "now": 112.45,
+    "group": "5麵條",
+    "base_date": "2026-12-14"
+   },
+   "noodles_thin": {
+    "index": 1,
+    "base": 112.45,
+    "now": 112.45,
+    "group": "5麵條",
+    "base_date": "2026-12-14"
+   },
+   "pasta": {
+    "index": 1.011,
+    "base": 111.26,
+    "now": 112.45,
+    "group": "5麵條",
+    "base_date": "2026"
+   },
+   "bread": {
+    "index": 1,
+    "base": 122.86,
+    "now": 122.86,
+    "group": "6麵包",
+    "base_date": "2026-12-14"
+   },
+   "oats": {
+    "index": 1,
+    "base": 115.04,
+    "now": 115.04,
+    "group": "8麥片(粉)",
+    "base_date": "2026-11"
+   },
+   "pork_loin": {
+    "index": 1,
+    "base": 133.04,
+    "now": 133.04,
+    "group": "11豬肉",
+    "base_date": "2026-12"
+   },
+   "pork_belly": {
+    "index": 1,
+    "base": 133.04,
+    "now": 133.04,
+    "group": "11豬肉",
+    "base_date": "2026-12"
+   },
+   "ground_pork": {
+    "index": 1,
+    "base": 133.04,
+    "now": 133.04,
+    "group": "11豬肉",
+    "base_date": "2026-12-14"
+   },
+   "beef": {
+    "index": 1,
+    "base": 129.61,
+    "now": 129.61,
+    "group": "13牛肉、牛內臟",
+    "base_date": "2026-12"
+   },
+   "ground_beef": {
+    "index": 1,
+    "base": 129.61,
+    "now": 129.61,
+    "group": "13牛肉、牛內臟",
+    "base_date": "2026-12"
+   },
+   "chicken_breast": {
+    "index": 1,
+    "base": 114.62,
+    "now": 114.62,
+    "group": "15雞肉",
+    "base_date": "2026-12-14"
+   },
+   "chicken_thigh": {
+    "index": 0.992,
+    "base": 115.54,
+    "now": 114.62,
+    "group": "15雞肉",
+    "base_date": "2026-07"
+   },
+   "chicken_wings": {
+    "index": 1,
+    "base": 114.62,
+    "now": 114.62,
+    "group": "15雞肉",
+    "base_date": "2026-12"
+   },
+   "eggs": {
+    "index": 1,
+    "base": 131.96,
+    "now": 131.96,
+    "group": "20雞蛋",
+    "base_date": "2026-12-14",
+    "factor": 1.003,
+    "farm": "2026-12-28",
+    "farm_now": 42.5,
+    "farm_then": 42.2
+   },
+   "eggs_premium": {
+    "index": 1,
+    "base": 131.96,
+    "now": 131.96,
+    "group": "20雞蛋",
+    "base_date": "2026-12-14",
+    "factor": 1.003,
+    "farm": "2026-12-28",
+    "farm_now": 42.5,
+    "farm_then": 42.2
+   },
+   "fish_fillet": {
+    "index": 1.007,
+    "base": 117.22,
+    "now": 118.07,
+    "group": "26吳郭魚",
+    "base_date": "2026"
+   },
+   "salmon": {
+    "index": 1.015,
+    "base": 131.32,
+    "now": 133.3,
+    "group": "30鮭魚",
+    "base_date": "2026"
+   },
+   "shrimp": {
+    "index": 0.996,
+    "base": 110.43,
+    "now": 109.96,
+    "group": "38蝦蟹類",
+    "base_date": "2026"
+   },
+   "garlic": {
+    "index": 1.019,
+    "base": 90.24,
+    "now": 91.92,
+    "group": "54蒜頭",
+    "base_date": "2026"
+   },
+   "ginger": {
+    "index": 1.543,
+    "base": 107.01,
+    "now": 165.07,
+    "group": "57薑",
+    "base_date": "2025"
+   },
+   "mushroom": {
+    "index": 1,
+    "base": 121.29,
+    "now": 121.29,
+    "group": "87菇類",
+    "base_date": "2026-12-14"
+   },
+   "lentils": {
+    "index": 1,
+    "base": 121.8,
+    "now": 121.8,
+    "group": "92乾豆(花生、紅豆、綠豆等)",
+    "base_date": "2026-12"
+   },
+   "edamame": {
+    "index": 0.991,
+    "base": 121.87,
+    "now": 120.77,
+    "group": "93豆類製品",
+    "base_date": "2026-10"
+   },
+   "tofu": {
+    "index": 1,
+    "base": 120.77,
+    "now": 120.77,
+    "group": "93豆類製品",
+    "base_date": "2026-12-14"
+   },
+   "firm_tofu": {
+    "index": 1,
+    "base": 120.77,
+    "now": 120.77,
+    "group": "93豆類製品",
+    "base_date": "2026-12-20"
+   },
+   "soy_milk": {
+    "index": 1,
+    "base": 120.77,
+    "now": 120.77,
+    "group": "93豆類製品",
+    "base_date": "2026-12-14"
+   },
+   "apple": {
+    "index": 1.024,
+    "base": 124.22,
+    "now": 127.18,
+    "group": "115蘋果",
+    "base_date": "2026-09"
+   },
+   "milk": {
+    "index": 1,
+    "base": 104.75,
+    "now": 104.75,
+    "group": "121鮮奶",
+    "base_date": "2026-12-14"
+   },
+   "greek_yogurt": {
+    "index": 0.998,
+    "base": 109.27,
+    "now": 109.06,
+    "group": "123發酵乳及優格",
+    "base_date": "2026-10"
+   },
+   "cooking_oil": {
+    "index": 1,
+    "base": 123.38,
+    "now": 123.38,
+    "group": "126沙拉油、調理油",
+    "base_date": "2026-12"
+   },
+   "olive_oil": {
+    "index": 1.01,
+    "base": 124.12,
+    "now": 125.33,
+    "group": "127其他食用油(橄欖油、葵花籽油、葡萄籽油等)",
+    "base_date": "2026"
+   },
+   "soy_sauce": {
+    "index": 0.997,
+    "base": 106.16,
+    "now": 105.82,
+    "group": "129醬油",
+    "base_date": "2026"
+   }
   }
  }
 };
