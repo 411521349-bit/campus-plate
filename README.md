@@ -28,7 +28,8 @@ Campus Plate asks a few questions (budget, meals, time, kitchen, where you buy f
 | Shopping list | Grouped by shop section, cross items out, "I have these" for rice and oil you own, amount used or whole pack price |
 | Advisor chat | Knows your plan and allergies, so "make dinner cheaper" still respects them |
 | Price table | Every ingredient's shelf price, pack size, shop and date, open for anyone to check |
-| Saved and recent menus | Kept on the device; no account, no name, no email |
+| Saved and recent menus | Kept on the device; no account needed |
+| Optional account | Sign in with Google to have the same saved menus, weekly plans and favorites on every device (appears once the site owner has added the Google and database keys, see section 9) |
 | Works as an app | Installs from the browser on iPhone, Android and computers (no app store): own icon, full screen, and saved menus, seen photos and the price table open without internet |
 | 5 languages | English, Tiếng Việt, 中文（繁體）, Français, Español (interface and AI answers) |
 
@@ -116,7 +117,7 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 * **No medical advice**: nutrition is shown as a rough reference.
 * **The OpenAI key stays on the server** (a Vercel environment variable). It is never in the page or in this repository.
 * **Cost limits**: requests only from this site, a cap per visitor and per hour on plans, advisor questions and photos (best effort, kept in each server's memory), photos cached for a year, and a spending limit on the AI account.
-* **Privacy**: no account, no name, no email. Plans and favorites stay in the browser on the student's own device. A fridge photo is read once and not stored.
+* **Privacy**: no account is needed, and without one plans and favorites stay in the browser on the student's own device. With the optional Google sign-in, the site keeps the name, the email and what the student saves; the Allergies box is not saved in the account, no password reaches the site, and Delete account removes everything at once (see `privacy.html`). A fridge photo is read once and not stored.
 * **Honest numbers**: prices are labelled as estimates with their date and shop; a meal that still has a problem says so.
 
 ## 6. Problems found and how they were fixed
@@ -171,6 +172,8 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 | `api/chat.mjs` | Advisor chat |
 | `api/vision.mjs` | Reads a fridge photo |
 | `api/dish-image.mjs` | Dish photos (cached at the CDN) |
+| `api/auth.mjs`, `api/sync.mjs`, `api/_store.mjs` | Optional Google sign-in, the same saved things on every device, and the account database |
+| `privacy.html` | What is kept, where, and how to delete it (5 languages) |
 | `api/_check.mjs` | The meal check rules |
 | `api/_limit.mjs` | Caps on AI requests per visitor and per hour |
 | `api/_quality.mjs` | Meal quality and food-safety rules given to the AI |
@@ -184,6 +187,7 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 1. Fork this repository and import it into Vercel (no build step).
 2. Add the environment variable `OPENAI_API_KEY` in the Vercel project settings.
 3. Deploy. Without a key the page still loads, and AI features say they are not connected.
+4. Optional, for accounts: add Upstash Redis to the project from the Vercel Marketplace (it sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`), create a Google OAuth client of type Web application with the redirect address `https://<your address>/api/auth`, add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and deploy again. Until all four are set, the sign-in button stays hidden.
 
 ## 10. Use of AI tools in this project
 

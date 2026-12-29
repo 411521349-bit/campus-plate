@@ -76,4 +76,6 @@ async function main(){
   console.log('updated',live.updated,'items',Object.keys(items).length,'notes',notes.join(' | '));
   Object.entries(items).forEach(([id,x])=>console.log(id.padEnd(13),'factor',x.factor,'now',x.now,'ref',x.ref,x.crops?.join(',')));
 }
-main().catch(e=>{console.error(e);process.exit(1)});
+// The free account database is closed after about a month without use, so it is asked a tiny question once a week.
+const ping=()=>fetch('https://campus-plate-six.vercel.app/api/auth?ping=1',{signal:AbortSignal.timeout(15000)}).then(r=>console.log('account database',r.status)).catch(()=>console.log('account database not reached'));
+main().catch(e=>{console.error(e);process.exitCode=1}).then(()=>process.argv.length>2?null:ping());

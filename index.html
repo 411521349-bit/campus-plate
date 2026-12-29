@@ -845,6 +845,26 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 /* Phones with a notch, turned sideways: keep the page clear of it */
 body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 @media (max-width:560px){.install-card{flex-wrap:wrap;gap:12px 14px;padding:16px}.install-card img{width:52px;height:52px}.install-text{flex:1 1 180px}.install-card .btn{width:100%;text-align:center}}
+
+/* ===== Account ===== */
+.acct-btn{grid-area:account;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:42px;height:42px;padding:0 15px 0 11px;border:2px solid var(--ink);border-radius:999px;background:var(--mint);color:var(--ink);font:600 14px "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
+.acct-btn[hidden],.acct-only[hidden]{display:none!important}.acct-btn:hover{background:#b9e9ce}
+.acct-btn svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.acct-btn.in{padding:0;width:42px;background:var(--ink);color:#fff;font-size:17px;font-weight:700}.acct-btn.in svg,.acct-btn.in [data-i18n]{display:none}.acct-btn:not(.in) .acct-letter{display:none}
+.top.has-acct{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand language account" "nav nav nav";column-gap:12px}
+.acct-body{padding:16px 22px 22px;overflow:auto;line-height:1.5}.acct-body ul{margin:0 0 16px;padding-left:22px}.acct-body li{margin:0 0 8px}
+.acct-msg{margin:0 0 14px;padding:11px 14px;border-radius:12px;background:var(--butter);font-size:15px}.acct-msg.ok{background:var(--mint)}
+.google-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:0 12px;border:1px solid #747775;border-radius:999px;background:#fff;color:#1f1f1f;font:500 16px Roboto,"Be Vietnam Pro",sans-serif;text-decoration:none;cursor:pointer}
+.google-btn:hover{background:#f7f8f8}.google-btn img{width:20px;height:20px;flex:none}
+.acct-note{margin:14px 0 0;font-size:13.5px;color:#4f6358}.acct-note a{color:inherit;font-weight:600}
+.acct-who{display:flex;align-items:center;gap:12px;margin:0 0 14px}.acct-who i{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--ink);color:#fff;font:700 20px "Be Vietnam Pro",sans-serif}.acct-who div{min-width:0}.acct-who b,.acct-who span{display:block;overflow-wrap:anywhere}.acct-who span{font-size:14px;color:#4f6358}
+.acct-counts{margin:0 0 6px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;font-size:15px}.acct-counts p{margin:0 0 6px;font-weight:600}.acct-counts dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0}.acct-counts dd{margin:0;font-weight:700;text-align:right}
+.acct-acts{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px}.acct-acts .link-btn{color:#a33219;font-size:14px}
+.acct-ask{margin-top:16px;padding:14px;border:2px solid #a33219;border-radius:14px;background:#fff}.acct-ask p{margin:0 0 12px}.acct-ask div{display:flex;flex-wrap:wrap;gap:10px}.acct-ask .btn.danger{background:#a33219;color:#fff}
+.saved-hint{margin:12px 20px 0}
+@media(max-width:560px){.top.has-acct{column-gap:8px}.acct-btn:not(.in){padding:0;width:42px}.acct-btn:not(.in) [data-i18n]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.acct-body{padding:15px 17px 18px}.saved-hint{margin:10px 15px 0}}
+@media(max-width:400px){.top.has-acct .brand{font-size:17px}.top.has-acct .brand img{height:32px}.top.has-acct .language-picker select{width:124px;padding:6px 2px 6px 7px}}
+@media(max-width:340px){.top.has-acct{column-gap:6px}.top.has-acct .brand{font-size:14px!important;gap:4px}.top.has-acct .brand img{height:26px!important}.top.has-acct .language-picker select{width:112px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -863,6 +883,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
   <header class="top" id="top">
     <a class="brand" href="#" aria-label="Campus Plate home"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></a>
     <label class="language-picker"><span class="field-title" data-i18n="language">Language</span><select id="siteLanguage" aria-label="Website language"><option value="Tiếng Việt" selected>Tiếng Việt</option><option value="中文（繁體）">中文（繁體）</option><option value="English">English</option><option value="Français">Français</option><option value="Español">Español</option></select></label>
+    <button type="button" class="acct-btn" id="acctBtn" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><span data-i18n="acctBtn">Sign in</span><span class="acct-letter" aria-hidden="true"></span></button>
     <nav aria-label="Main navigation"><a class="nav-home" href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg></a><a href="#plan" data-i18n="navPlan">Make a plan</a><a href="#tools" data-i18n="navTools">Kitchen tools</a><a href="#how" data-i18n="navHow">How it works</a><a href="#tips" data-i18n="navTips">Dorm tips</a><a id="savedMenuNav" class="saved-nav" href="#results" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span></a></nav>
   </header>
   <section class="hero">
@@ -991,16 +1012,18 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
       <form class="row" id="cform"><input id="cin" maxlength="500" placeholder="Type a question…" aria-label="Question"><button type="submit" id="csend" class="btn">Send</button></form>
     </div>
   <div class="floating-dock" aria-label="Quick navigation"><a href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span data-i18n="Home">Home</span></a><button type="button" id="openSavedMenus" data-page-label="Saved menu" aria-label="Saved menu" title="Saved menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span><span id="savedMenuCount" class="dock-count" aria-hidden="true" hidden>0</span></button><button type="button" id="advisorLauncher" class="chat-launcher" data-page-label="Advisor" aria-label="Advisor" title="Advisor" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.3-.6L4 20l1.5-3.7A7.1 7.1 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5z"/></svg><span class="chat-label" data-i18n="Advisor">Advisor</span><span id="chatUnreadBadge" class="unread-badge" aria-hidden="true" hidden>0</span></button></div>
-  <dialog class="menu-dialog" id="savedMenusDialog" aria-labelledby="savedMenusTitle"><div class="dialog-head"><div><h2 id="savedMenusTitle" data-i18n="Your saved menus">Your saved menus</h2><p data-i18n="Saved locally on this device.">Saved locally on this device.</p></div><button type="button" class="dialog-close" data-close-dialog="savedMenusDialog" aria-label="Close">×</button></div><div class="saved-menu-list" id="savedMenuList"></div></dialog>
+  <dialog class="menu-dialog" id="savedMenusDialog" aria-labelledby="savedMenusTitle"><div class="dialog-head"><div><h2 id="savedMenusTitle" data-i18n="Your saved menus">Your saved menus</h2><p data-i18n="Saved locally on this device.">Saved locally on this device.</p></div><button type="button" class="dialog-close" data-close-dialog="savedMenusDialog" aria-label="Close">×</button></div><p class="saved-hint acct-only" id="savedHint" hidden><button type="button" class="link-btn" data-account data-i18n="acctHint">Sign in to see them on all your devices</button></p><div class="saved-menu-list" id="savedMenuList"></div></dialog>
   <dialog class="menu-dialog price-dialog" id="priceDialog" aria-labelledby="priceTitle"><div class="dialog-head"><div><h2 id="priceTitle" data-i18n="Ingredient price table">Ingredient price table</h2><p id="priceSub"></p></div><button type="button" class="dialog-close" data-close-dialog="priceDialog" aria-label="Close">×</button></div><div class="price-body"><input type="search" id="priceSearch" autocomplete="off" aria-label="Search ingredients"><div id="priceList"></div><p class="bn-small" data-i18n="Sale and seasonal prices can change. Check the shop before you buy.">Sale and seasonal prices can change. Check the shop before you buy.</p></div></dialog>
   <dialog class="menu-dialog" id="installDialog" aria-labelledby="installDlgTitle"><div class="dialog-head"><div><h2 id="installDlgTitle" data-i18n="installDlgTitle">Install Campus Plate</h2><p data-i18n="installDlgSub">It takes about 10 seconds.</p></div><button type="button" class="dialog-close" data-close-dialog="installDialog" aria-label="Close">×</button></div>
   <div class="install-body">
     <div data-os="inapp"><p class="install-warn" data-i18n="insInapp">You opened this inside another app (Line, Facebook, Instagram...). Open campus-plate-six.vercel.app in Safari or Chrome first, then install from there.</p></div>
     <ol data-os="ios"><li data-i18n="insIos1">Tap the Share button (a square with an arrow pointing up). If you do not see it, tap ••• next to the address bar, then Share.</li><li data-i18n="insIos2">Scroll down and tap “Add to Home Screen”.</li><li data-i18n="insIos3">Keep “Open as Web App” on, then tap Add.</li></ol>
     <p data-os="ios" class="install-note" data-i18n="insIosNote">The app keeps its own list: menus you saved in Safari stay in Safari.</p>
+    <p class="install-note acct-only" data-i18n="insSame" hidden>Sign in with the same Google account in the app to see the same menus there.</p>
     <ol data-os="android"><li data-i18n="insAnd1">In Chrome, tap the ⋮ menu at the top right.</li><li data-i18n="insAnd2">Tap “Add to Home screen” or “Install app”.</li><li data-i18n="insAnd3">Tap Install.</li></ol>
     <ul data-os="desktop"><li data-i18n="insDesk1">In Chrome or Edge, click the install icon at the right end of the address bar.</li><li data-i18n="insDesk2">In Safari on a Mac, choose File, then “Add to Dock”.</li></ul>
   </div></dialog>
+  <dialog class="menu-dialog" id="accountDialog" aria-labelledby="acctDlgTitle"><div class="dialog-head"><div><h2 id="acctDlgTitle" data-i18n="acctTitle">Your account</h2><p id="acctSub" data-i18n="acctSub">Optional. Everything works without signing in.</p></div><button type="button" class="dialog-close" data-close-dialog="accountDialog" aria-label="Close">×</button></div><div class="acct-body" id="acctBody"></div></dialog>
   <dialog class="menu-dialog" id="menuNameDialog" aria-labelledby="menuNameTitle"><div class="dialog-head"><div><h2 id="menuNameTitle" data-i18n="Name your menu">Name your menu</h2><p data-i18n="Choose a name so you can find it later.">Choose a name so you can find it later.</p></div><button type="button" class="dialog-close" data-close-dialog="menuNameDialog" aria-label="Close">×</button></div><form id="menuNameForm" class="menu-name-form"><label for="menuNameInput" data-i18n="Menu name">Menu name</label><input id="menuNameInput" name="menuName" maxlength="60" required><p class="save-plan-error" id="menuNameError" role="alert" hidden></p><div class="menu-name-actions"><button type="button" class="btn alt sm" data-close-dialog="menuNameDialog" data-i18n="Cancel">Cancel</button><button type="submit" class="btn sm" id="menuNameSubmit" data-i18n="Save menu">Save menu</button></div></form></dialog>
 
   <section class="blk" id="tools">
@@ -1127,7 +1150,7 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 </div>
 
 <footer>
-  <div class="wrap"><div class="footer-brand"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button> <button type="button" class="footer-link install-only" data-install data-i18n="installBtn">Install app</button></div>
+  <div class="wrap"><div class="footer-brand"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button> <button type="button" class="footer-link install-only" data-install data-i18n="installBtn">Install app</button> <a class="footer-link acct-only" href="/privacy.html" data-i18n="acctPrivacyLink" hidden>Privacy</a></div>
 </footer>
 
 <script>
@@ -1356,6 +1379,12 @@ Object.assign(TEXT["Tiếng Việt"],{"offlineBar": "Bạn đang mất mạng. V
 Object.assign(TEXT["中文（繁體）"],{"offlineBar": "目前沒有網路。已儲存的餐單仍可查看，建立新餐單需要連線。", "installTitle": "像 App 一樣使用", "installText": "免費，不用到應用程式商店下載。有自己的圖示、全螢幕開啟，沒網路時也能看已儲存的餐單。", "installBtn": "安裝 App", "installDlgTitle": "安裝 Campus Plate", "installDlgSub": "大約只要 10 秒。", "insInapp": "你正在其他 App（LINE、Facebook、Instagram 等）裡開啟本頁。請先用 Safari 或 Chrome 開啟 campus-plate-six.vercel.app，再安裝。", "insIos1": "點「分享」按鈕（方框加向上箭頭）。如果沒看到，先點網址列旁的 •••，再點「分享」。", "insIos2": "往下滑，點「加入主畫面」。", "insIos3": "保持開啟「以網頁 App 打開」，然後點「加入」。", "insIosNote": "App 有自己的清單：在 Safari 儲存的餐單會留在 Safari。", "insAnd1": "在 Chrome 點右上角的 ⋮ 選單。", "insAnd2": "點「加到主畫面」或「安裝應用程式」。", "insAnd3": "點「安裝」。", "insDesk1": "在 Chrome 或 Edge，點網址列最右邊的安裝圖示。", "insDesk2": "在 Mac 的 Safari，選「檔案」，再選「加入 Dock」。"});
 Object.assign(TEXT["Français"],{"offlineBar": "Vous êtes hors ligne. Vos menus enregistrés restent consultables ; un nouveau menu nécessite Internet.", "installTitle": "Utilisez-le comme une appli", "installText": "Gratuit, sans passer par une boutique d’applis. Une icône à part, un affichage plein écran et vos menus enregistrés même hors ligne.", "installBtn": "Installer l’appli", "installDlgTitle": "Installer Campus Plate", "installDlgSub": "Cela prend environ 10 secondes.", "insInapp": "Vous avez ouvert cette page dans une autre appli (Line, Facebook, Instagram...). Ouvrez d’abord campus-plate-six.vercel.app dans Safari ou Chrome, puis installez-la.", "insIos1": "Touchez le bouton Partager (un carré avec une flèche vers le haut). S’il n’apparaît pas, touchez ••• près de la barre d’adresse, puis Partager.", "insIos2": "Faites défiler et touchez « Sur l’écran d’accueil ».", "insIos3": "Laissez l’option d’ouverture en app web activée, puis touchez Ajouter.", "insIosNote": "L’appli a sa propre liste : les menus enregistrés dans Safari restent dans Safari.", "insAnd1": "Dans Chrome, touchez le menu ⋮ en haut à droite.", "insAnd2": "Touchez « Ajouter à l’écran d’accueil » ou « Installer l’application ».", "insAnd3": "Touchez Installer.", "insDesk1": "Dans Chrome ou Edge, cliquez sur l’icône d’installation à droite de la barre d’adresse.", "insDesk2": "Dans Safari sur Mac, choisissez Fichier, puis « Ajouter au Dock »."});
 Object.assign(TEXT["Español"],{"offlineBar": "No tienes conexión. Puedes ver tus menús guardados; para crear uno nuevo necesitas internet.", "installTitle": "Úsalo como una app", "installText": "Gratis y sin tienda de aplicaciones. Tiene su propio icono, se abre a pantalla completa y muestra tus menús guardados sin conexión.", "installBtn": "Instalar app", "installDlgTitle": "Instalar Campus Plate", "installDlgSub": "Tardas unos 10 segundos.", "insInapp": "Has abierto esta página dentro de otra app (Line, Facebook, Instagram...). Abre primero campus-plate-six.vercel.app en Safari o Chrome e instálala desde ahí.", "insIos1": "Toca el botón Compartir (un cuadrado con una flecha hacia arriba). Si no lo ves, toca ••• junto a la barra de direcciones y luego Compartir.", "insIos2": "Baja y toca «Añadir a pantalla de inicio».", "insIos3": "Deja activada la opción de abrir como app web y toca Añadir.", "insIosNote": "La app tiene su propia lista: los menús guardados en Safari se quedan en Safari.", "insAnd1": "En Chrome, toca el menú ⋮ de arriba a la derecha.", "insAnd2": "Toca «Añadir a pantalla de inicio» o «Instalar aplicación».", "insAnd3": "Toca Instalar.", "insDesk1": "En Chrome o Edge, haz clic en el icono de instalar al final de la barra de direcciones.", "insDesk2": "En Safari de Mac, elige Archivo y luego «Añadir al Dock»."});
+/* Account */
+Object.assign(TEXT["English"],{"acctTitle": "Your account", "acctBtn": "Sign in", "acctSub": "Optional. Everything works without signing in.", "acctB1": "Your saved menus, weekly plans and favorites on every device you use.", "acctB2": "One list for the browser and the app on your Home Screen.", "acctB3": "The foods you marked “Not for me” are remembered too.", "acctGoogle": "Sign in with Google", "acctPrivacy": "Campus Plate keeps your name, your email and what you save. What you type in the Allergies box is not put in your account.", "acctPrivacyLink": "Privacy", "acctInapp": "Google does not allow sign-in inside Line, Facebook or Instagram. Open this page in Safari or Chrome and sign in there.", "acctOpenOut": "Open in my browser", "acctSyncing": "Saving to your account…", "acctSynced": "In your account:", "acctMenus": "Saved menus", "acctWeeks": "Weekly plans and fridge ideas", "acctFavs": "Favorite meals", "acctSyncFail": "Your latest changes are not in your account yet. The site tries again when you are online.", "acctFull": "Your account is full (100 menus, 30 weekly plans, 60 favorites). Some items are saved on this device only. Delete old ones to make room.", "acctOut": "Sign out", "acctOutNote": "Signing out takes your account's menus off this device. They stay in your account.", "acctOutFail": "You are still signed in: your latest changes could not be saved to your account. Check your connection and try again.", "acctDel": "Delete account", "acctDelAsk": "Delete your account and everything saved in it? This cannot be undone. Menus already on this device stay here.", "acctDelYes": "Yes, delete it", "acctDelDone": "Your account and everything saved in it are deleted.", "acctOutDone": "You are signed out.", "acctAgain": "Please sign in again first, then delete the account.", "acctDelFail": "Your account could not be deleted. Check your connection and try again.", "acctErr": "Google sign-in did not finish. Please try again.", "acctExpired": "The sign-in took too long or came back in a different browser. Please try again here.", "acctHint": "Sign in to see them on all your devices", "acctSavedSub": "Saved in your account, on all your devices.", "acctSavedNote": "Saved in your account.", "insSame": "Sign in with the same Google account in the app to see the same menus there."});
+Object.assign(TEXT["Tiếng Việt"],{"acctTitle": "Tài khoản của bạn", "acctBtn": "Đăng nhập", "acctSub": "Không bắt buộc. Không đăng nhập vẫn dùng được hết.", "acctB1": "Thực đơn đã lưu, thực đơn tuần và món yêu thích có trên mọi máy bạn dùng.", "acctB2": "Trình duyệt và app trên màn hình chính dùng chung một danh sách.", "acctB3": "Những món bạn đánh dấu “Không hợp với mình” cũng được nhớ.", "acctGoogle": "Đăng nhập bằng Google", "acctPrivacy": "Campus Plate giữ tên, email và những gì bạn lưu. Những gì bạn gõ vào ô Dị ứng không được đưa vào tài khoản.", "acctPrivacyLink": "Quyền riêng tư", "acctInapp": "Google không cho đăng nhập bên trong Line, Facebook hay Instagram. Hãy mở trang này bằng Safari hoặc Chrome rồi đăng nhập ở đó.", "acctOpenOut": "Mở bằng trình duyệt", "acctSyncing": "Đang lưu vào tài khoản…", "acctSynced": "Trong tài khoản:", "acctMenus": "Thực đơn đã lưu", "acctWeeks": "Thực đơn tuần và gợi ý từ tủ lạnh", "acctFavs": "Món yêu thích", "acctSyncFail": "Thay đổi mới nhất chưa vào tài khoản. Khi có mạng, trang sẽ tự thử lại.", "acctFull": "Tài khoản đã đầy (100 thực đơn, 30 thực đơn tuần, 60 món yêu thích). Vài mục chỉ được lưu trên máy này. Hãy xoá bớt mục cũ.", "acctOut": "Đăng xuất", "acctOutNote": "Khi đăng xuất, thực đơn của tài khoản sẽ rời khỏi máy này nhưng vẫn còn trong tài khoản.", "acctOutFail": "Bạn vẫn đang đăng nhập, vì thay đổi mới nhất chưa lưu được vào tài khoản. Kiểm tra mạng rồi thử lại nhé.", "acctDel": "Xoá tài khoản", "acctDelAsk": "Xoá tài khoản và mọi thứ đã lưu trong đó? Không thể hoàn tác. Thực đơn đang có trên máy này vẫn còn.", "acctDelYes": "Có, xoá đi", "acctDelDone": "Đã xoá tài khoản và mọi thứ lưu trong đó.", "acctOutDone": "Bạn đã đăng xuất.", "acctAgain": "Bạn đăng nhập lại trước rồi mới xoá tài khoản được nhé.", "acctDelFail": "Chưa xoá được tài khoản. Kiểm tra mạng rồi thử lại nhé.", "acctErr": "Đăng nhập Google chưa xong. Bạn thử lại nhé.", "acctExpired": "Đăng nhập mất quá lâu hoặc quay về ở một trình duyệt khác. Bạn thử lại ở đây nhé.", "acctHint": "Đăng nhập để xem trên mọi máy", "acctSavedSub": "Đã lưu trong tài khoản, xem được trên mọi máy.", "acctSavedNote": "Đã lưu vào tài khoản.", "insSame": "Đăng nhập cùng tài khoản Google trong app để thấy đúng những thực đơn đó."});
+Object.assign(TEXT["中文（繁體）"],{"acctTitle": "你的帳戶", "acctBtn": "登入", "acctSub": "可自由選擇。不登入也能使用所有功能。", "acctB1": "已儲存的餐單、每週計畫和最愛餐點，在你的每台裝置上都看得到。", "acctB2": "瀏覽器和主畫面上的 App 共用同一份清單。", "acctB3": "你標記為「不適合我」的食物也會記住。", "acctGoogle": "使用 Google 帳戶登入", "acctPrivacy": "Campus Plate 會保存你的姓名、電子郵件和你儲存的內容。你在過敏欄位輸入的內容不會存入帳戶。", "acctPrivacyLink": "隱私權", "acctInapp": "Google 不允許在 LINE、Facebook 或 Instagram 內登入。請用 Safari 或 Chrome 開啟本頁再登入。", "acctOpenOut": "用瀏覽器開啟", "acctSyncing": "正在存入帳戶…", "acctSynced": "帳戶中有：", "acctMenus": "已儲存餐單", "acctWeeks": "每週計畫與冰箱點子", "acctFavs": "最愛餐點", "acctSyncFail": "最新的變更尚未存入帳戶。連上網路後會自動再試。", "acctFull": "帳戶已滿（100 份餐單、30 份每週計畫、60 個最愛）。部分項目只存在這台裝置上，請刪除舊項目。", "acctOut": "登出", "acctOutNote": "登出後，帳戶的餐單會從這台裝置移除，但仍保留在帳戶中。", "acctOutFail": "你仍在登入狀態：最新的變更無法存入帳戶。請檢查網路後再試一次。", "acctDel": "刪除帳戶", "acctDelAsk": "要刪除帳戶和其中儲存的所有內容嗎？此動作無法復原。這台裝置上的餐單會保留。", "acctDelYes": "是，刪除", "acctDelDone": "帳戶和其中的內容已刪除。", "acctOutDone": "你已登出。", "acctAgain": "請先重新登入，再刪除帳戶。", "acctDelFail": "無法刪除帳戶。請檢查網路後再試一次。", "acctErr": "Google 登入未完成，請再試一次。", "acctExpired": "登入時間過長，或回到了不同的瀏覽器。請在這裡再試一次。", "acctHint": "登入後在所有裝置上查看", "acctSavedSub": "已存入帳戶，所有裝置都看得到。", "acctSavedNote": "已存入帳戶。", "insSame": "在 App 裡登入同一個 Google 帳戶，就能看到相同的餐單。"});
+Object.assign(TEXT["Français"],{"acctTitle": "Votre compte", "acctBtn": "Se connecter", "acctSub": "Facultatif. Tout fonctionne sans se connecter.", "acctB1": "Vos menus enregistrés, plans de la semaine et favoris sur tous vos appareils.", "acctB2": "Une seule liste pour le navigateur et l’appli de l’écran d’accueil.", "acctB3": "Les plats marqués « Pas pour moi » sont aussi retenus.", "acctGoogle": "Se connecter avec Google", "acctPrivacy": "Campus Plate conserve votre nom, votre e-mail et ce que vous enregistrez. Ce que vous écrivez dans la case Allergies n’est pas mis dans votre compte.", "acctPrivacyLink": "Confidentialité", "acctInapp": "Google n’autorise pas la connexion dans Line, Facebook ou Instagram. Ouvrez cette page dans Safari ou Chrome et connectez-vous là.", "acctOpenOut": "Ouvrir dans mon navigateur", "acctSyncing": "Enregistrement dans votre compte…", "acctSynced": "Dans votre compte :", "acctMenus": "Menus enregistrés", "acctWeeks": "Plans de la semaine et idées frigo", "acctFavs": "Plats favoris", "acctSyncFail": "Vos derniers changements ne sont pas encore dans votre compte. Le site réessaiera quand vous serez en ligne.", "acctFull": "Votre compte est plein (100 menus, 30 plans, 60 favoris). Certains éléments restent seulement sur cet appareil. Supprimez-en d’anciens.", "acctOut": "Se déconnecter", "acctOutNote": "À la déconnexion, les menus du compte quittent cet appareil. Ils restent dans votre compte.", "acctOutFail": "Vous êtes toujours connecté : vos derniers changements n’ont pas pu être enregistrés. Vérifiez votre connexion et réessayez.", "acctDel": "Supprimer le compte", "acctDelAsk": "Supprimer votre compte et tout ce qu’il contient ? C’est définitif. Les menus présents sur cet appareil restent ici.", "acctDelYes": "Oui, supprimer", "acctDelDone": "Votre compte et son contenu sont supprimés.", "acctOutDone": "Vous êtes déconnecté.", "acctAgain": "Reconnectez-vous d’abord, puis supprimez le compte.", "acctDelFail": "Votre compte n’a pas pu être supprimé. Vérifiez votre connexion et réessayez.", "acctErr": "La connexion avec Google n’a pas abouti. Réessayez.", "acctExpired": "La connexion a pris trop de temps ou est revenue dans un autre navigateur. Réessayez ici.", "acctHint": "Connectez-vous pour les voir partout", "acctSavedSub": "Enregistrés dans votre compte, sur tous vos appareils.", "acctSavedNote": "Enregistré dans votre compte.", "insSame": "Connectez-vous avec le même compte Google dans l’appli pour y retrouver vos menus."});
+Object.assign(TEXT["Español"],{"acctTitle": "Tu cuenta", "acctBtn": "Iniciar sesión", "acctSub": "Opcional. Todo funciona sin iniciar sesión.", "acctB1": "Tus menús guardados, planes semanales y favoritos en todos tus dispositivos.", "acctB2": "Una sola lista para el navegador y la app de la pantalla de inicio.", "acctB3": "También se recuerdan los platos marcados como «No es para mí».", "acctGoogle": "Iniciar sesión con Google", "acctPrivacy": "Campus Plate guarda tu nombre, tu correo y lo que guardas. Lo que escribes en la casilla de alergias no se pone en tu cuenta.", "acctPrivacyLink": "Privacidad", "acctInapp": "Google no permite iniciar sesión dentro de Line, Facebook o Instagram. Abre esta página en Safari o Chrome e inicia sesión allí.", "acctOpenOut": "Abrir en mi navegador", "acctSyncing": "Guardando en tu cuenta…", "acctSynced": "En tu cuenta:", "acctMenus": "Menús guardados", "acctWeeks": "Planes semanales e ideas de nevera", "acctFavs": "Platos favoritos", "acctSyncFail": "Tus últimos cambios aún no están en tu cuenta. La página lo intentará de nuevo cuando tengas conexión.", "acctFull": "Tu cuenta está llena (100 menús, 30 planes, 60 favoritos). Algunos elementos solo están en este dispositivo. Borra los antiguos.", "acctOut": "Cerrar sesión", "acctOutNote": "Al cerrar sesión, los menús de tu cuenta se quitan de este dispositivo. Siguen en tu cuenta.", "acctOutFail": "Sigues con la sesión iniciada: no se pudieron guardar tus últimos cambios. Revisa tu conexión e inténtalo de nuevo.", "acctDel": "Eliminar cuenta", "acctDelAsk": "¿Eliminar tu cuenta y todo lo guardado en ella? No se puede deshacer. Los menús que ya están en este dispositivo se quedan aquí.", "acctDelYes": "Sí, eliminar", "acctDelDone": "Tu cuenta y su contenido se han eliminado.", "acctOutDone": "Has cerrado sesión.", "acctAgain": "Vuelve a iniciar sesión antes de eliminar la cuenta.", "acctDelFail": "No se pudo eliminar tu cuenta. Revisa tu conexión e inténtalo de nuevo.", "acctErr": "El inicio de sesión con Google no terminó. Inténtalo de nuevo.", "acctExpired": "El inicio de sesión tardó demasiado o volvió en otro navegador. Inténtalo de nuevo aquí.", "acctHint": "Inicia sesión para verlos en todos tus dispositivos", "acctSavedSub": "Guardados en tu cuenta, en todos tus dispositivos.", "acctSavedNote": "Guardado en tu cuenta.", "insSame": "Inicia sesión con la misma cuenta de Google en la app para ver los mismos menús."});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label);if(n.closest(".floating-dock"))n.title=label});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -1373,7 +1402,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const icon = (id, cls) => { const s = el("span"); s.innerHTML = '<svg class="' + (cls || "") + '"><use href="#' + id + '"/></svg>'; return s.firstChild; };
 let plan = null, profile = {}, history = [], currentPlanSavedId = null, pendingRenameId = null, chatUnread = 0, chatIsOpen = false;
 function readSavedMenus(){try{const data=JSON.parse(localStorage.getItem(SAVED_MENUS_KEY)||"null");if(data?.version===1&&Array.isArray(data.menus))return data.menus.filter(m=>m?.id&&m.plan&&Array.isArray(m.plan.meals));let previous=JSON.parse(localStorage.getItem(LEGACY_SAVED_PLAN_KEY)||"null");if(!previous?.plan)previous=JSON.parse(localStorage.getItem("campusPlate.savedPlan.v1")||"null");const legacy=previous?.plan&&Array.isArray(previous.plan.meals)?[{id:"migrated-"+String(previous.savedAt||Date.now()),name:tr("Meal plan")+" "+new Date(previous.savedAt||Date.now()).toLocaleDateString(),createdAt:Number(previous.savedAt)||Date.now(),plan:previous.plan,profile:previous.profile||{}}]:[];if(legacy.length)localStorage.setItem(SAVED_MENUS_KEY,JSON.stringify({version:1,menus:legacy}));return legacy}catch{return []}}
-function writeSavedMenus(menus){localStorage.setItem(SAVED_MENUS_KEY,JSON.stringify({version:1,menus}))}
+function writeSavedMenus(menus){localStorage.setItem(SAVED_MENUS_KEY,JSON.stringify({version:1,menus}));window.__acct?.soon()}
 function formatCreatedAt(value){const locale={"Tiếng Việt":"vi-VN","中文（繁體）":"zh-TW",English:"en-US",Français:"fr-FR",Español:"es-ES"}[$("siteLanguage").value]||"en-US";return new Intl.DateTimeFormat(locale,{dateStyle:"medium",timeStyle:"short"}).format(new Date(value))}
 function updateUnreadBadge(){const badge=$("chatUnreadBadge");badge.textContent=chatUnread>99?"99+":String(chatUnread);badge.hidden=chatUnread===0;{const base=tr("Advisor");$("advisorLauncher").setAttribute("aria-label",chatUnread?base+" ("+chatUnread+")":base)}}
 function updateSavedMenuUI(){const menus=readSavedMenus(),button=$("savePlan"),notice=$("savedPlanNotice");const allSaved=menus.length+(typeof readSavedTools==="function"?readSavedTools().length:0);$("savedMenuNav").hidden=!allSaved;$("savedMenuCount").textContent=String(allSaved);$("savedMenuCount").hidden=!allSaved;$("advisorLauncher").hidden=false;const isSaved=menus.some(m=>m.id===currentPlanSavedId);const label=isSaved?"Save as another menu":"Save this menu";button.dataset.i18n=label;button.textContent=tr(label);button.disabled=!plan;$("savePlanError").hidden=true;if(!plan){notice.hidden=true;return}notice.hidden=false;notice.classList.toggle("unsaved",!isSaved);$("savedPlanIcon").textContent=isSaved?"✓":"☆";$("savedPlanNoticeText").textContent=tr(isSaved?"Saved menu. Use Saved menu to switch or rename.":"Not saved yet. Click “Save this menu” to add it to Saved menu.")}
@@ -1611,7 +1640,7 @@ function checkSummary(meals,checked,withFix,onPick){
 /* ---- 👎 Not for me: dishes and ingredients to avoid, kept on this device and sent with every plan ---- */
 const AVOID_KEY="campusPlate.avoid.v1";
 function readAvoid(){try{const d=JSON.parse(localStorage.getItem(AVOID_KEY)||"[]");return Array.isArray(d)?d.filter(x=>x&&(x.t==="dish"||x.t==="ing")&&x.v):[]}catch{return[]}}
-function writeAvoid(list){try{localStorage.setItem(AVOID_KEY,JSON.stringify(list.slice(-30)))}catch{}renderAvoidBoxes()}
+function writeAvoid(list){try{localStorage.setItem(AVOID_KEY,JSON.stringify(list.slice(-30)))}catch{}renderAvoidBoxes();window.__acct?.soon()}
 function addAvoid(item){const list=readAvoid().filter(x=>!(x.t===item.t&&String(x.v).toLowerCase()===String(item.v).toLowerCase()));list.push(item);writeAvoid(list)}
 const avoidLabel=x=>x.t==="ing"&&ING_NAMES[x.v]?ingName(x.v,x.v,false):String(x.v);
 // Ingredients go to the AI by their English catalog name, dishes by their name as written.
@@ -1936,7 +1965,7 @@ $("createAnother").addEventListener("click",()=>{setPlannerStep(0);$("form").scr
 /* ===== Kitchen tools, favorites, chat helpers ===== */
 const FAV_KEY="campusPlate.favorites.v1",CHAT_KEY="campusPlate.chat.v1";
 function readFavs(){try{const d=JSON.parse(localStorage.getItem(FAV_KEY)||"[]");return Array.isArray(d)?d.filter(x=>x&&x.name):[]}catch{return[]}}
-function writeFavs(a){try{localStorage.setItem(FAV_KEY,JSON.stringify(a.slice(0,60)))}catch{}}
+function writeFavs(a){try{localStorage.setItem(FAV_KEY,JSON.stringify(a.slice(0,60)))}catch{}window.__acct?.soon()}
 function isFav(name){return readFavs().some(f=>f.name===name)}
 function toggleFav(m){
   const a=readFavs(),i=a.findIndex(f=>f.name===m.name);
@@ -2090,7 +2119,7 @@ async function swapWeekMeal(ctx){
 /* ---- save weekly plans and fridge ideas (kept on this device) ---- */
 const SAVED_TOOLS_KEY="campusPlate.savedTools.v1";
 function readSavedTools(){try{const d=JSON.parse(localStorage.getItem(SAVED_TOOLS_KEY)||"[]");return Array.isArray(d)?d.filter(x=>x&&x.id&&x.plan):[]}catch{return[]}}
-function writeSavedTools(list){try{localStorage.setItem(SAVED_TOOLS_KEY,JSON.stringify(list.slice(0,30)));return true}catch{return false}}
+function writeSavedTools(list){try{localStorage.setItem(SAVED_TOOLS_KEY,JSON.stringify(list.slice(0,30)));window.__acct?.soon();return true}catch{return false}}
 function saveBar(plan,mode,budget,savedId){
   const bar=el("div","tool-save"),b=el("button","btn sm","");b.type="button";let id=savedId||null;
   const paint=()=>{b.textContent=id?"★ "+tr("Saved"):"☆ "+tr("Save this plan");b.setAttribute("aria-pressed",String(!!id))};paint();
@@ -2102,7 +2131,7 @@ function saveBar(plan,mode,budget,savedId){
       delete e.plan._sid;if(!writeSavedTools([e,...list])){b.textContent=tr("Could not save on this device");return}id=e.id;plan._sid=id}
     paint();renderSavedTools();updateSavedMenuUI();
   });
-  bar.append(b,el("span","tool-save-note",tr("Saved on this device only.")));return bar;
+  bar.append(b,el("span","tool-save-note",tr(window.__acct?.user()?"acctSavedNote":"Saved on this device only.")));return bar;
 }
 function renderSavedTools(){
   [["week","weekSaved","weekOut","Saved weekly plans"],["fridge","fridgeSaved","fridgeOut","Saved fridge ideas"]].forEach(([mode,boxId,outId,title])=>{
@@ -2227,6 +2256,122 @@ function restoreChat(){
 })();
 
 restoreSavedPlan();
+
+/* ===== Account: optional Google sign-in, and the same saved things on every device =====
+   Everything still lives in this browser first. When signed in, only what changed goes to /api/sync. `base` remembers what the
+   account already has, so a missing item means "deleted here" only if the account was known to have it. */
+(()=>{
+  const KEY="campusPlate.account.v1",ON_KEY="campusPlate.accountsOn.v1",byDate=f=>(a,b)=>Number(b[f]||0)-Number(a[f]||0);
+  const KINDS={
+    m:{store:SAVED_MENUS_KEY,read:readSavedMenus,write:writeSavedMenus,key:x=>x.id,max:100},
+    w:{store:SAVED_TOOLS_KEY,read:readSavedTools,write:writeSavedTools,key:x=>x.id,max:30,sort:byDate("createdAt")},
+    f:{store:FAV_KEY,read:readFavs,write:writeFavs,key:x=>x.name,max:60,sort:byDate("savedAt")},
+    a:{store:AVOID_KEY,read:readAvoid,write:writeAvoid,key:x=>x.t+":"+String(x.v).toLowerCase(),max:30}};
+  const hash=s=>{let a=5381,b=52711;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a,33)^c;b=Math.imul(b,31)+c|0}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+  let acc,on=false,busy=false,again=false,applying=false,timer=0,state="idle",msg=null,asking=false;
+  let leaving=false;
+  const load=()=>{let d=null;try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}acc=d&&d.base&&typeof d.base==="object"?d:{user:null,owner:null,rev:0,base:{}}};
+  load();try{on=localStorage.getItem(ON_KEY)==="1"}catch{}
+  const store=()=>{try{if(acc.owner)localStorage.setItem(KEY,JSON.stringify(acc));else localStorage.removeItem(KEY);localStorage.setItem(ON_KEY,on?"1":"0")}catch{}};
+  // Everything on this device: key -> {x: item, s: its text, h: its fingerprint}
+  function local(){const o={};for(const k in KINDS)KINDS[k].read().forEach(x=>{const s=JSON.stringify(x);o[k+":"+KINDS[k].key(x)]={x,s,h:hash(s)}});return o}
+  // A list that the browser lost or that cannot be read is not "deleted by the student": forget what we knew and fetch it again.
+  function checkLost(){for(const k in KINDS){let ok=false;try{ok=localStorage.getItem(KINDS[k].store)!==null&&!!JSON.parse(localStorage.getItem(KINDS[k].store))}catch{}
+    if(!ok){const had=Object.keys(acc.base).filter(x=>x[0]===k);if(had.length){had.forEach(x=>delete acc.base[x]);acc.rev=0}}}}
+  // `safe`: what the account also has. If a list is too long for this device, only those are left out.
+  function writeKinds(all,safe={}){applying=true;try{for(const k in KINDS){const K=KINDS[k],now=K.read();let ids=Object.keys(all).filter(x=>x[0]===k);if(ids.length>K.max&&k!=="m")ids=[...ids.filter(x=>!(x in safe)),...ids.filter(x=>x in safe)].slice(0,K.max);const next=ids.map(x=>all[x]);if(K.sort)next.sort(K.sort);if(JSON.stringify(now)!==JSON.stringify(next))try{K.write(next)}catch{}}}finally{applying=false}}
+  // `was`: this device when the request left. `sent`: what the account had after it. `server`: what the account has now.
+  function merge(server,sent,was){
+    const now=local(),all={};
+    for(const k in now)if(k in server&&now[k].h===was[k]?.h)all[k]=server[k];else if(k in server||now[k].h!==was[k]?.h||!(k in sent))all[k]=now[k].x;
+    for(const k in server)if(!(k in now)&&!(k in was))all[k]=server[k];
+    writeKinds(all,server);
+    const after=local(),base={};for(const k in server)if(k in after||(k in was&&!(k in now)))base[k]=hash(JSON.stringify(server[k]));
+    acc.base=base;
+  }
+  function redraw(){updateSavedMenuUI();renderSavedTools();renderFavs();renderAvoidBoxes();document.querySelectorAll(".fav-btn").forEach(x=>x.dispatchEvent(new Event("favsync")));if($("savedMenusDialog").open)renderSavedMenus()}
+  const post=(u,b)=>fetch(u,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(b)});
+  async function round(){
+    const skip=new Set();load();if(!acc.user)return "out";
+    for(let n=0;n<20;n++){
+      checkLost();const was=local(),sent={...acc.base},up=[],del=Object.keys(sent).filter(k=>!(k in was));let size=0,more=false;del.forEach(k=>delete sent[k]);
+      for(const k in was)if(sent[k]!==was[k].h&&!skip.has(k)){if(up.length&&size+was[k].s.length>600000){more=true;break}up.push([k,was[k].x]);size+=was[k].s.length}
+      const r=await post("/api/sync",{rev:acc.rev,up,del});
+      if(r.status===401){acc.user=null;store();return "out"}
+      if(!r.ok)return "fail";
+      const d=await r.json(),no=new Set(d.refused||[]);
+      up.forEach(([k])=>{if(no.has(k))skip.add(k);else sent[k]=was[k].h});
+      if(d.items){merge(d.items,sent,was);redraw()}else acc.base=sent;
+      acc.rev=d.rev;store();
+      if(!more&&!again)break;again=false;
+    }
+    return skip.size?"full":"ok";
+  }
+  async function sync(){
+    if(!acc.user)return "out";if(busy){again=true;return busy}
+    again=false;state="busy";paint();
+    const run=()=>round().catch(()=>"fail");
+    busy=navigator.locks?navigator.locks.request("cp-sync",run):run();
+    const r=await busy;busy=false;state=r==="ok"?"idle":r;paint();if(again){again=false;soon()}return r;
+  }
+  function soon(){if(applying||!acc.user)return;clearTimeout(timer);timer=setTimeout(sync,1200)}
+  // Another person signs in on this browser: what belongs to the previous account leaves first, new things stay.
+  function dropAccountItems(){const now=local(),keep={};for(const k in now)if(acc.base[k]!==now[k].h)keep[k]=now[k].x;writeKinds(keep)}
+  async function check(){
+    let d;try{const r=await fetch("/api/auth",{cache:"no-store"});if(!r.ok)return;d=await r.json()}catch{return}
+    on=!!d.enabled;
+    if(d.user){if(acc.owner&&acc.owner!==d.user.id){dropAccountItems();acc={user:null,owner:null,rev:0,base:{}};redraw()}acc.user=d.user;acc.owner=d.user.id;store();paint();await sync()}
+    else{acc.user=null;store();paint()}
+  }
+  const clean=()=>{const now=local();return Object.keys(acc.base).every(k=>acc.base[k]===now[k]?.h)};
+  async function signOut(){
+    if(leaving)return;leaving=true;msg=null;
+    try{let r;for(let i=0;i<3;i++){r=await sync();if(r!=="ok"||clean())break}if(r==="fail")throw 0;
+      const x=await post("/api/auth",{action:"logout"});if(!x.ok)throw 0;
+      clearTimeout(timer);dropAccountItems();acc={user:null,owner:null,rev:0,base:{}};state="idle";msg=["acctOutDone",1];store();redraw()}
+    catch{msg=["acctOutFail"]}
+    leaving=false;paint();
+  }
+  async function remove(){
+    try{const x=await post("/api/auth",{action:"delete"});if(x.status===401){acc.user=null;asking=false;msg=["acctAgain"];store();return paint()}if(!x.ok)throw 0}catch{msg=["acctDelFail"];asking=false;return paint()}
+    clearTimeout(timer);acc={user:null,owner:null,rev:0,base:{}};asking=false;state="idle";msg=["acctDelDone",1];store();redraw();paint();
+  }
+  const inapp=/FBAN|FBAV|Instagram|\bLine\/|MicroMessenger/i.test(navigator.userAgent),line=/\bLine\//i.test(navigator.userAgent);
+  function paint(){
+    const u=acc.user,btn=$("acctBtn"),letter=Array.from((u?.name||u?.email||"").trim())[0]||"";
+    btn.hidden=!on;$("top").classList.toggle("has-acct",on);btn.classList.toggle("in",!!u);btn.setAttribute("aria-label",u?tr("acctTitle")+": "+(u.name||u.email):tr("acctBtn"));btn.title=tr(u?"acctTitle":"acctBtn");btn.querySelector(".acct-letter").textContent=letter.toUpperCase();
+    document.querySelectorAll(".acct-only").forEach(n=>{n.hidden=!on||(n.id==="savedHint"&&!!u)});
+    const sub=document.querySelector("#savedMenusDialog .dialog-head p");sub.dataset.i18n=u?"acctSavedSub":"Saved locally on this device.";sub.textContent=tr(sub.dataset.i18n);
+    if(!$("accountDialog").open)return;
+    const box=$("acctBody");if(asking&&u&&!msg&&box.querySelector(".acct-ask"))return;$("acctSub").hidden=!!u;box.replaceChildren();
+    if(msg){const m=el("p","acct-msg"+(msg[1]?" ok":""),tr(msg[0]));m.setAttribute("role","status");box.append(m)}
+    const privacy=()=>{const p=el("p","acct-note",tr("acctPrivacy")+" "),a=el("a","",tr("acctPrivacyLink"));a.href="/privacy.html";p.append(a);return p};
+    if(!u){
+      const ul=el("ul");["acctB1","acctB2","acctB3"].forEach(k=>ul.append(el("li","",tr(k))));box.append(ul);
+      if(inapp){box.append(el("p","acct-msg",tr("acctInapp")));if(line){const a=el("a","google-btn",tr("acctOpenOut"));a.href="/?openExternalBrowser=1";box.append(a)}}
+      else{const a=el("a","google-btn"),i=el("img");i.src="https://www.gstatic.com/images/branding/googleg/2x/googleg_standard_color_48dp.png";i.alt="";i.width=i.height=20;i.onerror=()=>i.remove();a.href="/api/auth?go=google";a.append(i,el("span","",tr("acctGoogle")));box.append(a)}
+      box.append(privacy());return;
+    }
+    const who=el("div","acct-who"),t=el("div"),av=el("i","",letter.toUpperCase());av.setAttribute("aria-hidden","true");t.append(el("b","",u.name||u.email),el("span","",u.email||""));who.append(av,t);box.append(who);
+    if(state==="fail"||state==="full")box.append(el("p","acct-msg",tr(state==="full"?"acctFull":"acctSyncFail")));
+    const c=el("div","acct-counts"),dl=el("dl"),n={m:0,w:0,f:0};Object.keys(acc.base).forEach(k=>{if(k[0] in n)n[k[0]]++});c.append(el("p","",tr(state==="busy"?"acctSyncing":"acctSynced")));
+    [["acctMenus","m"],["acctWeeks","w"],["acctFavs","f"]].forEach(([k,i])=>dl.append(el("dt","",tr(k)),el("dd","",String(n[i]))));c.append(dl);box.append(c);
+    if(asking){const q=el("div","acct-ask"),row=el("div"),yes=el("button","btn sm danger",tr("acctDelYes")),no=el("button","btn sm",tr("Cancel"));q.append(el("p","",tr("acctDelAsk")));yes.type=no.type="button";yes.addEventListener("click",()=>{yes.disabled=no.disabled=true;remove()});no.addEventListener("click",()=>{asking=false;paint()});row.append(no,yes);q.append(row);box.append(q);return}
+    const acts=el("div","acct-acts"),out=el("button","btn sm",tr("acctOut")),del=el("button","link-btn",tr("acctDel"));out.type=del.type="button";out.disabled=leaving;out.addEventListener("click",()=>{signOut();paint()});del.addEventListener("click",()=>{asking=true;msg=null;paint();$("acctBody").querySelector(".acct-ask button")?.focus()});acts.append(out,del);
+    box.append(acts,el("p","acct-note",tr("acctOutNote")),privacy());
+  }
+  function open(m){msg=m||null;asking=false;if($("savedMenusDialog").open)$("savedMenusDialog").close();if(!$("accountDialog").open)$("accountDialog").showModal();paint()}
+  window.__acct={soon,user:()=>acc.user};
+  $("acctBtn").addEventListener("click",()=>open());document.querySelectorAll("[data-account]").forEach(b=>b.addEventListener("click",()=>open()));
+  $("siteLanguage").addEventListener("change",()=>paint());
+  addEventListener("storage",e=>{if(e.key===KEY){load();paint()}});
+  addEventListener("online",()=>acc.user&&sync());
+  let seen=Date.now();document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"){seen=Date.now();return}if(on&&Date.now()-seen>15000)check()});
+  paint();
+  const back=new URLSearchParams(location.search).get("signin");
+  if(back)window.history.replaceState(null,"",location.pathname);
+  check().then(()=>{if(back&&on&&back!=="cancel")open(back==="ok"&&acc.user?null:[back==="expired"?"acctExpired":"acctErr"])});
+})();
 </script>
 </body>
 </html>
