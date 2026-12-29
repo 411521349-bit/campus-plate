@@ -6,7 +6,8 @@
 // allergens: the exact list on FamilyMart's food safety site, or a plain single food (corn, banana, sweet potato, soy milk).
 // 'any' = the full label is not published or the product varies, so it is never offered to a student with an allergy.
 // price_max: the item has a price range (several products or shops). nut: [kcal, protein g, fat g, carbs g] of one item; only kcal when the shop publishes no more.
-// code: FamilyMart product number, web: product name in 7-Eleven's list. scripts/update-prices.mjs checks both every week.
+// web: product name in 7-Eleven's list, checked every week by scripts/update-prices.mjs. code: FamilyMart product number, for checking by hand
+// (its site refuses automatic readers): https://foodsafety.family.com.tw/Web_FFD_2022/
 import {LIVE} from './_live_prices.mjs';
 export const READY_DATE='2026-12-29';
 const L=LIVE.ready?.items||{};
@@ -48,12 +49,11 @@ const RETIRED=[
  {id:'r_veg_bagel',diet:'vegetarian',names:["Vegetable omelet cheese bagel", "植覺生活 蔬菜烘蛋起司貝果堡", "Bánh bagel trứng rau phô mai", "Bagel omelette légumes fromage", "Bagel de tortilla de verduras y queso"],fill:1,en:'Vegetable omelet cheese bagel (vegetarian)',zh:'植覺生活 蔬菜烘蛋起司貝果堡',store:'FamilyMart',price:55,kinds:['staple','protein','vegetables'],allergens:['any'],source:'UDN 2026-04-15: NT$55'},
  {id:'r_egg_salad',diet:'vegetarian',names:["Thick egg vegetable salad wrap", "植覺生活 厚蛋時蔬握沙拉", "Cuốn salad rau trứng dày", "Salade roulée légumes et omelette", "Ensalada enrollada de huevo y verduras"],fill:1,en:'Thick egg vegetable salad wrap (vegetarian)',zh:'植覺生活 厚蛋時蔬握沙拉',store:'FamilyMart',price:69,kinds:['protein','vegetables'],allergens:['any'],source:'UDN 2026-04-15: NT$69'}
 ].map(r=>({...r,off:true}));
-// This week's check of the shops' own pages: a new price or kcal, extra allergens (added, never removed), and items that are gone.
-LIST.forEach(r=>{const x=L[r.id];if(!x)return;if(x.price>0){r.price=x.price;if(r.price_max&&r.price_max<r.price)delete r.price_max}if(x.kcal>0&&r.nut)r.nut=r.nut.length>1&&Math.abs(x.kcal-r.nut[0])>r.nut[0]*0.05?[x.kcal]:[x.kcal,...r.nut.slice(1)];
-  if(Array.isArray(x.allergens)&&!r.allergens.includes('any'))r.allergens=[...new Set([...r.allergens,...x.allergens])];if(x.off)r.off=true});
+// This week's check of 7-Eleven's own list: a new price or kcal, and items that are gone.
+LIST.forEach(r=>{const x=L[r.id];if(!x)return;if(x.price>0){r.price=x.price;if(r.price_max&&r.price_max<r.price)delete r.price_max}if(x.kcal>0&&r.nut)r.nut=r.nut.length>1&&Math.abs(x.kcal-r.nut[0])>r.nut[0]*0.05?[x.kcal]:[x.kcal,...r.nut.slice(1)];if(x.off)r.off=true});
 // READY: what can be offered now. READY_BY also knows items that are gone.
 export const READY=LIST.filter(r=>!r.off);
-export const TRACKED=LIST.filter(r=>r.code||r.web).map(r=>({id:r.id,code:r.code,web:r.web,price:r.price,kcal:r.nut?.[0]||0}));
+export const TRACKED=LIST.filter(r=>r.web).map(r=>({id:r.id,web:r.web,price:r.price}));
 export const READY_BY=new Map([...LIST,...RETIRED].map(r=>[r.id,r]));
 // Calories (and protein, carbs, fat when every item has them) of what is bought, or null when an item has no figure.
 export function readyNutrition(buy){let k=0,p=0,f=0,c=0,full=true;for(const b of buy){const n=READY_BY.get(b.id)?.nut;if(!n)return null;k+=n[0]*b.qty;if(n.length<4){full=false;continue}p+=n[1]*b.qty;f+=n[2]*b.qty;c+=n[3]*b.qty}
