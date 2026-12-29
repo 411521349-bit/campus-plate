@@ -1,5 +1,5 @@
 import {createHash,randomBytes} from 'node:crypto';
-import {accountsOn,storeOn,redis,cookies,cookie,openSession,readSession,closeSession,deleteAccount,fromHere,publicId,reply,COOKIE} from './_store.mjs';
+import {accountsOn,storeOn,redis,cookies,cookie,openSession,readSession,closeSession,deleteAccount,fromHere,publicId,reply,isOwner,COOKIE} from './_store.mjs';
 // Optional sign-in with Google (OpenID Connect, authorization code flow with state, nonce and PKCE). No password ever reaches this site.
 //   GET /api/auth            is sign-in switched on, and who is signed in
 //   GET /api/auth?go=google  start: sends the browser to Google
@@ -22,7 +22,7 @@ async function finish(request,u,self){
     // The token comes straight from Google over HTTPS, so its content is checked and its signature needs no second check.
     const c=JSON.parse(Buffer.from(d.id_token.split('.')[1],'base64url').toString());
     if(!['https://accounts.google.com','accounts.google.com'].includes(c.iss)||c.aud!==process.env.GOOGLE_CLIENT_ID.trim()||!(c.exp*1000>Date.now())||c.nonce!==nonce||!/^[\w-]{1,255}$/.test(String(c.sub||''))){console.error('google sign-in: token refused');return done('error')}
-    return done('ok',[await openSession('g:'+c.sub,{name:clean(c.name,80)||clean(c.email,80),email:clean(c.email,120)})]);
+    return done('ok',[await openSession('g:'+c.sub,{name:clean(c.name,80)||clean(c.email,80),email:c.email_verified===false?'':clean(c.email,120)})]);
   }catch(e){console.error('google sign-in',String(e.message||e).slice(0,160));return done('error')}
 }
 export default {async fetch(request){
@@ -41,7 +41,8 @@ export default {async fetch(request){
       const s=await readSession(request);if(!s)return reply({enabled:true,user:null});
       const [name,email]=(await redis(['HMGET','cp:user:'+s.uid,'name','email']))[0];
       if(email==null&&name==null)return reply({enabled:true,user:null},200,cookie(COOKIE,'',0));
-      return reply({enabled:true,user:{id:publicId(s.uid),name,email}},200,s.setCookie);
+      const user={id:publicId(s.uid),name,email};if(isOwner(email)){user.owner=true;user.feedback=Number((await redis(['HLEN','cp:feedback']))[0])||0}
+      return reply({enabled:true,user},200,s.setCookie);
     }catch(e){console.error('account',String(e.message||e).slice(0,160));return reply({error:'store'},503)}
   }
   if(request.method!=='POST')return reply({error:'Method not allowed.'},405);

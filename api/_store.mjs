@@ -1,7 +1,8 @@
 import {createHash,randomBytes} from 'node:crypto';
 // The account database: Upstash Redis over its REST address (added from the Vercel Marketplace, which sets KV_REST_API_*).
-// Keys, all removed when a student deletes the account or does not use it for a year:
+// Keys, the ones with <uid> are removed when a student deletes the account or does not use it for a year:
 //   cp:user:<uid>   name, email, created, rev     cp:items:<uid>  one saved menu, weekly plan, favorite or avoided food per field
+//   cp:feedback     messages from the feedback box (12 months)   cp:day:<date>  how often each feature was used that day, totals only
 //   cp:usess:<uid>  its open sign-ins             cp:sess:<hash>  one sign-in (only a hash of the cookie is stored)
 const url=()=>(process.env.KV_REST_API_URL||process.env.UPSTASH_REDIS_REST_URL||'').replace(/\/$/,''),token=()=>process.env.KV_REST_API_TOKEN||process.env.UPSTASH_REDIS_REST_TOKEN||'';
 export const accountsOn=()=>!!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET&&url()&&token());
@@ -13,6 +14,8 @@ export async function redis(...cmds){
   if(!r.ok||!Array.isArray(d))throw Error('store '+r.status+' '+String(d?.error||'').slice(0,120));
   return d.map(x=>{if(x.error)throw Error('store '+String(x.error).slice(0,120));return x.result});
 }
+// The site owner reads feedback and usage numbers in the account box. Who that is comes only from the OWNER_EMAIL setting; without it nobody can read them.
+export const isOwner=email=>{const o=(process.env.OWNER_EMAIL||'').trim().toLowerCase();return !!o&&String(email||'').trim().toLowerCase()===o};
 export const DAY=86400,SESSION_DAYS=90,KEEP_DAYS=365,COOKIE='__Host-cp';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 export const publicId=uid=>sha('id:'+uid).slice(0,16);
