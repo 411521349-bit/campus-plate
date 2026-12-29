@@ -1,6 +1,7 @@
 import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
 import {NAMES_VI_FR_ES} from './_names.mjs';
 import {LIVE} from './_live_prices.mjs';
+import {TFDA} from './_nutrition.mjs';
 // Ingredient price table for Campus Plate (Taiwan).
 // status "verified": checked on the date shown from a live PX Mart or Carrefour listing (user-supplied sheet).
 // status "estimate": a placeholder estimate until a real listing is entered. Replace pack_price (and unit_price) and set status to "verified".
@@ -64,6 +65,11 @@ export const INGREDIENTS=[
 export const LIVE_DATE=LIVE&&LIVE.updated&&Date.now()-Date.parse(LIVE.updated)<21*864e5?LIVE.updated:null;
 if(LIVE_DATE)INGREDIENTS.forEach(i=>{const l=LIVE.items?.[i.id];if(!l||l.base_date!==i.date||!(l.factor>=0.7&&l.factor<=1.8)||l.factor===1)return;
   i.shelf_price=i.pack_price;i.unit_price=Math.round(i.unit_price*l.factor*10)/10;i.pack_price=Math.round(i.pack_price*l.factor);i.market={date:LIVE_DATE,change:Math.round((l.factor-1)*100)};});
+// Everything else (meat, eggs, fish, rice, milk, oil...) follows the official retail price index, which comes out once a month. Eggs also follow this week's farm price.
+const RETAIL=LIVE&&LIVE.retail;
+export const RETAIL_MONTH=RETAIL&&RETAIL.month&&Date.now()-Date.parse(RETAIL.month+'-28')<100*864e5?RETAIL.month:null;
+if(RETAIL_MONTH)INGREDIENTS.forEach(i=>{const l=RETAIL.items?.[i.id];if(!l||i.market||l.base_date!==i.date)return;const egg=l.farm&&Date.now()-Date.parse(l.farm)<21*864e5,f=egg?l.factor:l.index;if(!(f>=0.7&&f<=1.8)||Math.abs(f-1)<0.03)return;
+  i.shelf_price=i.pack_price;i.unit_price=Math.round(i.unit_price*f*10)/10;i.pack_price=Math.round(i.pack_price*f);i.market={date:egg?l.farm:RETAIL_MONTH,change:Math.round((f-1)*100),src:egg?'egg':'retail'};});
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
 const KIND={Meat:'protein',Seafood:'protein','Dairy & Eggs':'protein',Vegetables:'vegetables',Fruits:'vegetables',Staples:'staple'};
 const SHOP={protein:'protein',vegetables:'vegetables',staple:'staples',other:'other'};
@@ -146,7 +152,8 @@ const PANTRY=3; // NT$ per meal for oil, salt and seasoning
 const FLOOR={breakfast:40,lunch:70,dinner:70};
 const MIN_G={breakfast:200,lunch:350,dinner:350};
 
-// Nutrition from grams, using Taiwan's food exchange table (衛生福利部國民健康署 食物代換表, 2019).
+// Nutrition from grams: the Taiwan FDA food composition database (_nutrition.mjs) for listed ingredients, and for anything else
+// Taiwan's food exchange table (衛生福利部國民健康署 食物代換表, 2019).
 // Per exchange: [protein g, fat g, carbs g, kcal]. Grams per exchange are the table's edible raw weights.
 const EXCHANGE={lentil:[5,0,12,71],soy_bean:[7,3,5,75],grain:[2,0,15,70],veg:[1,0,5,25],fruit:[0,0,15,60],oil:[0,5,0,45],lean:[7,3,0,55],medium:[7,5,0,75],high:[7,10,0,120],milk_whole:[8,8,12,150],milk_low:[8,4,12,120],none:[0,0,0,0]};
 const NUTR={white_rice:['grain',20],brown_rice:['grain',20],oats:['grain',20],pasta:['grain',20],noodles_thin:['grain',20],noodles_egg:['grain',20],bread:['grain',25],potato:['grain',90],sweet_potato:['grain',55],
@@ -158,7 +165,7 @@ const NAMED_GROUP=[[/edamame|毛豆|đậu nành nhật/i,'soy_bean',50],[/lenti
 function exchangeOf(it){if(it.id){const n=NUTR[it.id]||(BY.get(it.id)?.cat==='Vegetables'?['veg',100]:null);return n}const name=String(it.name||'');for(const [re,g,w] of NAMED_GROUP)if(re.test(name))return [g,w];return null}
 // Returns {calories,protein_g,carbs_g,fat_g} or null when too much of the meal is unknown.
 function nutritionOf(items){let p=0,f=0,c=0,k=0,known=0,all=0;
-  items.forEach(it=>{all+=it.g;const n=exchangeOf(it);if(!n)return;known+=it.g;const [g,w]=n,e=EXCHANGE[g],x=it.g/w;p+=e[0]*x;f+=e[1]*x;c+=e[2]*x;k+=e[3]*x});
+  items.forEach(it=>{all+=it.g;const t=it.id&&TFDA[it.id];if(t){const x=it.g*(t[5]||1)/100;known+=it.g;k+=t[0]*x;p+=t[1]*x;f+=t[2]*x;c+=t[3]*x;return}const n=exchangeOf(it);if(!n)return;known+=it.g;const [g,w]=n,e=EXCHANGE[g],x=it.g/w;p+=e[0]*x;f+=e[1]*x;c+=e[2]*x;k+=e[3]*x});
   if(!all||known/all<0.85)return null;return {calories:Math.round(k),protein_g:Math.round(p),carbs_g:Math.round(c),fat_g:Math.round(f)}}
 // Fruit and drinks a bought meal may add from the grocery list (no cooking needed).
 const ADDON_IDS=new Set(['banana','apple','soy_milk','milk','greek_yogurt']);
@@ -207,7 +214,7 @@ function priceMeal(meal,f,minPortions){
   items.forEach(it=>{const k=kind(it);parts[k]+=price(it,f);if(which[k]&&which[k].length<3)which[k].push(it.id||String(it.name||'').slice(0,40));});
   const total=Math.round(parts.protein+parts.vegetables+parts.staple+parts.other+PANTRY);
   meal.items=items;
-  const nu=nutritionOf(items);if(nu){meal.nutrition=nu;meal.nutrition_basis='exchange'}
+  const nu=nutritionOf(items);if(nu){meal.nutrition=nu;meal.nutrition_basis=items.every(it=>TFDA[it.id])?'tfda':'mixed'}
   meal.approx_cost_twd=String(total);
   // Each part shows only its own ingredients; oil, seasoning and other small basics are their own line, so the parts add up to the meal total.
   meal.component_costs={protein:String(Math.round(parts.protein)),vegetables:String(Math.round(parts.vegetables)),staple:String(Math.round(parts.staple)),other:String(total-Math.round(parts.protein)-Math.round(parts.vegetables)-Math.round(parts.staple))};

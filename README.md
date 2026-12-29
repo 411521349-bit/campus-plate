@@ -90,8 +90,8 @@ If a problem is left after the repairs, the card shows it in red instead of hidi
 * Shelf prices for 51 ingredients come from PX Mart (全聯), Carrefour (家樂福), Costco and online shops, each with its pack size, shop and date (`api/_ingredients.mjs`). 19 ready-made store items (onigiri, tea eggs, bento, egg crepes and so on) come from chain announcements and news (`api/_ready.mjs`).
 * Foods outside these tables (kimchi, bell pepper, flour...) use a fixed estimate per kg set by hand in the code. The price the AI writes is never used.
 * The server multiplies grams by the unit price, adds NT$3–5 for oil and seasoning, and builds the shopping list with whole pack prices.
-* Rough nutrition uses the Health Promotion Administration's food exchange table (國健署食物代換表). It is a reference, not a target.
-* Vegetables and fruit can follow the Ministry of Agriculture wholesale market data every week (section 8).
+* Nutrition is worked out from the grams with the Taiwan FDA food composition database (食藥署 食品營養成分資料集) for 49 of the 51 ingredients; `api/_nutrition.mjs` lists the exact entry of each. Ground beef, Greek yogurt and foods outside the list use the Health Promotion Administration's food exchange table (國健署食物代換表). It is a reference, not a target, and it does not include cooking losses.
+* Prices move by themselves between hand checks: vegetables and fruit every week with the Ministry of Agriculture wholesale market, everything else every month with the official retail price index, eggs also with the farm price (section 8).
 
 ## 4. Evaluation
 
@@ -142,17 +142,21 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 ## 7. Limitations
 
 * AI answers vary from one request to the next; the check catches rule problems, but taste and creativity vary.
-* Prices are estimates from a dated list, not live shop prices. Only vegetables and fruit are adjusted every week.
+* Prices are estimates from a dated list, not live shop prices. The automatic updates follow national averages, so they cannot see one shop's own price or promotion, and the retail index comes out about a week into the next month. The 19 store items are not updated automatically.
 * Ready-made meals with rice and vegetables cost at least about NT$58 each, so "buy everything" cannot fit NT$150 a day; the site says so and suggests cooking.
 * New plans need the internet and the AI service (only saved content opens offline); if OpenAI is slow, plans are slow.
 * The shop list has few choices without wheat and no complete vegan meal, so those students get simpler plans when they do not cook.
 * Phone tests used the WebKit engine, not every real iPhone and Android model.
 
-## 8. Vegetable and fruit prices
+## 8. How prices update by themselves
 
 Shelf prices are checked by hand in `api/_ingredients.mjs`. Every Monday, `.github/workflows/update-prices.yml` runs `scripts/update-prices.mjs`, which reads the Ministry of Agriculture wholesale market data (農產品交易行情, open data) and moves each vegetable and fruit shelf price by 60% of the wholesale change since it was checked (never below 70% or above 180%). The result is written to `api/_live_prices.mjs`, and the price table shows which items follow the market.
 
 The first automatic update ran on 28 December 2026 with real trades for 17 vegetables and fruits. The ministry's site sometimes does not answer servers outside Taiwan (GitHub and Vercel were refused in earlier tests); when it cannot be reached, prices simply stay as they are. To update from a computer in Taiwan, run `npm run prices`, then commit `api/_live_prices.mjs`.
+
+**Meat, eggs, fish, rice, noodles, milk, oil and the rest** follow the consumer price index by item group from the statistics office (主計總處 消費者物價基本分類暨項目群指數, monthly, [dataset 9158](https://data.gov.tw/dataset/9158)). It measures shop prices, so a shelf price moves by the full change since the month it was checked; changes under 3% are ignored. When only the year of a price is known, the average of that year is the starting point.
+
+**Eggs** also follow the daily farm price ([dataset 7536](https://data.gov.tw/dataset/7536)). We compared both series from September 2025 to November 2026: the retail index moved by about half of the farm price change (slope 0.49, r = 0.94), so half is used. Farm prices of pork (r = 0.23) and chicken (r = 0.06) hardly predicted the monthly retail change, so meat uses the retail index only.
 
 ## 9. How it is built
 
@@ -185,7 +189,8 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 | `api/_quality.mjs` | Meal quality and food-safety rules given to the AI |
 | `api/_ingredients.mjs`, `api/_ready.mjs` | Ingredient and store-item price tables, nutrition, shopping list |
 | `api/ingredients.mjs`, `api/reprice.mjs` | Price table for the page; repricing without an AI call |
-| `scripts/update-prices.mjs` | Weekly wholesale price update |
+| `scripts/update-prices.mjs` | Weekly price update: wholesale market, retail price index, egg farm price |
+| `api/_nutrition.mjs` | Nutrition per 100 g from the Taiwan FDA database |
 | `server.js`, `app.js`, `style.css` | The first local prototype (kept for history) |
 
 ### Run it yourself

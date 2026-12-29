@@ -1,4 +1,5 @@
-// Weekly price update for vegetables and fruit (run by .github/workflows/update-prices.yml).
+// Weekly price update (run by .github/workflows/update-prices.yml). Two independent parts:
+// 1) vegetables and fruit from the wholesale market (below), 2) everything else from the official retail price index (retail(), further down).
 // Source: Ministry of Agriculture open data, wholesale market trades (農產品交易行情, daily, free):
 //   https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx
 // Shelf prices in api/_ingredients.mjs stay the anchor. For each item we compare this week's
@@ -17,7 +18,18 @@ const MAP={
   sweet_potato:[['甘薯-','甘藷-']], banana:[['香蕉']], broccoli:[['青花菜','青花苔']],
 };
 const DAMP=0.6,MIN=0.7,MAX=1.8,MIN_KG=500;
-const args=process.argv.slice(2),sample=args.includes('--sample')?JSON.parse(fs.readFileSync(args[args.indexOf('--sample')+1],'utf8')):null;
+// Part 2: the consumer price index by item group, 主計總處 消費者物價基本分類暨項目群指數 (monthly, free, https://data.gov.tw/dataset/9158).
+// It is a retail index, so the shelf price moves by the full change since the month it was checked.
+const CPI_PAGE='https://data.gov.tw/api/v2/rest/dataset/9158',CPI_URL='https://ws.dgbas.gov.tw/001/Upload/461/relfile/11525/230543/pr0101a3m.xml';
+// Eggs change faster than a monthly index: on top of it they follow the daily farm price (農業部 家禽交易行情, https://data.gov.tw/dataset/7536).
+// From September 2025 to November 2026 the retail index moved by half of the farm price change (log-log slope 0.49, r = 0.94), hence EGG_PASS.
+// Pork and chicken farm prices did not predict the shelf price in the same test (r = 0.23 and 0.06), so meat uses the retail index only.
+const EGG_URL='https://data.moa.gov.tw/Service/OpenData/FromM/PoultryTransBoiledChickenData.aspx?$top=1200',EGG_PASS=0.5;
+// Catalog id -> number of the item group in the index.
+const GROUP={white_rice:1,brown_rice:1,noodles_egg:5,noodles_thin:5,pasta:5,bread:6,oats:8,pork_loin:11,pork_belly:11,ground_pork:11,beef:13,ground_beef:13,
+  chicken_breast:15,chicken_thigh:15,chicken_wings:15,eggs:20,eggs_premium:20,fish_fillet:26,salmon:30,shrimp:38,garlic:54,ginger:57,mushroom:87,
+  lentils:92,edamame:93,tofu:93,firm_tofu:93,soy_milk:93,apple:115,milk:121,greek_yogurt:123,cooking_oil:126,olive_oil:127,soy_sauce:129};
+const args=process.argv.slice(2),file=n=>args.includes(n)?fs.readFileSync(args[args.indexOf(n)+1],'utf8'):null,sample=args.includes('--sample')?JSON.parse(fs.readFileSync(args[args.indexOf('--sample')+1],'utf8')):null;
 const today=args.includes('--today')?new Date(args[args.indexOf('--today')+1]):new Date();
 
 const iso=d=>d.toISOString().slice(0,10);
@@ -50,19 +62,51 @@ function average(rows,id){
 // The week a shelf price was checked: the 7 days up to that date, or the middle of the month if only YYYY-MM.
 function baseWindow(date){const full=/^\d{4}-\d{2}-\d{2}$/.test(date),d=new Date((full?date:date+'-16')+'T00:00:00Z');return [addDays(d,-6),d];}
 
+async function getText(url){for(let a=0;a<3;a++){try{const r=await fetch(url,{headers:{'user-agent':'campus-plate-price-update (github.com/411521349-bit/campus-plate)'},signal:AbortSignal.timeout(90000)});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text();}catch(e){if(a===2)throw e;await new Promise(r=>setTimeout(r,3000*(a+1)));}}}
+const why=e=>String(e.message||e).slice(0,80)+(e.cause?' ('+String(e.cause.code||e.cause.message||e.cause).slice(0,80)+')':'');
+// The index as {group number: {'2026-11': 131.96}}.
+export function readIndex(xml){const out={};for(const m of xml.matchAll(/<Item>\s*(\d+)([^<(\d][^<]*)<\/Item>\s*<TIME_PERIOD>(\d{4})M(\d{2})<\/TIME_PERIOD>\s*<FREQ>M<\/FREQ>\s*<TYPE>原始值<\/TYPE>\s*<Item_VALUE>([\d.]+)<\/Item_VALUE>/g)){if(m[2][0]==='.')continue;const v=Number(m[5]);if(v>0)((out[m[1]]??={name:m[2].replace(/\(指數基期.*$/,'').trim(),v:{}}).v[m[3]+'-'+m[4]]=v)}return out}
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+async function retail(cat,notes){
+  let xml=file('--cpi');
+  if(!xml){let url=CPI_URL;try{const d=JSON.parse(await getText(CPI_PAGE)),u=(d.result?.distribution||[]).map(x=>x.resourceDownloadUrl).find(x=>/\.xml$/i.test(x||''));if(u&&/^https:\/\/ws\.dgbas\.gov\.tw\//.test(u))url=u;}catch(e){notes.push('index page not read: '+why(e))}
+    try{xml=await getText(url)}catch(e){notes.push('retail index not reached: '+why(e));return null}}
+  const idx=readIndex(xml),months=Object.keys(idx[1]?.v||{}).sort(),month=months.at(-1);
+  if(!month||Object.keys(idx).length<300){notes.push('retail index not understood');return null}
+  // Farm price of eggs per day.
+  let farm=null;try{const rows=JSON.parse(file('--eggs')||await getText(EGG_URL)).map(r=>[String(r['日期']).replaceAll('/','-'),Number(r['雞蛋(產地價)'])]).filter(r=>r[1]>0);if(rows.length>60)farm=rows}catch(e){notes.push('egg farm price not reached: '+why(e))}
+  const days=(a,b)=>mean((farm||[]).filter(r=>r[0]>=a&&r[0]<=b).map(r=>r[1])),inMonth=m=>days(m+'-01',m+'-31');
+  const items={};
+  for(const [id,g] of Object.entries(GROUP)){
+    const c=cat.find(x=>x.id===id),v=idx[g]?.v;if(!c||!v||!v[month]){notes.push(id+': no index');continue}
+    // Checked in a known month: that month (or the latest one published). Only the year is known: the average of that year.
+    const base=/^\d{4}$/.test(c.date)?mean(months.filter(m=>m.startsWith(c.date)&&v[m]).map(m=>v[m])):v[c.date.slice(0,7)>month?month:c.date.slice(0,7)];
+    if(!base){notes.push(id+': no index for '+c.date);continue}
+    const clip=x=>Math.round(Math.min(MAX,Math.max(MIN,x))*1000)/1000,x={index:clip(v[month]/base),base:Math.round(base*100)/100,now:v[month],group:g+idx[g].name,base_date:c.date};
+    if(g===20&&farm&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)){
+      const last=farm.map(r=>r[0]).sort().at(-1),week=d=>days(iso(addDays(new Date(d+'T00:00:00Z'),-6)),d),bm=c.date.slice(0,7)>month?month:c.date.slice(0,7);
+      const now=week(last),then=week(c.date),a=inMonth(month),b=inMonth(bm);
+      if(now&&then&&a&&b){x.factor=clip(v[month]*Math.pow(now/a,EGG_PASS)/(v[bm]*Math.pow(then/b,EGG_PASS)));x.farm=last;x.farm_now=Math.round(now*10)/10;x.farm_then=Math.round(then*10)/10}
+    }
+    items[id]=x;
+  }
+  return {month,checked:iso(today),source:'DGBAS consumer price index by item group (主計總處 消費者物價項目群指數); eggs also MOA farm price (農業部 家禽交易行情)',items};
+}
+
 async function main(){
   const cat=catalog(),prev=previous(),items={},notes=[];
   const end=addDays(new Date(iso(today)+'T00:00:00Z'),-1),start=addDays(end,-6);
   let now;try{now=await trades(start,end);}catch(e){now=null;notes.push('wholesale data not reached: '+String(e.message||e).slice(0,80)+(e.cause?' ('+String(e.cause.code||e.cause.message||e.cause).slice(0,120)+')':''));
     if(!sample)try{const {execFileSync}=await import('node:child_process');notes.push('curl: '+execFileSync('curl',['-sS','-o','/dev/null','-w','%{http_code} %{ssl_verify_result} %{remote_ip}','--max-time','30',API+'?$top=1'],{encoding:'utf8'}).trim());}catch(c){notes.push('curl failed: '+String(c.stderr||c.message).trim().slice(0,160));}}
   if(now&&now.length<200){notes.push('only '+now.length+' trades this week');now=null;}
-  // No data this week (the site only answers computers in Taiwan): keep last week's prices and change nothing.
-  if(!now){console.log('No wholesale data, prices unchanged:',notes.join(' | '));return;}
+  const shop=(!sample||args.includes('--cpi'))&&await retail(cat,notes)||prev.retail||null,shopNew=shop&&shop!==prev.retail;
+  // A source that does not answer keeps last week's numbers. Nothing new at all: change nothing.
+  if(!now&&!shopNew){console.log('No new data, prices unchanged:',notes.join(' | '));return;}
   const baseCache=new Map();
   for(const id of Object.keys(MAP)){
     const c=cat.find(x=>x.id===id);if(!c)continue;
     const old=prev.items?.[id];
-    if(!now){if(old&&old.base_date===c.date)items[id]=old;continue;}
+    if(!now){if(old&&old.base_date===c.date)items[id]=old;continue}
     const cur=average(now,id);if(!cur){notes.push(id+': no trades');continue;}
     let ref=old&&old.base_date===c.date?old.ref:null,refKg=old?.ref_kg;
     if(!ref){const key=c.date;if(!baseCache.has(key)){const [a,b]=baseWindow(c.date);try{baseCache.set(key,await trades(a,b));}catch(e){baseCache.set(key,null);notes.push('base week '+key+' not reached');}}
@@ -70,11 +114,12 @@ async function main(){
     const ratio=cur.price/ref,factor=Math.round(Math.min(MAX,Math.max(MIN,1+DAMP*(ratio-1)))*100)/100;
     items[id]={factor,now:cur.price,now_kg:cur.kg,ref,ref_kg:refKg,base_date:c.date,crops:cur.crops};
   }
-  const live={updated:now?iso(today):(prev.updated||null),checked:iso(today),window:now?[iso(start),iso(end)]:(prev.window||null),source:'MOA wholesale market trades (農產品交易行情)',notes,items};
-  const text='// Written every week by scripts/update-prices.mjs (GitHub Actions). Do not edit by hand.\n// factor = how much each vegetable or fruit shelf price in _ingredients.mjs moves with this week\'s wholesale market.\nexport const LIVE='+JSON.stringify(live,null,1)+';\n';
+  const live={updated:now?iso(today):(prev.updated||null),checked:iso(today),window:now?[iso(start),iso(end)]:(prev.window||null),source:'MOA wholesale market trades (農產品交易行情)',notes,items,retail:shop};
+  const text='// Written every week by scripts/update-prices.mjs (GitHub Actions). Do not edit by hand.\n// factor = how much each vegetable or fruit shelf price in _ingredients.mjs moves with this week\'s wholesale market.\n// retail = the official retail price index for everything else (index) and, for eggs, this week\'s farm price (factor).\nexport const LIVE='+JSON.stringify(live,null,1)+';\n';
   fs.writeFileSync(OUT,text);
   console.log('updated',live.updated,'items',Object.keys(items).length,'notes',notes.join(' | '));
   Object.entries(items).forEach(([id,x])=>console.log(id.padEnd(13),'factor',x.factor,'now',x.now,'ref',x.ref,x.crops?.join(',')));
+  if(shop){console.log('retail index',shop.month);Object.entries(shop.items).forEach(([id,x])=>console.log(id.padEnd(15),x.index,x.factor||'',x.group,x.base,'->',x.now))}
 }
 // The free account database is closed after about a month without use, so it is asked a tiny question once a week.
 const ping=()=>fetch('https://campus-plate-six.vercel.app/api/auth?ping=1',{signal:AbortSignal.timeout(15000)}).then(r=>console.log('account database',r.status)).catch(()=>console.log('account database not reached'));
