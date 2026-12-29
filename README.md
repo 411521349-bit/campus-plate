@@ -87,7 +87,7 @@ If a problem is left after the repairs, the card shows it in red instead of hidi
 
 ### Prices and nutrition
 
-* Shelf prices for 51 ingredients come from PX Mart (全聯), Carrefour (家樂福), Costco and online shops, each with its pack size, shop and date (`api/_ingredients.mjs`). 19 ready-made store items (onigiri, tea eggs, bento, egg crepes and so on) come from chain announcements and news (`api/_ready.mjs`).
+* Shelf prices for 51 ingredients come from PX Mart (全聯), Carrefour (家樂福), Costco and online shops, each with its pack size, shop and date (`api/_ingredients.mjs`). 29 ready-made store items (onigiri, tea eggs, bento, vegan rice balls and so on) come from 7-Eleven's own food list (price, kcal), FamilyMart's food safety site (kcal, protein, allergens, vegetarian type) and, where the shops publish no price, news and shopper reports (`api/_ready.mjs`). An item whose full label is not published is never offered to a student with an allergy. Every week `scripts/update-prices.mjs` reads both shops again: new prices and calories are taken over, new allergens are added, and an item missing twice is no longer offered.
 * Foods outside these tables (kimchi, bell pepper, flour...) use a fixed estimate per kg set by hand in the code. The price the AI writes is never used.
 * The server multiplies grams by the unit price, adds NT$3–5 for oil and seasoning, and builds the shopping list with whole pack prices.
 * Nutrition is worked out from the grams with the Taiwan FDA food composition database (食藥署 食品營養成分資料集) for 49 of the 51 ingredients; `api/_nutrition.mjs` lists the exact entry of each. Ground beef, Greek yogurt and foods outside the list use the Health Promotion Administration's food exchange table (國健署食物代換表). It is a reference, not a target, and it does not include cooking losses.
@@ -130,7 +130,7 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 | The AI made tiny meals (one cost NT$5) and guessed prices | Meal rules (protein + vegetables + staple), minimum portions, and server prices from real shelf data |
 | Plans could take close to a minute, and sometimes failed when the AI was busy | Menu first, then the three recipes in parallel; a backup request when the AI is slow; small problems fixed by the server without another AI call |
 | NT$150 a day went over budget | Per-meal money targets, cheap ingredient choices, smaller meat portions with more vegetables |
-| "No cooking" still gave raw meat: all 6 meals of a 3-day plan failed the check | "No cooking" now means ready-made meals from the shop list; vegans get ready-to-eat groceries |
+| "No cooking" still gave raw meat: all 6 meals of a 3-day plan failed the check | "No cooking" now means ready-made meals from the shop list; students for whom the list has no complete meals (some allergy combinations) get ready-to-eat groceries |
 | A convenience store bento passed the check for a student allergic to egg | Items whose content varies are treated as unsafe for any allergy, and the server swaps them |
 | Flour was priced at NT$300 a kg because the AI had written that price | Fixed estimates replace every price the AI writes |
 | The advisor quoted a different chicken price from the price table | The advisor now answers from the same table |
@@ -145,7 +145,7 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 * Prices are estimates from a dated list, not live shop prices. The automatic updates follow national averages, so they cannot see one shop's own price or promotion, and the retail index comes out about a week into the next month. The 19 store items are not updated automatically.
 * Ready-made meals with rice and vegetables cost at least about NT$58 each, so "buy everything" cannot fit NT$150 a day; the site says so and suggests cooking.
 * New plans need the internet and the AI service (only saved content opens offline); if OpenAI is slow, plans are slow.
-* The shop list has few choices without wheat and no complete vegan meal, so those students get simpler plans when they do not cook.
+* The shop list has few choices without wheat or soy, so those students get simpler plans when they do not cook. FamilyMart publishes no prices, so some of its prices come from news and shopper reports.
 * Phone tests used the WebKit engine, not every real iPhone and Android model.
 
 ## 8. How prices update by themselves

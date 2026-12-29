@@ -1,5 +1,6 @@
-// Weekly price update (run by .github/workflows/update-prices.yml). Two independent parts:
-// 1) vegetables and fruit from the wholesale market (below), 2) everything else from the official retail price index (retail(), further down).
+// Weekly price update (run by .github/workflows/update-prices.yml). Three independent parts:
+// 1) vegetables and fruit from the wholesale market (below), 2) everything else from the official retail price index (retail(), further down),
+// 3) ready-made food from the shops' own pages (shops(), further down).
 // Source: Ministry of Agriculture open data, wholesale market trades (農產品交易行情, daily, free):
 //   https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx
 // Shelf prices in api/_ingredients.mjs stay the anchor. For each item we compare this week's
@@ -7,6 +8,7 @@
 // and move the shelf price by 60% of that change (shop prices move less than wholesale),
 // never below 70% or above 180% of the checked shelf price.
 import fs from 'node:fs';
+import {TRACKED} from '../api/_ready.mjs';
 const ROOT=new URL('..',import.meta.url).pathname;
 const OUT=ROOT+'api/_live_prices.mjs';
 const API='https://data.moa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx';
@@ -93,6 +95,29 @@ async function retail(cat,notes){
   return {month,checked:iso(today),source:'DGBAS consumer price index by item group (主計總處 消費者物價項目群指數); eggs also MOA farm price (農業部 家禽交易行情)',items};
 }
 
+// Part 3: ready-made food in api/_ready.mjs.
+// 7-Eleven publishes its food list as XML (name, kcal, price); FamilyMart's food safety site gives kcal and allergens per product number, no price.
+// A price is taken only when it is within 40% of the known one. Allergens are only ever added. An item that is missing twice in a row is no longer offered.
+const SEVEN='https://www.7-11.com.tw/freshfoods/read_food_xml.aspx?=',SEVEN_GROUPS=[0,1,2,3,4,5,13,17,18,22];
+const FAMILY='https://foodsafety.family.com.tw/Web_FFD_2022/ws/QueryFsProductByItem';
+const ALLERGEN=[[/蛋類/,'egg'],[/牛奶|羊奶/,'milk'],[/麩質/,'wheat'],[/大豆/,'soy'],[/花生/,'peanut'],[/堅果/,'tree_nut'],[/魚類/,'fish'],[/甲殼|軟體/,'shellfish'],[/芝麻/,'sesame']];
+export function readSeven(xml){const out=new Map();for(const m of xml.matchAll(/<Item\b[^>]*>([\s\S]*?)<\/Item>/g)){const f=k=>(m[1].match(new RegExp('<'+k+'>([^<]*)</'+k+'>'))||[])[1]?.trim()||'',name=f('name'),price=Number(f('price')),kcal=Number(f('kcal'));if(!name)continue;const o=out.get(name)||{};if(price>0)o.price=price;if(kcal>0)o.kcal=Math.round(kcal);out.set(name,o)}return out}
+export function readFamily(json){const x=JSON.parse(json)?.LIST?.[0];if(!x)return null;const k=Number((String(x.NOTE||'').match(/熱量\s*([\d.]+)\s*大卡/)||[])[1]),n=Number((String(x.NOTE||'').match(/本包裝含\s*(\d+)\s*份/)||[])[1])||1;
+  return {name:x.PRODNAME,kcal:k>0?Math.round(k*n):0,allergens:[...new Set((x.ANAPHY||[]).flatMap(a=>ALLERGEN.filter(([re])=>re.test(a)).map(([,id])=>id)))]}}
+async function shops(old,notes){
+  const items={},prev=old?.items||{},miss=(id,was)=>{const n=(was?.miss||0)+1;items[id]={...was,miss:n,...(n>1?{off:true}:{})}};let seen=0;
+  const web=TRACKED.filter(t=>t.web),fam=TRACKED.filter(t=>t.code),keep=l=>l.forEach(t=>{if(prev[t.id])items[t.id]=prev[t.id]});
+  try{const all=new Map();if(file('--seven'))readSeven(file('--seven')).forEach((v,k)=>all.set(k,v));else for(const g of SEVEN_GROUPS)readSeven(await getText(SEVEN+g)).forEach((v,k)=>all.set(k,{...all.get(k),...v}));
+    const hit=web.filter(t=>all.has(t.web));if(all.size<(file('--seven')?5:300)||hit.length<web.length/2)throw new Error('only '+all.size+' items, '+hit.length+' known');
+    web.forEach(t=>{const x=all.get(t.web);if(!x)return miss(t.id,prev[t.id]);const o={};if(x.price&&x.price>=t.price*0.6&&x.price<=t.price*1.4)o.price=x.price;else if(x.price)notes.push(t.id+': price '+x.price+' ignored');if(x.kcal)o.kcal=x.kcal;items[t.id]=o});seen++;
+  }catch(e){notes.push('7-Eleven list not read: '+why(e));keep(web)}
+  try{const got=[];for(const t of fam){let x;if(file('--family'))x=JSON.parse(file('--family'))[t.code]||null;else{const r=await fetch(FAMILY,{method:'POST',headers:{'content-type':'application/json','user-agent':'campus-plate-price-update (github.com/411521349-bit/campus-plate)'},body:JSON.stringify({MEMBER:'N',CMNO:t.code}),signal:AbortSignal.timeout(45000)});if(!r.ok)throw new Error('HTTP '+r.status);x=await r.text()}got.push([t,x?readFamily(typeof x==='string'?x:JSON.stringify(x)):null])}
+    if(got.filter(g=>g[1]).length<fam.length/2)throw new Error('only '+got.filter(g=>g[1]).length+' items known');
+    got.forEach(([t,x])=>{if(!x)return miss(t.id,prev[t.id]);items[t.id]={...(x.kcal?{kcal:x.kcal}:{}),allergens:x.allergens}});seen++;
+  }catch(e){notes.push('FamilyMart food safety site not read: '+why(e));keep(fam)}
+  return seen?{checked:iso(today),source:'7-Eleven food list and FamilyMart food safety site',items}:old||null;
+}
+
 async function main(){
   const cat=catalog(),prev=previous(),items={},notes=[];
   const end=addDays(new Date(iso(today)+'T00:00:00Z'),-1),start=addDays(end,-6);
@@ -101,7 +126,8 @@ async function main(){
   if(now&&now.length<200){notes.push('only '+now.length+' trades this week');now=null;}
   const shop=(!sample||args.includes('--cpi'))&&await retail(cat,notes)||prev.retail||null,shopNew=shop&&shop!==prev.retail;
   // A source that does not answer keeps last week's numbers. Nothing new at all: change nothing.
-  if(!now&&!shopNew){console.log('No new data, prices unchanged:',notes.join(' | '));return;}
+  const food=(!sample||args.includes('--seven')||args.includes('--family'))&&await shops(prev.ready,notes)||prev.ready||null,foodNew=food&&food!==prev.ready;
+  if(!now&&!shopNew&&!foodNew){console.log('No new data, prices unchanged:',notes.join(' | '));return;}
   const baseCache=new Map();
   for(const id of Object.keys(MAP)){
     const c=cat.find(x=>x.id===id);if(!c)continue;
@@ -114,11 +140,12 @@ async function main(){
     const ratio=cur.price/ref,factor=Math.round(Math.min(MAX,Math.max(MIN,1+DAMP*(ratio-1)))*100)/100;
     items[id]={factor,now:cur.price,now_kg:cur.kg,ref,ref_kg:refKg,base_date:c.date,crops:cur.crops};
   }
-  const live={updated:now?iso(today):(prev.updated||null),checked:iso(today),window:now?[iso(start),iso(end)]:(prev.window||null),source:'MOA wholesale market trades (農產品交易行情)',notes,items,retail:shop};
+  const live={updated:now?iso(today):(prev.updated||null),checked:iso(today),window:now?[iso(start),iso(end)]:(prev.window||null),source:'MOA wholesale market trades (農產品交易行情)',notes,items,retail:shop,ready:food};
   const text='// Written every week by scripts/update-prices.mjs (GitHub Actions). Do not edit by hand.\n// factor = how much each vegetable or fruit shelf price in _ingredients.mjs moves with this week\'s wholesale market.\n// retail = the official retail price index for everything else (index) and, for eggs, this week\'s farm price (factor).\nexport const LIVE='+JSON.stringify(live,null,1)+';\n';
   fs.writeFileSync(OUT,text);
   console.log('updated',live.updated,'items',Object.keys(items).length,'notes',notes.join(' | '));
   Object.entries(items).forEach(([id,x])=>console.log(id.padEnd(13),'factor',x.factor,'now',x.now,'ref',x.ref,x.crops?.join(',')));
+  if(food)console.log('ready-made',food.checked,JSON.stringify(food.items));
   if(shop){console.log('retail index',shop.month);Object.entries(shop.items).forEach(([id,x])=>console.log(id.padEnd(15),x.index,x.factor||'',x.group,x.base,'->',x.now))}
 }
 // The free account database is closed after about a month without use, so it is asked a tiny question once a week.

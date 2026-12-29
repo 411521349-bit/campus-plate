@@ -1,4 +1,4 @@
-import {cleanBuy,readyCost,readyList,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
+import {cleanBuy,readyCost,readyList,readyNutrition,READY_BY,boughtName,mealChains,sideAt,withoutNames} from './_ready.mjs';
 import {NAMES_VI_FR_ES} from './_names.mjs';
 import {LIVE} from './_live_prices.mjs';
 import {TFDA} from './_nutrition.mjs';
@@ -200,7 +200,7 @@ export function trimAddons(meals,overBy){
 function priceMeal(meal,f,minPortions){
   // A bought meal: priced from the ready-made list, no groceries.
   const buy=cleanBuy(meal.buy);
-  if(buy.length){const c=readyCost(buy),add=cleanItems(meal.items).filter(i=>ADDON_IDS.has(i.id)).slice(0,3).map(i=>({id:i.id,g:Math.min(i.g,300)})),ac=add.map(i=>Math.round(price(i,f)));meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=add;if(add.length)meal.addons=add.map((i,k)=>({id:i.id,g:i.g,price_twd:String(ac[k])}));else delete meal.addons;const a=ac.reduce((x,y)=>x+y,0);delete meal.component_costs;delete meal.component_items;delete meal.nutrition;delete meal.nutrition_basis;meal.approx_cost_twd=c.lo===c.hi?String(c.lo+a):(c.lo+a)+'-'+(c.hi+a);return true}
+  if(buy.length){const c=readyCost(buy),add=cleanItems(meal.items).filter(i=>ADDON_IDS.has(i.id)).slice(0,3).map(i=>({id:i.id,g:Math.min(i.g,300)})),ac=add.map(i=>Math.round(price(i,f)));meal.buy=buy;meal.bought=true;meal.buy_list=readyList([buy]);meal.items=add;if(add.length)meal.addons=add.map((i,k)=>({id:i.id,g:i.g,price_twd:String(ac[k])}));else delete meal.addons;const a=ac.reduce((x,y)=>x+y,0);delete meal.component_costs;delete meal.component_items;delete meal.nutrition;delete meal.nutrition_basis;{const n=readyNutrition(buy),x=add.length?nutritionOf(add):null;if(n&&(!add.length||x)){if(x)for(const k in n)n[k]+=x[k];meal.nutrition=n;meal.nutrition_basis='label'}}meal.approx_cost_twd=c.lo===c.hi?String(c.lo+a):(c.lo+a)+'-'+(c.hi+a);return true}
   delete meal.buy;delete meal.bought;delete meal.buy_list;delete meal.addons;
   const items=cleanItems(meal.items);
   if(!items.length){
@@ -291,7 +291,7 @@ function basis(lists,region,packTotal){
 // Optional extras for bought meals: what the meal lacks (protein, vegetables or fruit, enough food) and how to add it.
 // A ready-made side at the same store when the day's budget still allows it, otherwise a cheap item from a market or supermarket.
 const ADDON_KIND={banana:'fruit',apple:'fruit',soy_milk:'protein',milk:'protein',greek_yogurt:'protein'};
-const SIDE_FOR={protein:['r_tea_egg','r_peeled_egg'],vegetables:['r_roast_corn','r_banana','r_corn'],filling:['r_roast_corn','r_onigiri','r_corn','r_tea_egg']};
+const SIDE_FOR={protein:['r_tea_egg','r_peeled_egg','r_soy_milk','r_salt_egg','r_salt_chicken'],vegetables:['r_roast_corn','r_banana','r_green_veg','r_corn'],filling:['r_roast_corn','r_sweet_potato','r_onigiri','r_corn','r_tea_egg']};
 // Cheap things that need no cooking. Breakfast gets fruit rather than raw vegetables.
 const MARKET_FOR={protein:[{id:'soy_milk',g:260},{id:'eggs',g:55},{id:'milk',g:240}],vegetables:[{id:'cucumber',g:100},{id:'tomato',g:150}],breakfast_vegetables:[{id:'banana',g:100},{id:'apple',g:150}],filling:[{id:'banana',g:100},{id:'bread',g:50}]};
 const firstNum=s=>{const m=String(s||'').match(/\d+/);return m?Number(m[0]):0};

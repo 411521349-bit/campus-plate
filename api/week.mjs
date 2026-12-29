@@ -29,11 +29,14 @@ export function weekSchedule(input, allow) {
   const styles = !ap.trim() ? [] : stove ? ['stir-fried', 'braised', 'steamed', 'pan-fried', 'soup or stew', 'three-cup style', 'sweet and sour', 'with black pepper sauce'] : ['steamed', 'braised', 'one-pot', 'soup or stew'];
   // Everything bought: the main ready-made item per meal rotates too, so the week is not the same egg crepe every morning.
   // An item without protein (a plain rice ball, cold noodles) comes with a tea egg, a peeled egg or soy milk, so the meal passes the check.
-  const egg = ['r_tea_egg', 'r_peeled_egg'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
+  const egg = ['r_tea_egg', 'r_peeled_egg', 'r_soy_milk', 'r_salt_egg', 'r_salt_chicken'].find(id => allow('ready', id)), side = egg ? READY_BY.get(egg).en + ' (' + egg + ')' : allow('item', 'soy_milk') ? 'soy milk (soy_milk in items)' : '';
   // A lunch or dinner main without vegetables comes with roasted corn (or a corn cob), so every main meal has its vegetable.
   const vside = ['r_roast_corn', 'r_corn'].find(id => allow('ready', id)), vtext = vside ? READY_BY.get(vside).en + ' (' + vside + ')' : '';
   const rname = (id, main) => { const r = READY_BY.get(id), add = [!r.kinds.includes('protein') && side ? side : '', main && !r.kinds.includes('vegetables') && vtext ? vtext : ''].filter(Boolean); return r.en + ' (' + id + ')' + (add.length ? ' plus ' + add.join(' and ') : ''); }, rok = (l, main) => l.filter(id => READY_BY.has(id) && allow('ready', id)).map(id => rname(id, main));
-  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_veg_onigiri', 'r_veg_bagel'], false), rm = rok(tight && buyAll ? ['r_lurou', 'r_veg_onigiri', 'r_onigiri', 'r_dumplings'] : ['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_fit_box', 'r_lurou', 'r_fm_main', 'r_tofu_rice', 'r_dumplings', 'r_veg_pasta'], true);
+  const rb = rok(['r_egg_crepe', 'r_onigiri', 'r_vegan_sesame', 'r_truffle_bagel', 'r_veg_sandwich', 'r_sweet_potato'], false);
+  let rm = rok(tight && buyAll ? ['r_lurou', 'r_vegan_mushroom', 'r_onigiri', 'r_dumplings', 'r_vegan_sesame'] : ['r_bento', 'r_chicken_rice', 'r_cold_noodles', 'r_garlic_box', 'r_lurou', 'r_curry', 'r_fm_main', 'r_dumplings', 'r_fit_box'], true);
+  // A diet or an allergy leaves few of those: add the meals with a published label and the vegetarian ones.
+  if (rm.length < 4) rm = rm.concat(rok(['r_spicy_noodles', 'r_tofu_noodles', 'r_veg_pasta', 'r_truffle_risotto', 'r_vegan_mushroom', 'r_vegan_sesame'], true)).filter((x, i, l) => l.indexOf(x) === i);
   // Half cook, half buy: one meal a day is bought (lunch when asked, as students are on campus then), the others are cooked.
   const mix = input.meal_source === 'mix', mixSlot = want('lunch') ? 'lunch' : want('breakfast') ? 'breakfast' : 'dinner', bought = k => buyAll || (mix && k === mixSlot);
   const day = d => { const i = d - 1, bits = [];

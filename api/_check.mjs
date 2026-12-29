@@ -1,7 +1,7 @@
 // Server-side meal check. The AI is told the rules; this code checks the answer against them
 // (complete meals, real portions, no repeats, allergies and dislikes) so a bad answer can be retried or flagged.
 import {INGREDIENTS,cleanItems} from './_ingredients.mjs';
-import {READY_BY} from './_ready.mjs';
+import {READY_BY,comboOptions} from './_ready.mjs';
 import {NAMES_VI_FR_ES} from './_names.mjs';
 const BY=new Map(INGREDIENTS.map(i=>[i.id,i]));
 const MIN_G={breakfast:200,lunch:350,dinner:350};
@@ -24,7 +24,7 @@ const ALLERGENS={
  peanut:{words:['peanut','peanuts','groundnut','groundnuts','satay','沙茶','花生','đậu phộng','cacahuète','cacahuètes','arachide','arachides','cacahuete','cacahuetes','maní'],ids:[],skip:[]},
  tree_nut:{words:['nut','nuts','tree nut','tree nuts','almond','almonds','walnut','walnuts','cashew','cashews','pistachio','pistachios','hazelnut','hazelnuts','pecan','pecans','macadamia','堅果','杏仁','核桃','腰果','開心果','榛果','hạt điều','óc chó','hạnh nhân','hạt dẻ','noix','amande','amandes','noisette','noisettes','cajou','pistache','nuez','nueces','almendra','almendras','anacardo','anacardos','avellana','avellanas','pistacho','pistachos'],ids:[],skip:['noix de coco','coconut','nutmeg']},
  fish:{words:['kimchi','kim chi','泡菜','沙茶','bonito','dashi','fish','salmon','tuna','cod','tilapia','mackerel','sardine','sardines','anchovy','anchovies','fish sauce','魚','鮭','鮪','鯛','鯖','cá','nước mắm','poisson','saumon','thon','cabillaud','pescado','salmón','atún','bacalao'],ids:['salmon','fish_fillet'],skip:['vegan kimchi','素泡菜','台式泡菜','cá nhân','cá tính','魷魚','章魚','鱿鱼']},
- shellfish:{words:['kimchi','kim chi','泡菜','沙茶','蠔','xo sauce','xo醬','shellfish','shrimp','shrimps','prawn','prawns','crab','lobster','clam','clams','oyster','oysters','mussel','mussels','scallop','scallops','squid','octopus','蝦','蟹','貝','蛤','蚵','牡蠣','魷','章魚','tôm','cua','ghẹ','sò','hến','nghêu','hàu','mực','bạch tuộc','crevette','crevettes','crabe','homard','moule','moules','huître','huîtres','calmar','camarón','camarones','gamba','gambas','langostino','langostinos','cangrejo','mejillón','mejillones','almeja','almejas','ostra','ostras','calamar','calamares'],ids:['shrimp'],skip:['vegan kimchi','素泡菜','台式泡菜','素蠔油','蠔菇','king oyster','oyster mushroom','oyster mushrooms','pleurote','pleurotes','杏鮑菇','秀珍菇','seta de ostra','setas de ostra','gírgola']},
+ shellfish:{words:['kimchi','kim chi','泡菜','沙茶','蠔','xo sauce','xo醬','shellfish','shrimp','shrimps','prawn','prawns','crab','lobster','clam','clams','oyster','oysters','mussel','mussels','scallop','scallops','squid','octopus','蝦','蟹','貝','蛤','蚵','牡蠣','魷','章魚','tôm','cua','ghẹ','sò','hến','nghêu','hàu','mực','bạch tuộc','crevette','crevettes','crabe','homard','moule','moules','huître','huîtres','calmar','camarón','camarones','gamba','gambas','langostino','langostinos','cangrejo','mejillón','mejillones','almeja','almejas','ostra','ostras','calamar','calamares'],ids:['shrimp'],skip:['貝果','vegan kimchi','素泡菜','台式泡菜','素蠔油','蠔菇','king oyster','oyster mushroom','oyster mushrooms','pleurote','pleurotes','杏鮑菇','秀珍菇','seta de ostra','setas de ostra','gírgola']},
  sesame:{words:['sesame','tahini','沙茶','芝麻','麻油','麻醬','mè','vừng','sésame','sésamo','ajonjolí'],ids:[],skip:[]}
 };
 // Words people use for a whole group in the allergies box.
@@ -118,7 +118,7 @@ export function makeAllow({allergies='',diet='',dislikes=''}={}){
   // A disliked meat in any language ("thịt heo", "cerdo", "豬肉") rules out every cut of it.
   dis.forEach(w=>DISLIKE_GROUPS.forEach(([re,ids])=>{if(re.test(w))ids.forEach(id=>bad.add(id))}));
   return (type,id)=>{
-    if(type==='ready'){const r=READY_BY.get(id);if(!r)return false;if(r.allergens.some(a=>keys.includes(a)||(a==='any'&&anyAllergy)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh+' '+(r.names||[]).join(' ')).toLowerCase()+' ',wordRe(w)))}
+    if(type==='ready'){const r=READY_BY.get(id);if(!r||r.off)return false;if(r.allergens.some(a=>keys.includes(a)||(a==='any'&&anyAllergy)))return false;if(d==='vegan'&&r.diet!=='vegan')return false;if(d==='vegetarian'&&r.diet==='meat')return false;return !dis.some(w=>has(' '+(r.en+' '+r.zh+' '+(r.names||[]).join(' ')).toLowerCase()+' ',wordRe(w)))}
     const c=BY.get(id);if(!c||bad.has(id))return false;if(d&&MEAT_IDS.has(id))return false;if(d==='vegan'&&ANIMAL_IDS.has(id))return false;
     return !dis.some(w=>has(' '+(c.en+' '+c.zh+' '+(ALT_NAMES.get(id)||'')).toLowerCase()+' ',wordRe(w)));
   };
@@ -155,7 +155,7 @@ export function checkMeals(meals,{allergies='',dislikes='',strict=true,avoid='',
     if(codes.length)out.push({index:i,codes,allergy:ah,dislike:dh});
   });
   // Half cook, half buy: at least one meal must really be bought from the ready-made list.
-  if(source==='mix'&&d!=='vegan'&&meals.length>=2&&!meals.some(m=>Array.isArray(m?.buy)&&m.buy.some(b=>READY_BY.has(b?.id)))){
+  if(source==='mix'&&(d!=='vegan'||canBuy({diet,allergies,dislikes}))&&meals.length>=2&&!meals.some(m=>Array.isArray(m?.buy)&&m.buy.some(b=>READY_BY.has(b?.id)))){
     let i=meals.findIndex(m=>!cleanItems(m?.items).length);if(i<0)i=meals.findIndex(m=>BOUGHT_WORDS.test(mealText(m||{})));if(i<0)i=meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='lunch');if(i<0)i=Math.max(0,meals.findIndex(m=>String(m?.meal||'').toLowerCase()==='breakfast'));
     const o=out.find(x=>x.index===i);if(o)o.codes.push('not_bought');else out.push({index:i,codes:['not_bought'],allergy:[],dislike:[]});out.sort((a,b)=>a.index-b.index);
   }
@@ -179,11 +179,13 @@ export function applianceRule(appliances,mode){
   return r;
 }
 
-// "No cooking" means bought ready-made meals. The shop list has no complete vegan meal, so a vegan who does not cook (or buys
-// everything) gets ready-to-eat groceries instead: cold tofu, bread, soy milk, raw vegetables.
+// Can the ready-made list feed this student: a complete breakfast, and two different lunches, within the diet, allergies and dislikes?
+export function canBuy(input){const allow=makeAllow(input),o=comboOptions('lunch',allow);return o.length>0&&comboOptions('breakfast',allow).length>0&&comboOptions('lunch',allow,new Set([o[0].main])).length>0}
+// "No cooking" means bought ready-made meals. When the shop list has no complete meals for the student (a vegan with several
+// allergies, for example), they get ready-to-eat groceries instead: cold tofu, bread, soy milk, raw vegetables.
 export function sourceFor(input){
-  const none=/no cooking/i.test(String(input.time||'')),vegan=dietOf(input.diet)==='vegan';
-  if(vegan&&(none||input.meal_source==='buy')){input.meal_source='cook';input.time='No cooking'}else if(none)input.meal_source='buy';
+  const none=/no cooking/i.test(String(input.time||''));if(!none&&input.meal_source!=='buy')return;
+  if(canBuy(input))input.meal_source='buy';else{input.meal_source='cook';input.time='No cooking'}
 }
 // Food the student already has but must not eat (kimchi with a shrimp allergy) is left out before the AI plans with it.
 export function safePantry(text,allergies){const parsed=parseAllergies(allergies);if(!parsed.keys.length&&!parsed.custom.length)return String(text||'');return String(text||'').split(/[,，、;；\n]/).map(x=>x.trim()).filter(x=>x&&!allergyHits({name:x},parsed).length).join(', ')}
