@@ -1,11 +1,11 @@
 // Written every week by scripts/update-prices.mjs (GitHub Actions). Do not edit by hand.
 // factor = how much each vegetable or fruit shelf price in _ingredients.mjs moves with this week's wholesale market.
 export const LIVE={
- "updated": "2026-12-28",
- "checked": "2026-12-28",
+ "updated": "2026-12-29",
+ "checked": "2026-12-29",
  "window": [
-  "2026-12-21",
-  "2026-12-27"
+  "2026-12-22",
+  "2026-12-28"
  ],
  "source": "MOA wholesale market trades (農產品交易行情)",
  "notes": [
@@ -15,7 +15,7 @@ export const LIVE={
   "cabbage": {
    "factor": 1.3,
    "now": 27.6,
-   "now_kg": 3760791,
+   "now_kg": 3731759,
    "ref": 18.4,
    "ref_kg": 3964452,
    "base_date": "2026-12-14",
@@ -28,7 +28,7 @@ export const LIVE={
   "carrot": {
    "factor": 0.96,
    "now": 26.1,
-   "now_kg": 720998,
+   "now_kg": 718204,
    "ref": 28.1,
    "ref_kg": 558271,
    "base_date": "2026-11",
@@ -40,7 +40,7 @@ export const LIVE={
   "tomato": {
    "factor": 0.89,
    "now": 24.5,
-   "now_kg": 814995,
+   "now_kg": 802874,
    "ref": 29.9,
    "ref_kg": 1030279,
    "base_date": "2026-12",
@@ -51,7 +51,7 @@ export const LIVE={
   "potato": {
    "factor": 1.28,
    "now": 37,
-   "now_kg": 202876,
+   "now_kg": 202204,
    "ref": 25.3,
    "ref_kg": 434004,
    "base_date": "2026-09",
@@ -63,7 +63,7 @@ export const LIVE={
   "onion": {
    "factor": 1.04,
    "now": 25.1,
-   "now_kg": 431083,
+   "now_kg": 428383,
    "ref": 23.7,
    "ref_kg": 460980,
    "base_date": "2026-12-14",
@@ -73,9 +73,9 @@ export const LIVE={
    ]
   },
   "spinach": {
-   "factor": 1.31,
-   "now": 55.1,
-   "now_kg": 423829,
+   "factor": 1.32,
+   "now": 56,
+   "now_kg": 415359,
    "ref": 36.4,
    "ref_kg": 580941,
    "base_date": "2026-12",
@@ -88,7 +88,7 @@ export const LIVE={
   "cucumber": {
    "factor": 1.31,
    "now": 30,
-   "now_kg": 260885,
+   "now_kg": 255660,
    "ref": 19.8,
    "ref_kg": 470473,
    "base_date": "2026-11",
@@ -98,9 +98,9 @@ export const LIVE={
    ]
   },
   "bok_choy": {
-   "factor": 0.82,
-   "now": 30.2,
-   "now_kg": 876776,
+   "factor": 0.83,
+   "now": 30.6,
+   "now_kg": 867284,
    "ref": 43.2,
    "ref_kg": 836728,
    "base_date": "2026-11",
@@ -112,8 +112,8 @@ export const LIVE={
   },
   "lettuce": {
    "factor": 0.84,
-   "now": 33.4,
-   "now_kg": 531034,
+   "now": 33.3,
+   "now_kg": 530568,
    "ref": 45.6,
    "ref_kg": 474957,
    "base_date": "2026-11",
@@ -126,7 +126,7 @@ export const LIVE={
   "daikon": {
    "factor": 0.96,
    "now": 12.3,
-   "now_kg": 1614621,
+   "now_kg": 1603765,
    "ref": 13.2,
    "ref_kg": 1601812,
    "base_date": "2026-11",
@@ -137,9 +137,9 @@ export const LIVE={
    ]
   },
   "loofah": {
-   "factor": 1.01,
-   "now": 46.9,
-   "now_kg": 220178,
+   "factor": 1.02,
+   "now": 48.3,
+   "now_kg": 214220,
    "ref": 46.5,
    "ref_kg": 312500,
    "base_date": "2026-11",
@@ -175,9 +175,9 @@ export const LIVE={
    ]
   },
   "pumpkin": {
-   "factor": 1.08,
-   "now": 24.7,
-   "now_kg": 528485,
+   "factor": 1.09,
+   "now": 24.8,
+   "now_kg": 524210,
    "ref": 21.7,
    "ref_kg": 623640,
    "base_date": "2026-12-20",
@@ -190,7 +190,7 @@ export const LIVE={
   "sweet_potato": {
    "factor": 1.19,
    "now": 20.1,
-   "now_kg": 427575,
+   "now_kg": 425164,
    "ref": 15.3,
    "ref_kg": 820042,
    "base_date": "2026-09",
@@ -203,7 +203,7 @@ export const LIVE={
   "banana": {
    "factor": 1.36,
    "now": 43.9,
-   "now_kg": 567928,
+   "now_kg": 567828,
    "ref": 27.3,
    "ref_kg": 740385,
    "base_date": "2026-10",
@@ -215,8 +215,8 @@ export const LIVE={
   },
   "broccoli": {
    "factor": 1.28,
-   "now": 43.8,
-   "now_kg": 483877,
+   "now": 44.1,
+   "now_kg": 472649,
    "ref": 29.9,
    "ref_kg": 727490,
    "base_date": "2026-12",
