@@ -1,0 +1,58 @@
+{
+ "id": "/",
+ "name": "Campus Plate",
+ "short_name": "Campus Plate",
+ "description": "AI meal ideas for students in Taiwan that fit a small budget, a dorm kitchen and their allergies.",
+ "start_url": "/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#f7faf7",
+ "theme_color": "#f7faf7",
+ "categories": [
+  "food",
+  "lifestyle",
+  "education"
+ ],
+ "icons": [
+  {
+   "src": "/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "shortcuts": [
+  {
+   "name": "Make a meal plan",
+   "url": "/#plan",
+   "icons": [
+    {
+     "src": "/icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  },
+  {
+   "name": "Kitchen tools",
+   "url": "/#tools",
+   "icons": [
+    {
+     "src": "/icons/icon-192.png",
+     "sizes": "192x192"
+    }
+   ]
+  }
+ ]
+}

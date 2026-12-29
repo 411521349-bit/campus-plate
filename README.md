@@ -29,6 +29,7 @@ Campus Plate asks a few questions (budget, meals, time, kitchen, where you buy f
 | Advisor chat | Knows your plan and allergies, so "make dinner cheaper" still respects them |
 | Price table | Every ingredient's shelf price, pack size, shop and date, open for anyone to check |
 | Saved and recent menus | Kept on the device; no account, no name, no email |
+| Works as an app | Installs from the browser on iPhone, Android and computers (no app store): own icon, full screen, and saved menus, seen photos and the price table open without internet |
 | 5 languages | English, Tiếng Việt, 中文（繁體）, Français, Español (interface and AI answers) |
 
 ## 3. How the AI works
@@ -137,9 +138,9 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 ## 7. Limitations
 
 * AI answers vary from one request to the next; the check catches rule problems, but taste and creativity vary.
-* Prices are estimates from a dated list, not live shop prices.
+* Prices are estimates from a dated list, not live shop prices. Only vegetables and fruit are adjusted every week.
 * Ready-made meals with rice and vegetables cost at least about NT$58 each, so "buy everything" cannot fit NT$150 a day; the site says so and suggests cooking.
-* The site needs the internet and the AI service; if OpenAI is slow, plans are slow.
+* New plans need the internet and the AI service (only saved content opens offline); if OpenAI is slow, plans are slow.
 * The shop list has few choices without wheat and no complete vegan meal, so those students get simpler plans when they do not cook.
 * Phone tests used the WebKit engine, not every real iPhone and Android model.
 
@@ -147,7 +148,7 @@ Automated tests (in the development workspace, with a fake AI so results are rep
 
 Shelf prices are checked by hand in `api/_ingredients.mjs`. Every Monday, `.github/workflows/update-prices.yml` runs `scripts/update-prices.mjs`, which reads the Ministry of Agriculture wholesale market data (農產品交易行情, open data) and moves each vegetable and fruit shelf price by 60% of the wholesale change since it was checked (never below 70% or above 180%). The result is written to `api/_live_prices.mjs`, and the price table shows which items follow the market.
 
-The ministry's site does not answer servers outside Taiwan (GitHub and Vercel were both refused in testing). When it cannot be reached, prices simply stay as they are. To update from a computer in Taiwan, run `npm run prices`, then commit `api/_live_prices.mjs`.
+The first automatic update ran on 28 December 2026 with real trades for 17 vegetables and fruits. The ministry's site sometimes does not answer servers outside Taiwan (GitHub and Vercel were refused in earlier tests); when it cannot be reached, prices simply stay as they are. To update from a computer in Taiwan, run `npm run prices`, then commit `api/_live_prices.mjs`.
 
 ## 9. How it is built
 
@@ -164,6 +165,7 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 | File | Role |
 |---|---|
 | `index.html` | The whole page: planner, cards, shopping list, tools, advisor, translations |
+| `manifest.webmanifest`, `sw.js`, `icons/` | The installable app: name, icons, offline copies |
 | `api/plan.mjs` | One-day plan and Replace this meal: prompt, parallel AI calls, check, repairs, pricing |
 | `api/week.mjs` | Weekly and monthly plans and Fridge chef |
 | `api/chat.mjs` | Advisor chat |

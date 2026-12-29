@@ -2,7 +2,14 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7faf7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Campus Plate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<script>if(matchMedia("(display-mode: standalone)").matches||navigator.standalone)document.documentElement.classList.add("is-app")</script>
 <meta name="description" content="Campus Plate gives students in Taiwan meal ideas that fit their budget, dorm kitchen, time and allergies, with ingredient prices, a shopping list and a weekly plan.">
 <title>Campus Plate — Eat well, your way</title>
 <link rel="icon" type="image/png" href="favicon.png?v=2">
@@ -18,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Be+Vietnam+Pro:wght@400;500;600&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 :root{--ink:#17332A;--bg:#F3FBF4;--paper:#fff;--sun:#FFD04D;--tom:#FF6B4A;--leaf:#34B27B;--mint:#D8F3E3;--peach:#FFE4D6;--butter:#FFF0B8;--sky:#DDEFFF;color-scheme:light}
 *{box-sizing:border-box}
@@ -825,9 +832,23 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 .ai-flow .step h4{font-size:15.5px}
 .ai-flow .step p{margin-top:3px}
 }
+
+/* ===== Installable app ===== */
+.install-card{display:flex;align-items:center;gap:18px;margin-top:26px;padding:18px 22px}
+.install-card img{flex:none;border-radius:15px;border:2px solid var(--ink)}
+.install-text{flex:1;min-width:0}.install-text h3{margin:0;font-size:19px;line-height:1.3}.install-text p{margin:4px 0 0;font-size:15px;line-height:1.5;color:#4f6358}
+.install-card .btn{flex:none}
+.is-app .install-only{display:none!important}
+.install-body{padding:16px 22px 22px;overflow:auto}.install-body ol,.install-body ul{margin:0;padding-left:24px}.install-body li{margin:0 0 12px;line-height:1.5}
+.install-note,.install-warn{margin:4px 0 0;font-size:14px;line-height:1.5;color:#4f6358}.install-warn{padding:12px 14px;border-radius:12px;background:var(--butter);color:var(--ink);font-size:15px}
+#offlineBar{position:sticky;top:0;z-index:40;padding:calc(9px + env(safe-area-inset-top)) 16px 9px;background:var(--ink);color:#fff;text-align:center;font-size:14px;line-height:1.4}
+/* Phones with a notch, turned sideways: keep the page clear of it */
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media (max-width:560px){.install-card{flex-wrap:wrap;gap:12px 14px;padding:16px}.install-card img{width:52px;height:52px}.install-text{flex:1 1 180px}.install-card .btn{width:100%;text-align:center}}
 </style>
 </head>
 <body>
+<div id="offlineBar" role="status" hidden><span data-i18n="offlineBar">You are offline. Your saved menus still open; a new plan needs internet.</span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="i-egg" viewBox="0 0 64 64"><path d="M10 30c0-13 11-21 24-19 13 2 21 11 19 23-2 13-15 21-27 19C17 51 10 41 10 30z" fill="#fff" stroke="#17332A" stroke-width="3"/><circle cx="33" cy="32" r="10" fill="#FFC83D" stroke="#17332A" stroke-width="3"/></symbol>
  <symbol id="i-bowl" viewBox="0 0 64 64"><path d="M14 30c1-9 8-14 18-14s17 5 18 14" fill="#FFE08A" stroke="#17332A" stroke-width="3"/><path d="M5 30h54c0 15-10 26-27 26S5 45 5 30z" fill="#FF6B4A" stroke="#17332A" stroke-width="3" stroke-linejoin="round"/><path d="M38 4l-7 24M47 6l-7 22" stroke="#17332A" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="24" r="3" fill="#34B27B" stroke="#17332A" stroke-width="2"/></symbol>
@@ -972,6 +993,14 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
   <div class="floating-dock" aria-label="Quick navigation"><a href="#top" data-page-label="Home" aria-label="Home" title="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7M5.5 9v11h13V9M9 20v-6h6v6"/></svg><span data-i18n="Home">Home</span></a><button type="button" id="openSavedMenus" data-page-label="Saved menu" aria-label="Saved menu" title="Saved menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h12v16l-6-4-6 4z"/></svg><span data-i18n="Saved menu">Saved menu</span><span id="savedMenuCount" class="dock-count" aria-hidden="true" hidden>0</span></button><button type="button" id="advisorLauncher" class="chat-launcher" data-page-label="Advisor" aria-label="Advisor" title="Advisor" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-8 7.5 8.8 8.8 0 0 1-3.3-.6L4 20l1.5-3.7A7.1 7.1 0 0 1 4 11.5 7.5 7.5 0 0 1 12 4a7.5 7.5 0 0 1 8 7.5z"/></svg><span class="chat-label" data-i18n="Advisor">Advisor</span><span id="chatUnreadBadge" class="unread-badge" aria-hidden="true" hidden>0</span></button></div>
   <dialog class="menu-dialog" id="savedMenusDialog" aria-labelledby="savedMenusTitle"><div class="dialog-head"><div><h2 id="savedMenusTitle" data-i18n="Your saved menus">Your saved menus</h2><p data-i18n="Saved locally on this device.">Saved locally on this device.</p></div><button type="button" class="dialog-close" data-close-dialog="savedMenusDialog" aria-label="Close">×</button></div><div class="saved-menu-list" id="savedMenuList"></div></dialog>
   <dialog class="menu-dialog price-dialog" id="priceDialog" aria-labelledby="priceTitle"><div class="dialog-head"><div><h2 id="priceTitle" data-i18n="Ingredient price table">Ingredient price table</h2><p id="priceSub"></p></div><button type="button" class="dialog-close" data-close-dialog="priceDialog" aria-label="Close">×</button></div><div class="price-body"><input type="search" id="priceSearch" autocomplete="off" aria-label="Search ingredients"><div id="priceList"></div><p class="bn-small" data-i18n="Sale and seasonal prices can change. Check the shop before you buy.">Sale and seasonal prices can change. Check the shop before you buy.</p></div></dialog>
+  <dialog class="menu-dialog" id="installDialog" aria-labelledby="installDlgTitle"><div class="dialog-head"><div><h2 id="installDlgTitle" data-i18n="installDlgTitle">Install Campus Plate</h2><p data-i18n="installDlgSub">It takes about 10 seconds.</p></div><button type="button" class="dialog-close" data-close-dialog="installDialog" aria-label="Close">×</button></div>
+  <div class="install-body">
+    <div data-os="inapp"><p class="install-warn" data-i18n="insInapp">You opened this inside another app (Line, Facebook, Instagram...). Open campus-plate-six.vercel.app in Safari or Chrome first, then install from there.</p></div>
+    <ol data-os="ios"><li data-i18n="insIos1">Tap the Share button (a square with an arrow pointing up). If you do not see it, tap ••• next to the address bar, then Share.</li><li data-i18n="insIos2">Scroll down and tap “Add to Home Screen”.</li><li data-i18n="insIos3">Keep “Open as Web App” on, then tap Add.</li></ol>
+    <p data-os="ios" class="install-note" data-i18n="insIosNote">The app keeps its own list: menus you saved in Safari stay in Safari.</p>
+    <ol data-os="android"><li data-i18n="insAnd1">In Chrome, tap the ⋮ menu at the top right.</li><li data-i18n="insAnd2">Tap “Add to Home screen” or “Install app”.</li><li data-i18n="insAnd3">Tap Install.</li></ol>
+    <ul data-os="desktop"><li data-i18n="insDesk1">In Chrome or Edge, click the install icon at the right end of the address bar.</li><li data-i18n="insDesk2">In Safari on a Mac, choose File, then “Add to Dock”.</li></ul>
+  </div></dialog>
   <dialog class="menu-dialog" id="menuNameDialog" aria-labelledby="menuNameTitle"><div class="dialog-head"><div><h2 id="menuNameTitle" data-i18n="Name your menu">Name your menu</h2><p data-i18n="Choose a name so you can find it later.">Choose a name so you can find it later.</p></div><button type="button" class="dialog-close" data-close-dialog="menuNameDialog" aria-label="Close">×</button></div><form id="menuNameForm" class="menu-name-form"><label for="menuNameInput" data-i18n="Menu name">Menu name</label><input id="menuNameInput" name="menuName" maxlength="60" required><p class="save-plan-error" id="menuNameError" role="alert" hidden></p><div class="menu-name-actions"><button type="button" class="btn alt sm" data-close-dialog="menuNameDialog" data-i18n="Cancel">Cancel</button><button type="submit" class="btn sm" id="menuNameSubmit" data-i18n="Save menu">Save menu</button></div></form></dialog>
 
   <section class="blk" id="tools">
@@ -1069,6 +1098,11 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
         <li class="card step"><div class="step-top"><div class="step-art" aria-hidden="true">🧾</div><div class="n">4</div></div><h4 data-i18n="aiF4t">Fix and price</h4><p data-i18n="aiF4">A meal that fails is fixed or rewritten. Prices are added up from real shelf prices, never guessed by the AI.</p></li>
       </ol>
     </div>
+    <div class="card install-card install-only">
+      <img src="icons/icon-192.png" width="64" height="64" alt="" loading="lazy">
+      <div class="install-text"><h3 data-i18n="installTitle">Use it like an app</h3><p data-i18n="installText">Free, no app store needed. It opens full screen from its own icon, and saved menus open without internet.</p></div>
+      <button type="button" class="btn sm" data-install data-i18n="installBtn">Install app</button>
+    </div>
   </section>
 
   <section class="blk" id="tips">
@@ -1093,7 +1127,7 @@ body{padding-bottom:calc(136px + env(safe-area-inset-bottom))}
 </div>
 
 <footer>
-  <div class="wrap"><div class="footer-brand"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button></div>
+  <div class="wrap"><div class="footer-brand"><img src="logo-mark.webp" width="168" height="144" alt=""><span>campus plate</span></div>Food ideas, not medical advice. Check ingredient labels and cross-contact if you have an allergy. Prices vary, so check them before you buy. <button type="button" class="footer-link" data-open-prices>See the ingredient price table</button> <button type="button" class="footer-link install-only" data-install data-i18n="installBtn">Install app</button></div>
 </footer>
 
 <script>
@@ -1316,6 +1350,12 @@ Object.assign(TEXT["Tiếng Việt"],{"aiFlowTitle": "AI hoạt động thế n�
 Object.assign(TEXT["中文（繁體）"],{"aiFlowTitle": "AI 如何運作", "aiFlowSub": "AI 負責提案，規則負責把關。所以每一餐都附上檢查結果。", "aiF1t": "你填寫需求", "aiF1": "預算、餐別、廚具、時間與過敏原。", "aiF2t": "AI 擬菜單", "aiF2": "語言模型從台灣真實食材清單中挑選菜色，並寫出做法。", "aiF3t": "伺服器檢查", "aiF3": "每一餐都要通過規則檢查：蛋白質、蔬菜、主食、份量、過敏原、預算與廚具。", "aiF4t": "修正並計價", "aiF4": "沒通過的餐會被修正或重寫。價格由真實賣場售價加總，不讓 AI 猜。"});
 Object.assign(TEXT["Français"],{"aiFlowTitle": "Comment fonctionne l’IA", "aiFlowSub": "L’IA propose, les règles décident. C’est pourquoi chaque repas est contrôlé.", "aiF1t": "Vous répondez", "aiF1": "Budget, repas, cuisine, temps et allergies.", "aiF2t": "L’IA rédige", "aiF2": "Un modèle de langage choisit des plats parmi de vrais ingrédients de Taïwan et écrit les étapes.", "aiF3t": "Le serveur vérifie", "aiF3": "Chaque repas est contrôlé selon des règles : protéines, légumes, féculent, portion, allergies, budget et équipement.", "aiF4t": "Correction et prix", "aiF4": "Un repas qui échoue est corrigé ou réécrit. Les prix viennent de vrais prix en magasin, jamais devinés par l’IA."});
 Object.assign(TEXT["Español"],{"aiFlowTitle": "Cómo funciona la IA", "aiFlowSub": "La IA propone y las reglas deciden. Por eso cada comida pasa un control.", "aiF1t": "Tú respondes", "aiF1": "Presupuesto, comidas, cocina, tiempo y alergias.", "aiF2t": "La IA hace un borrador", "aiF2": "Un modelo de lenguaje elige platos de una lista de ingredientes reales de Taiwán y escribe los pasos.", "aiF3t": "El servidor revisa", "aiF3": "Cada comida pasa un control con reglas: proteína, verduras, base, ración, alergias, presupuesto y utensilios.", "aiF4t": "Corrección y precio", "aiF4": "Si una comida falla, se corrige o se reescribe. Los precios salen de precios reales en tienda; la IA nunca los adivina."});
+
+/* Installable app */
+Object.assign(TEXT["Tiếng Việt"],{"offlineBar": "Bạn đang mất mạng. Vẫn xem được thực đơn đã lưu, còn tạo thực đơn mới thì cần có mạng.", "installTitle": "Dùng như một app", "installText": "Miễn phí, không cần tải từ App Store. Có icon riêng, mở toàn màn hình, và xem được thực đơn đã lưu khi mất mạng.", "installBtn": "Cài app", "installDlgTitle": "Cài Campus Plate", "installDlgSub": "Mất khoảng 10 giây.", "insInapp": "Bạn đang mở trang này bên trong một app khác (Line, Facebook, Instagram...). Hãy mở campus-plate-six.vercel.app bằng Safari hoặc Chrome rồi cài từ đó.", "insIos1": "Bấm nút Chia sẻ (ô vuông có mũi tên chỉ lên). Nếu không thấy, bấm ••• cạnh thanh địa chỉ rồi chọn Chia sẻ.", "insIos2": "Kéo xuống và chọn “Thêm vào MH chính”.", "insIos3": "Để bật “Mở dưới dạng ứng dụng web” rồi bấm Thêm.", "insIosNote": "App có danh sách riêng: thực đơn đã lưu trong Safari vẫn nằm ở Safari.", "insAnd1": "Trong Chrome, bấm menu ⋮ ở góc trên bên phải.", "insAnd2": "Chọn “Thêm vào màn hình chính” hoặc “Cài đặt ứng dụng”.", "insAnd3": "Bấm Cài đặt.", "insDesk1": "Trong Chrome hoặc Edge, bấm biểu tượng cài đặt ở cuối thanh địa chỉ.", "insDesk2": "Trong Safari trên máy Mac, chọn Tệp rồi “Thêm vào Dock”."});
+Object.assign(TEXT["中文（繁體）"],{"offlineBar": "目前沒有網路。已儲存的餐單仍可查看，建立新餐單需要連線。", "installTitle": "像 App 一樣使用", "installText": "免費，不用到應用程式商店下載。有自己的圖示、全螢幕開啟，沒網路時也能看已儲存的餐單。", "installBtn": "安裝 App", "installDlgTitle": "安裝 Campus Plate", "installDlgSub": "大約只要 10 秒。", "insInapp": "你正在其他 App（LINE、Facebook、Instagram 等）裡開啟本頁。請先用 Safari 或 Chrome 開啟 campus-plate-six.vercel.app，再安裝。", "insIos1": "點「分享」按鈕（方框加向上箭頭）。如果沒看到，先點網址列旁的 •••，再點「分享」。", "insIos2": "往下滑，點「加入主畫面」。", "insIos3": "保持開啟「以網頁 App 打開」，然後點「加入」。", "insIosNote": "App 有自己的清單：在 Safari 儲存的餐單會留在 Safari。", "insAnd1": "在 Chrome 點右上角的 ⋮ 選單。", "insAnd2": "點「加到主畫面」或「安裝應用程式」。", "insAnd3": "點「安裝」。", "insDesk1": "在 Chrome 或 Edge，點網址列最右邊的安裝圖示。", "insDesk2": "在 Mac 的 Safari，選「檔案」，再選「加入 Dock」。"});
+Object.assign(TEXT["Français"],{"offlineBar": "Vous êtes hors ligne. Vos menus enregistrés restent consultables ; un nouveau menu nécessite Internet.", "installTitle": "Utilisez-le comme une appli", "installText": "Gratuit, sans passer par une boutique d’applis. Une icône à part, un affichage plein écran et vos menus enregistrés même hors ligne.", "installBtn": "Installer l’appli", "installDlgTitle": "Installer Campus Plate", "installDlgSub": "Cela prend environ 10 secondes.", "insInapp": "Vous avez ouvert cette page dans une autre appli (Line, Facebook, Instagram...). Ouvrez d’abord campus-plate-six.vercel.app dans Safari ou Chrome, puis installez-la.", "insIos1": "Touchez le bouton Partager (un carré avec une flèche vers le haut). S’il n’apparaît pas, touchez ••• près de la barre d’adresse, puis Partager.", "insIos2": "Faites défiler et touchez « Sur l’écran d’accueil ».", "insIos3": "Laissez l’option d’ouverture en app web activée, puis touchez Ajouter.", "insIosNote": "L’appli a sa propre liste : les menus enregistrés dans Safari restent dans Safari.", "insAnd1": "Dans Chrome, touchez le menu ⋮ en haut à droite.", "insAnd2": "Touchez « Ajouter à l’écran d’accueil » ou « Installer l’application ».", "insAnd3": "Touchez Installer.", "insDesk1": "Dans Chrome ou Edge, cliquez sur l’icône d’installation à droite de la barre d’adresse.", "insDesk2": "Dans Safari sur Mac, choisissez Fichier, puis « Ajouter au Dock »."});
+Object.assign(TEXT["Español"],{"offlineBar": "No tienes conexión. Puedes ver tus menús guardados; para crear uno nuevo necesitas internet.", "installTitle": "Úsalo como una app", "installText": "Gratis y sin tienda de aplicaciones. Tiene su propio icono, se abre a pantalla completa y muestra tus menús guardados sin conexión.", "installBtn": "Instalar app", "installDlgTitle": "Instalar Campus Plate", "installDlgSub": "Tardas unos 10 segundos.", "insInapp": "Has abierto esta página dentro de otra app (Line, Facebook, Instagram...). Abre primero campus-plate-six.vercel.app en Safari o Chrome e instálala desde ahí.", "insIos1": "Toca el botón Compartir (un cuadrado con una flecha hacia arriba). Si no lo ves, toca ••• junto a la barra de direcciones y luego Compartir.", "insIos2": "Baja y toca «Añadir a pantalla de inicio».", "insIos3": "Deja activada la opción de abrir como app web y toca Añadir.", "insIosNote": "La app tiene su propia lista: los menús guardados en Safari se quedan en Safari.", "insAnd1": "En Chrome, toca el menú ⋮ de arriba a la derecha.", "insAnd2": "Toca «Añadir a pantalla de inicio» o «Instalar aplicación».", "insAnd3": "Toca Instalar.", "insDesk1": "En Chrome o Edge, haz clic en el icono de instalar al final de la barra de direcciones.", "insDesk2": "En Safari de Mac, elige Archivo y luego «Añadir al Dock»."});
 function applyLanguage(lang){const map=TEXT[lang]||{};document.documentElement.lang={"Tiếng Việt":"vi","中文（繁體）":"zh-Hant",English:"en",Français:"fr",Español:"es"}[lang];document.querySelectorAll("[data-food]").forEach(n=>{const label=map[n.dataset.food]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.food]:null)||n.dataset.food;n.setAttribute("aria-label",label);n.title=label});document.querySelectorAll("[data-page-label]").forEach(n=>{const label=map[n.dataset.pageLabel]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][n.dataset.pageLabel]:null)||n.dataset.pageLabel;n.setAttribute("aria-label",label);if(n.closest(".floating-dock"))n.title=label});document.querySelectorAll("[data-i18n]").forEach(n=>{if(!n.dataset.originalI18n)n.dataset.originalI18n=n.textContent;const k=n.dataset.i18n;n.textContent=lang==="English"?(map[k]??n.dataset.originalI18n):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||n.dataset.originalI18n)});const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){if(node.parentElement.closest('[data-i18n],script,style'))continue;if(!ORIGINAL.has(node))ORIGINAL.set(node,node.textContent);const raw=ORIGINAL.get(node),k=raw.trim();if(k)node.textContent=raw.replace(k,lang==="English"?(map[k]??k):(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k))}document.querySelectorAll("input[placeholder],textarea[placeholder]").forEach(n=>{if(!n.dataset.originalPlaceholder)n.dataset.originalPlaceholder=n.placeholder;const k=n.dataset.originalPlaceholder;n.placeholder=lang==="English"?k:(map[k]||(lang==="Tiếng Việt"?TEXT["Tiếng Việt"][k]:null)||k)});$("siteLanguage").value=lang;const r=document.querySelector('[name="lang"]');if(r)r.value=lang;if(profile)profile.lang=lang;try{localStorage.setItem(LANGUAGE_KEY,lang)}catch{}}
 const $ = (id) => document.getElementById(id);
 const foodTrack=document.querySelector(".food-track"),foodClone=foodTrack.firstElementChild.cloneNode(true);foodClone.setAttribute("aria-hidden","true");foodClone.removeAttribute("role");foodTrack.append(foodClone);
@@ -2173,6 +2213,18 @@ function restoreChat(){
     history=d.history.filter(x=>x&&(x.role==="user"||x.role==="assistant")&&typeof x.content==="string");
     history.forEach(x=>{const b=bubble(x.role,"");if(x.role==="assistant")renderRich(b,x.content);else b.textContent=x.content});return history.length>0}catch{return false}
 }
+
+/* ===== Installable app: install button, offline note, service worker ===== */
+(()=>{
+  let ask=null;const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),os=/FBAN|FBAV|Instagram|\bLine\/|MicroMessenger/i.test(ua)?"inapp":ios?"ios":/Android/.test(ua)?"android":"desktop";
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask=e});
+  addEventListener("appinstalled",()=>{ask=null;document.documentElement.classList.add("is-app")});
+  document.querySelectorAll("[data-install]").forEach(b=>b.addEventListener("click",async()=>{
+    if(ask){const a=ask;ask=null;try{await a.prompt();await a.userChoice}catch{}return}
+    const d=$("installDialog");d.querySelectorAll("[data-os]").forEach(n=>{n.hidden=n.dataset.os!==os});d.showModal()}));
+  const net=()=>{$("offlineBar").hidden=navigator.onLine!==false};addEventListener("online",net);addEventListener("offline",net);net();
+  if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+})();
 
 restoreSavedPlan();
 </script>
