@@ -179,6 +179,7 @@ OpenAI: gpt-4.1-mini (meals, advisor, fridge photos) and gpt-image-2 (dish photo
 | `api/feedback.mjs` | Feedback messages and daily usage totals (only the owner can read them) |
 | `privacy.html` | What is kept, where, and how to delete it (5 languages) |
 | `vercel.json`, `robots.txt`, `sitemap.xml` | Security headers; what search engines may read |
+| `404.html` | Shown for a wrong address (5 languages) |
 | `api/_check.mjs` | The meal check rules |
 | `api/_limit.mjs` | Caps on AI requests per visitor and per hour |
 | `api/_quality.mjs` | Meal quality and food-safety rules given to the AI |
