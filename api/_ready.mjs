@@ -30,7 +30,7 @@ const LIST=[
  {id:'r_veg_sandwich',diet:'vegan',names:["Vegan vegetable sandwich", "好多菜三明治", "Bánh mì kẹp rau thuần chay", "Sandwich végan aux légumes", "Sándwich vegano de verduras"],fill:0.5,en:'Vegan vegetable sandwich',zh:'植覺生活 好多菜三明治',store:'FamilyMart',price:45,code:'1540494',nut:[154,5.2,6,19.8],kinds:['staple','vegetables'],allergens:['wheat','soy'],source:'Commercial Times 2025-11-20: NT$45. FamilyMart food safety site: 154 kcal, pure vegetarian (全素), allergens'},
  {id:'r_curry',diet:'vegan',names:["Vegan coconut curry rice", "陽明春天南洋咖哩燴飯", "Cơm cà ri dừa thuần chay", "Riz au curry coco végan", "Arroz al curry de coco vegano"],fill:2,en:'Vegan coconut curry rice with tofu skin and vegetables',zh:'天素地蔬 陽明春天南洋咖哩燴飯',store:'7-Eleven',price:89,web:'陽明春天南洋咖哩燴飯',nut:[653],kinds:['protein','vegetables','staple'],allergens:['any'],source:'7-Eleven food list 2026-12-29: NT$89, 653 kcal, tofu skin and vegetables; vegan per shopper reports'},
  {id:'r_tofu_noodles',diet:'vegan',names:["Vegan spicy tofu noodles", "陽明春天香辣豆腐拌麵", "Mì trộn đậu hũ cay thuần chay", "Nouilles végan au tofu épicé", "Fideos veganos con tofu picante"],fill:1.5,en:'Vegan spicy tofu noodles',zh:'天素地蔬 陽明春天香辣豆腐拌麵',store:'7-Eleven',price:89,web:'陽明春天香辣豆腐拌麵',nut:[470],kinds:['protein','staple'],allergens:['any'],source:'7-Eleven food list 2026-12-29: NT$89, 470 kcal; no egg, milk, onion or garlic (vegetarian food page, 2026-05)'},
- {id:'r_veg_pasta',diet:'vegetarian',names:["Truffle mushroom pasta", "植覺生活 黑松露野菇義大利麵", "Mì Ý nấm truffle chay", "Pâtes aux champignons et truffe", "Pasta de setas con trufa"],fill:1,en:'Truffle mushroom pasta (vegetarian)',zh:'植覺生活 黑松露野菇義大利麵',store:'FamilyMart',price:89,code:'1494786',nut:[202,7.4,5,31.5],kinds:['staple','vegetables'],allergens:['milk','wheat','soy'],source:'UDN 2026-04-15: NT$89. FamilyMart food safety site: 202 kcal, vegetarian with milk, allergens'},
+ {id:'r_veg_pasta',diet:'vegetarian',names:["Truffle mushroom pasta", "植覺生活 黑松露野菇義大利麵", "Mì Ý nấm truffle chay", "Pâtes aux champignons et truffe", "Pasta de setas con trufa"],fill:0.75,en:'Truffle mushroom pasta (vegetarian)',zh:'植覺生活 黑松露野菇義大利麵',store:'FamilyMart',price:89,code:'1494786',nut:[202,7.4,5,31.5],kinds:['staple','vegetables'],allergens:['milk','wheat','soy'],source:'UDN 2026-04-15: NT$89. FamilyMart food safety site: 202 kcal, vegetarian with milk, allergens'},
  {id:'r_truffle_bagel',diet:'vegetarian',names:["Truffle mushroom, cheese and egg bagel", "松露蕈菇起司蛋貝果堡", "Bánh bagel trứng phô mai nấm truffle", "Bagel œuf, fromage et champignons truffés", "Bagel de huevo, queso y setas con trufa"],fill:1,en:'Truffle mushroom, cheese and egg bagel (vegetarian)',zh:'松露蕈菇起司蛋貝果堡',store:'FamilyMart',price:55,code:'1625543',nut:[398,17.1,15.9,46.5],kinds:['staple','protein'],allergens:['egg','milk','wheat','soy'],source:'NT$55 since 2026-08; on sale in FamilyMart\'s set-meal list, 2026-12-23. FamilyMart food safety site: 398 kcal, vegetarian with egg and milk, allergens'},
  {id:'r_truffle_risotto',diet:'vegetarian',names:["Truffle mushroom risotto (frozen)", "桂冠松露野菇燉飯", "Cơm risotto nấm truffle (đông lạnh)", "Risotto aux champignons et truffe (surgelé)", "Risotto de setas con trufa (congelado)"],fill:1.5,en:'Truffle mushroom risotto (frozen, vegetarian)',zh:'桂冠 松露野菇燉飯',store:'FamilyMart',price:85,code:'0875795',nut:[415,7.1,12.1,69.1],kinds:['staple','vegetables'],allergens:['milk'],source:'List price NT$85 (Carrefour Taiwan). FamilyMart food safety site: 415 kcal, vegetarian with milk, onion and garlic, allergens: milk only'},
  {id:'r_sweet_potato',diet:'vegan',names:["Baked sweet potato", "夯番薯／現蒸地瓜", "Khoai lang nướng", "Patate douce rôtie", "Boniato asado"],fill:1,en:'Baked sweet potato',zh:'夯番薯／現蒸地瓜',store:'7-Eleven / FamilyMart',price:30,price_max:50,nut:[205,2,0.3,47],kinds:['staple'],allergens:[],source:'By weight. 7-Eleven food list 2026-12-29: NT$25–50; FamilyMart set-meal list 2026-12-23: NT$30–65'},
@@ -93,6 +93,9 @@ export function dropUnsafeBuys(m,allow){
   if(!m||!Array.isArray(m.buy)||m.buy.length<2)return;
   removeBuys(m,m.buy.filter(b=>READY_BY.has(b?.id)&&!allow('ready',b.id)));
 }
+// The main item of a bought meal: rice, noodles or bread before corn, eggs and drinks, then the most filling, then the dearest.
+const CORN=new Set(['r_corn','r_roast_corn']);
+const rank=r=>(r.kinds.includes('staple')&&!CORN.has(r.id)?10:0)+r.fill,byMain=(a,b)=>rank(b)-rank(a)||b.price-a.price;
 // When the day is over budget, small sides bought next to a full meal (a tea egg next to a bento) go first,
 // as long as the meal stays filling. Returns how many NT$ were saved.
 export function trimSides(meals,overBy){
@@ -100,7 +103,7 @@ export function trimSides(meals,overBy){
   for(const m of meals){
     if(left<=0)break;if(!m||!Array.isArray(m.buy)||m.buy.length<2)continue;
     const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;let f=m.buy.reduce((a,b)=>a+fillOf(b),0);
-    const main=m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill||READY_BY.get(b.id).price-READY_BY.get(a.id).price)[0];
+    const main=m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>byMain(READY_BY.get(a.id),READY_BY.get(b.id)))[0];
     // Every item except the main one (a corn cob or a tea egg next to a chicken rice) can go, as long as the meal stays filling.
     const sides=m.buy.filter(b=>b!==main&&READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).price*b.qty-READY_BY.get(a.id).price*a.qty),bad=[];
     // A side that is the meal's only protein (tea egg next to a plain rice ball) stays.
@@ -117,13 +120,13 @@ export function trimSides(meals,overBy){
 // The best one that brings the day under budget is chosen, else the cheapest. Returns NT$ saved; names of swapped items go in gone.
 export function cheapenBuys(meals,overBy,allow=()=>true,gone=[]){
   let left=overBy,saved=0;
-  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill||READY_BY.get(b.id).price-READY_BY.get(a.id).price)[0];
+  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).sort((a,b)=>byMain(READY_BY.get(a.id),READY_BY.get(b.id)))[0];
   const bought=meals.filter(m=>m&&Array.isArray(m.buy)&&m.buy.length&&mainOf(m));
   const used=new Set(bought.map(m=>mainOf(m).id));
   bought.sort((a,b)=>READY_BY.get(mainOf(b).id).price-READY_BY.get(mainOf(a).id).price);
   for(const m of bought){
     if(left<=0)break;const main=mainOf(m),r=READY_BY.get(main.id),need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
-    const cands=[...READY].filter(c=>c.id!==r.id&&!used.has(c.id)&&allow('ready',c.id)&&c.fill>=need&&c.price<r.price&&r.kinds.every(k=>c.kinds.includes(k))).sort((a,b)=>b.price-a.price);
+    const cands=[...READY].filter(c=>c.id!==r.id&&!CORN.has(c.id)&&!m.buy.some(b=>b.id===c.id)&&!used.has(c.id)&&allow('ready',c.id)&&c.fill>=need&&c.price<r.price&&r.kinds.every(k=>c.kinds.includes(k))).sort((a,b)=>b.price-a.price);
     if(!cands.length)continue;
     const pick=cands.find(c=>r.price-c.price>=left)||cands[cands.length-1],cut=(r.price-pick.price)*(Number(main.qty)||1);
     m.buy.push({id:pick.id,qty:1});removeBuys(m,[main]);used.delete(r.id);used.add(pick.id);
@@ -138,22 +141,22 @@ export function cheapenBuys(meals,overBy,allow=()=>true,gone=[]){
 export function comboOptions(slot,allow=()=>true,used=new Set()){
   const need=slot==='breakfast'?1:1.5,items=[...READY].filter(r=>allow('ready',r.id)),out=[];
   // Corn counts as a vegetable side here: every set also has rice, noodles or bread.
-  const CORN=new Set(['r_corn','r_roast_corn']),MORNING=new Set(['r_egg_crepe']);
+  const MORNING=new Set(['r_egg_crepe']);
   // At lunch and dinner a sweet potato is the staple only when no rice, noodles or bread fits (a wheat allergy). One shop per meal when possible.
   const LIGHT='r_sweet_potato',oneShop=l=>{const [a,...o]=l.map(r=>new Set(chains(r.store)));return [...a].some(c=>o.every(x=>x.has(c)))};
   const add=list=>{if(slot!=='breakfast'&&list.some(r=>MORNING.has(r.id)))return;const fill=list.reduce((a,r)=>a+r.fill,0),k=new Set(list.flatMap(r=>r.kinds));if(fill<need||list.every(r=>r.nut)&&list.reduce((a,r)=>a+r.nut[0],0)<(slot==='breakfast'?200:320)||!list.some(r=>r.kinds.includes('staple')&&!CORN.has(r.id))||!k.has('protein'))return;
     // The rice, noodles or bread names the meal; corn, eggs and drinks come after it.
-    const rank=r=>(r.kinds.includes('staple')&&!CORN.has(r.id)?10:0)+r.fill,main=list.slice().sort((a,b)=>rank(b)-rank(a)||b.price-a.price)[0];if(used.has(main.id))return;
-    out.push({buy:[main,...list.filter(r=>r!==main)].map(r=>({id:r.id,qty:1})),price:list.reduce((a,r)=>a+r.price,0),veg:k.has('vegetables'),n:list.length,main:main.id,one:oneShop(list),light:slot!=='breakfast'&&!list.some(r=>r.kinds.includes('staple')&&!CORN.has(r.id)&&r.id!==LIGHT)})};
+    const main=list.slice().sort(byMain)[0];if(used.has(main.id))return;
+    out.push({buy:[main,...list.filter(r=>r!==main)].map(r=>({id:r.id,qty:1})),price:list.reduce((a,r)=>a+r.price,0),veg:k.has('vegetables'),n:list.length,main:main.id,one:oneShop(list),single:list.filter(r=>r.kinds.includes('staple')&&!CORN.has(r.id)).length<2,light:slot!=='breakfast'&&!list.some(r=>r.kinds.includes('staple')&&!CORN.has(r.id)&&r.id!==LIGHT)})};
   for(let i=0;i<items.length;i++){add([items[i]]);for(let j=i+1;j<items.length;j++){add([items[i],items[j]]);for(let l=j+1;l<items.length;l++)add([items[i],items[j],items[l]])}}
-  const prefer=(l,f)=>{const x=l.filter(f);return x.length?x:l};let best=prefer(out,o=>!o.light);if(slot!=='breakfast')best=prefer(best,o=>o.veg);best=prefer(best,o=>o.one);
+  const prefer=(l,f)=>{const x=l.filter(f);return x.length?x:l};let best=prefer(out,o=>!o.light);if(slot!=='breakfast')best=prefer(best,o=>o.veg);best=prefer(prefer(best,o=>o.single),o=>o.one);
   return best.sort((a,b)=>a.price-b.price||a.n-b.n);
 }
 // Still over budget after the single swaps: each bought meal, most expensive first, becomes the best ready-made set that brings
 // the day under budget (or the cheapest set if none does). Returns NT$ saved; names of removed items go in gone.
 export function cheapenCombos(meals,overBy,allow=()=>true,gone=[]){
   let left=overBy,saved=0;const cost=m=>m.buy.reduce((a,b)=>a+(READY_BY.get(b.id)?.price||0)*(Number(b.qty)||1),0);
-  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).map(b=>READY_BY.get(b.id)).sort((a,b)=>b.fill-a.fill||b.price-a.price)[0];
+  const mainOf=m=>m.buy.filter(b=>READY_BY.has(b?.id)).map(b=>READY_BY.get(b.id)).sort(byMain)[0];
   const bought=meals.filter(m=>m&&Array.isArray(m.buy)&&m.buy.length&&mainOf(m)).sort((a,b)=>cost(b)-cost(a));
   for(const m of bought){if(left<=0)break;const cur=cost(m),used=new Set(meals.filter(x=>x!==m&&Array.isArray(x?.buy)&&x.buy.length&&mainOf(x)).map(x=>mainOf(x).id));
     const opts=comboOptions(String(m.meal||'').toLowerCase(),allow,used).filter(o=>o.price<cur);if(!opts.length)continue;
@@ -174,14 +177,17 @@ export function topUpBuy(m,codes,allow=()=>true){if(!m||!Array.isArray(m.buy))re
 // One day of meals: a bought meal the student must not eat (allergy, diet, dislike), or the same bought dish twice in the day,
 // or too little food, becomes another ready-made set at about the same price. Meals with no safe set are left for the check to flag.
 export function swapUnsafeBuys(meals,allow=()=>true,seed=0){
-  const real=m=>(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id)),mainOf=bs=>bs.slice().sort((a,b)=>READY_BY.get(b.id).fill-READY_BY.get(a.id).fill)[0]?.id;
+  const real=m=>(Array.isArray(m?.buy)?m.buy:[]).filter(b=>READY_BY.has(b?.id)),mainOf=bs=>bs.slice().sort((a,b)=>byMain(READY_BY.get(a.id),READY_BY.get(b.id)))[0]?.id;
   const used=new Set(),todo=[];let n=0;
   (meals||[]).forEach(m=>{const bs=real(m);if(!bs.length)return;const main=mainOf(bs),need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
     // Too little to be a meal (only a banana, only a corn cob); a drink or fruit from the grocery list counts as half a portion.
     const fill=bs.reduce((a,b)=>a+READY_BY.get(b.id).fill*(Number(b.qty)||1),0)+(Array.isArray(m.items)&&m.items.length?0.5:0),small=fill<need||(bs.every(b=>READY_BY.get(b.id).side));
     if(!allow('ready',main)||used.has(main)||small)todo.push(m);else used.add(main)});
   todo.forEach(m=>{const bs=real(m),was=bs.reduce((a,b)=>a+READY_BY.get(b.id).price*(Number(b.qty)||1),0),opts=comboOptions(String(m.meal||'').toLowerCase(),allow,used).filter(o=>o.price<=was+20).sort((a,b)=>Math.abs(a.price-was)-Math.abs(b.price-was)||a.n-b.n).slice(0,3);
-    const o=opts[seed%Math.max(1,opts.length)]||comboOptions(String(m.meal||'').toLowerCase(),allow,used)[0];if(!o)return;
+    const slot=String(m.meal||'').toLowerCase();
+    // Nothing left that is new today: the breakfast food again rather than something the student must not eat, then anything safe.
+    const dayMains=new Set((meals||[]).filter(x=>x!==m&&String(x.meal||'').toLowerCase()!=='breakfast').map(x=>mainOf(real(x))).filter(Boolean)),unsafe=bs.some(b=>!allow('ready',b.id));
+    const o=opts[seed%Math.max(1,opts.length)]||comboOptions(slot,allow,used)[0]||(unsafe?comboOptions(slot,allow,dayMains)[0]||comboOptions(slot,allow)[0]:null);if(!o)return;
     m.buy=o.buy.map(b=>({...b}));m.items=[];m.bought=true;['description','how','preparation','protein','vegetables','staple'].forEach(k=>{if(k in m)m[k]=''});m.steps=[];m.ingredients=[];delete m.nutrition;delete m.prep_minutes;used.add(o.main);n++});
   return n;
 }
@@ -191,8 +197,10 @@ export function makeBought(m,allow=()=>true,maxPrice=99,usedIds=new Set()){
   if(!m||typeof m!=='object')return false;const need=String(m.meal||'').toLowerCase()==='breakfast'?1:1.5;
   const ok=[...READY].filter(c=>allow('ready',c.id)&&c.fill>=need&&!usedIds.has(c.id)&&c.kinds.includes('protein')&&c.kinds.includes('staple'));
   // No single item is a whole meal for this student (a vegan with an allergy): a set of two or three from one shop.
-  if(!ok.length){const sets=comboOptions(need===1?'breakfast':'lunch',allow,usedIds),o=sets.filter(x=>x.price<=maxPrice).pop()||sets[0];if(!o)return false;setBought(m,o.buy.map(b=>({...b})));return true}
-  const full=ok.filter(c=>c.kinds.includes('vegetables')),pool=full.length?full:ok,fit=pool.filter(c=>c.price<=maxPrice).sort((a,b)=>b.price-a.price);
+  // The same for a lunch or dinner when no single item left has vegetables (a vegan who already has the curry rice).
+  const full=ok.filter(c=>c.kinds.includes('vegetables'));
+  if(!ok.length||need>1&&!full.length){const slot=need===1?'breakfast':'lunch',o=comboOptions(slot,allow,usedIds)[0]||comboOptions(slot,allow,new Set([...usedIds].filter(id=>id!=='r_sweet_potato')))[0];if(o){setBought(m,o.buy.map(b=>({...b})));return true}if(!ok.length)return false}
+  const pool=full.length?full:ok,fit=pool.filter(c=>c.price<=maxPrice).sort((a,b)=>b.price-a.price);
   const pick=fit[0]||pool.slice().sort((a,b)=>a.price-b.price)[0];
   setBought(m,[{id:pick.id,qty:1}]);
   return true;
