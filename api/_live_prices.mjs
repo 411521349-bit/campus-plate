@@ -10,7 +10,6 @@ export const LIVE={
  ],
  "source": "MOA wholesale market trades (農產品交易行情)",
  "notes": [
-  "FamilyMart food safety site not read: HTTP 403",
   "mushroom: no trades"
  ],
  "items": {
@@ -484,7 +483,7 @@ export const LIVE={
  },
  "ready": {
   "checked": "2026-12-29",
-  "source": "7-Eleven food list and FamilyMart food safety site",
+  "source": "7-Eleven food list (7-11.com.tw/freshfoods)",
   "items": {
    "r_corn": {
     "price": 49,
